@@ -6639,6 +6639,42 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
       assert length(retired) == 7
 
+      # MES-253: each retired mutation's reddens is pinned to its main-era value,
+      # unchanged on main from bb68d9f through 1deee7c, as {n, sha256 of the
+      # prose or of the list joined by newlines}. An edit that moved reddens and
+      # the recorded_units counts together would otherwise stay green. The hash
+      # covers each entry's line number, so a legitimate relining of the cited
+      # test files (a G33 --repin or --resolve) needs a re-pin here.
+      pinned = %{
+        {@d1si, "M9"} => {33, "d65f57df75acc4de4b2399ecb6d8cf4d5c2a6ea948c5ca1f555b2b83370597be"},
+        {@d1sii, "M9"} =>
+          {14, "38f38e5140c1687e114bcfdfc773432e9c8b7bb6d98e141ce2c18516b90fccff"},
+        {@d1sii, "M9h"} =>
+          {19, "c63559bcd928b2bbf8acb13e66c4b000de82ef687acdaf107aff583b0885228b"},
+        {@d1sii, "M9f"} =>
+          {20, "8d6490b25f78b3fbdb10b6879f2d4192d04aaea1a7ada6222b2482b2efe09c0b"},
+        {@d1siii, "M9"} =>
+          {7, "8a43d0006ec462012cf87b65029f1173b9c45c9209967e416a396f0c497f480b"},
+        {@d1siii, "M9h"} =>
+          {11, "77cf0853a67cc8ad03667ec444042d7bb734c9ac81f4b78def3b1af3ef7d3860"},
+        {@d1siii, "M9f"} =>
+          {14, "b89dfd3d2d4e99a83593169b4c836bfe4c44eb79cc18abd61c12024c6b6be15b"}
+      }
+
+      got =
+        Map.new(retired, fn {path, m} ->
+          r = m["reddens"]
+
+          {n, s} =
+            if is_list(r),
+              do: {length(r), Enum.join(r, "\n")},
+              else: {m["measured"]["slice_members_red"], r}
+
+          {{path, m["id"]}, {n, :sha256 |> :crypto.hash(s) |> Base.encode16(case: :lower)}}
+        end)
+
+      assert got == pinned
+
       for {path, m} <- retired do
         r = m["retired"]
         at = "#{path} #{m["id"]}"
