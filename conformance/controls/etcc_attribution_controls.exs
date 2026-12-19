@@ -27,6 +27,7 @@
 
 defmodule ETCCAttributionControls do
   alias MCP.Conformance.AttributionCitations
+  alias MCP.Conformance.Citations
   alias MCP.Conformance.ETCCAttribution
   alias MCP.Conformance.PinnedRegister
 
@@ -519,13 +520,15 @@ defmodule ETCCAttributionControls do
 
     superseded("M3", m3, register, enriched)
 
-    # M4 — the cross-file bind.
-    m4 =
-      replace_once(
-        prose,
-        "`routing_headers_test.exs:318,354,372`",
-        "`routing_headers_test.exs:318,354,372` (`header_mirror.ex:12`)"
-      )
+    # M4 — the cross-file bind. The anchor is DERIVED, not written down
+    # (MES-246): it was hard-coded here as `routing_headers_test.exs:318,354,372`,
+    # MES-229 re-addressed those rows in the prose, and the case sat BROKEN from
+    # then on with nothing to say so. It is now §3.3's one citation of exactly
+    # the CG7 members of `routing_headers_test.exs`, read from the same register
+    # and artefact P was just green on.
+    m4_anchor = m4_anchor!(prose, register, enriched)
+    bind_free!(prose)
+    m4 = replace_once(prose, m4_anchor, m4_anchor <> " (`header_mirror.ex:12`)")
 
     green?(
       "M4 a `.ex` address inside §3.3 — refused, so it credits nothing",
@@ -641,13 +644,95 @@ defmodule ETCCAttributionControls do
     }
   end
 
+  # Exactly once, or the control is broken. Absent, the case mutates nothing;
+  # present twice, `global: false` mutates whichever copy comes first, and that
+  # need not be the copy the case is about.
   defp replace_once(text, from, to) do
-    unless String.contains?(text, from) do
-      IO.puts("  BROKEN CONTROL: the fixture anchor #{inspect(from)} is not in the prose.")
+    case length(:binary.matches(text, from)) do
+      1 ->
+        String.replace(text, from, to, global: false)
+
+      0 ->
+        IO.puts("  BROKEN CONTROL: the fixture anchor #{inspect(from)} is not in the prose.")
+        System.halt(1)
+
+      n ->
+        IO.puts(
+          "  BROKEN CONTROL: the fixture anchor #{inspect(from)} is in the prose #{n} times, " <>
+            "so which copy a case mutates is not determined."
+        )
+
+        System.halt(1)
+    end
+  end
+
+  # M4's anchor: the code span in §3.3 that cites `routing_headers_test.exs` at
+  # exactly that file's CG7 member lines. Sections are resolved by
+  # `Citations.sections/1`, the resolver the audit itself uses, so "in §3.3"
+  # means what it means to P. Fails closed on 0 candidates (the prose moved and
+  # this case would mutate nothing) and on more than 1 (which one is not
+  # determined).
+  @m4_file "routing_headers_test.exs"
+  @m4_span ~r/`routing_headers_test\.exs:(\d+(?:\s*,\s*\d+)*)`/
+
+  defp m4_anchor!(prose, register, enriched) do
+    by_key = Map.new(Map.fetch!(register, "rows"), &{&1["key"], &1})
+    cg7 = Enum.find(AttributionCitations.populations(), &(&1.value == "CG7"))
+
+    lines =
+      for {@m4_file, line} <- AttributionCitations.member_addresses(enriched, by_key, cg7),
+          into: MapSet.new(),
+          do: line
+
+    if MapSet.size(lines) == 0 do
+      IO.puts("  BROKEN CONTROL: M4 derivation — CG7 has no member in #{@m4_file}.")
       System.halt(1)
     end
 
-    String.replace(text, from, to, global: false)
+    candidates =
+      prose
+      |> String.split("\n")
+      |> Enum.zip(Citations.sections(prose))
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {{text, section}, n} ->
+        for [span, run] <- Regex.scan(@m4_span, text),
+            section == "§3.3",
+            numbers(run) == lines,
+            do: {n, span}
+      end)
+
+    case candidates do
+      [{n, span}] ->
+        IO.puts("          M4 anchor derived: etcc-attribution.md:#{n} #{span}")
+        span
+
+      found ->
+        IO.puts(
+          "  BROKEN CONTROL: M4 derivation — #{length(found)} §3.3 spans cite " <>
+            "#{@m4_file} at exactly its CG7 lines #{inspect(Enum.sort(lines))}; " <>
+            "expected 1. Found: #{inspect(found)}"
+        )
+
+        System.halt(1)
+    end
+  end
+
+  defp numbers(run) do
+    run |> String.split(",") |> MapSet.new(&String.to_integer(String.trim(&1)))
+  end
+
+  # M4 shows the superseded reader crediting `routing_headers_test.exs:12` from
+  # bytes that read `header_mirror.ex:12`. That is only shown if the unmutated
+  # prose does not already credit it; otherwise the case passes on nothing.
+  defp bind_free!(prose) do
+    if MapSet.member?(superseded_cited(prose), {@m4_file, 12}) do
+      IO.puts(
+        "  BROKEN CONTROL: the superseded reader credits #{@m4_file}:12 from the " <>
+          "UNMUTATED prose, so M4's bind would be measured against nothing."
+      )
+
+      System.halt(1)
+    end
   end
 
   # --- the boundary proxy, IMPLEMENTED rather than asserted ------------------
