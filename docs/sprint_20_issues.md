@@ -35,6 +35,44 @@ consumers, not only the artefact diff (S19-1).
 | MES-250 | By reading: six D1-server rows, re-read against main under G32 |
 | MES-247 | `rows_drift --keep`, copied over the committed rows file, then `conformance/build_etcc_register.exs`: in scope 811 (unchanged), out of scope 1392; register diff +500 / −2, all `out_of_scope`. `keysets` ok; `reproduce` identical (md5 e55401ac); `mix test test/conformance --seed 0` 11 doctests, 1381 tests, 0 failures; after a commit, `rows_drift` CLEAN (md5 3d26773b); G31, G32, G33 CLEAN. Left: the MES-84 pointer re-points. Gate 9 applies |
 
+## Merges
+
+| version | ticket | commit | note |
+|---------|--------|--------|------|
+| 2.0.0-dev.126 | MES-254 | `f86fe6a` | mix.lock only: plug 1.20.6, mint 1.12.1, hpax 1.1.1; nine advisories cleared |
+| 2.0.0-dev.127 | MES-246 | `1deee7c` | attribution control `mutation`: M4 anchor derived; BROKEN → 5 of 5 |
+| 2.0.0-dev.128 | MES-253 | `cfea806` | adjudications_test :6631 pins the 7 retired reddens as {n, sha256} |
+
 ## Findings
 
-(none yet)
+**S20-1. Gate 6 widened from one advisory to nine during the sprint (MES-254).** At planning
+(4f30600) 6b reported only plug's EEF-CVE-2026-120287. By 2026-12-19, at fb059df, it reported
+nine: plug ×1, hpax 1.1.0 ×3 and mint 1.10.2 ×5, including CRITICAL 144982 (partial_chain skips
+the hostname check). Nobody had touched a dependency in between. The PO ruled in session to widen
+MES-254 to all nine (YES), and to keep KNOWN_IDS at 22 (Q-A NO). The PM chose the narrow lock
+change (Q-B: unlock and get three packages; telemetry stays 1.3.0). The Jira summary still names
+plug only: the Rovo connector returned 404 all session, and the FutureSynch connector has no
+grant for the site. The dev.126 tag therefore carries the old summary. The commit message carries
+the real scope.
+
+**S20-2. A published exposure claim was false as an absolute (MES-254 review F-1).** The plan and
+the close-out both said the SDK client does not reach mint's HTTP/2 code or client-side hpax. Req
+merges `config :req, :default_options`, so a deployment's global Req settings reach the SDK's
+`Req.post`. The CR showed this with a decoy probe. No branch change was needed. The PM corrected
+the claim in the merge record before merging. Backlog: MES-255.
+
+**S20-3. A control nothing runs stayed broken unseen from MES-229 to MES-246.** The mutation
+mode had halted BROKEN CONTROL since MES-229 `dea3afe`, and no gate runs the control script.
+Gates 8 and 9 do not match `etcc-attribution.md`. Gate 9 stays unwidened, because
+register_drift cannot see this class of defect. Follow-up MES-256 (drive the cases from gate 5)
+needs a PO yes/no at its plan hop, because it re-opens MES-113's ratified split. Residual NB-1:
+the M4 derivation is scoped to the §3.3 section, not to the CG7 paragraph.
+
+**S20-4. A close-out wrote "--seed 1..22" (MES-246).** That form does not name the seeds, and its
+logs had been removed. The CR's run over the named seeds (0, then 1000001-1000021) is the
+evidence. Every later brief asks for the seeds by value.
+
+**S20-5. The MES-253 pin's residuals.** The hash covers line suffixes and order. A legitimate G33
+relining or reordering of the 7 lists needs a re-pin in the :6631 body (CR N1). The `oc_reason`
+does not name the pin, but the CR judged it honest (N2). This pin is also the only guard on a
+count-only edit to the server-i prose record. G33 is CLEAN on that edit.
