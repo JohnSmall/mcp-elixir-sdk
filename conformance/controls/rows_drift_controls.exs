@@ -4,7 +4,16 @@
 #     mix run conformance/controls/rows_drift_controls.exs guards
 #     mix run conformance/controls/rows_drift_controls.exs neverwrite
 #     mix run conformance/controls/rows_drift_controls.exs mutation
+#     mix run conformance/controls/rows_drift_controls.exs live
 #     mix run conformance/controls/rows_drift_controls.exs all
+#
+# THE CLONE (MES-249). The task now judges the tree it runs in (provenance guards RT1-RT3 on
+# the fresh side: the capture's tip is HEAD, the tree is clean, `suite_rc` is recorded). So
+# every mode works in a full-history clone of this tree's COMMITTED HEAD under the system tmp
+# dir (deps and _build copied in), never in the tree that runs it: commit before running, as
+# with register_drift_controls.exs. Every fresh-side fixture is STAMPED with the clone's HEAD
+# as its tip and a suite_rc of 0, unless a case plants otherwise; the committed side is the
+# fixture as committed (an old tip, no suite_rc), which RP0 shows is accepted.
 #
 # THE FIXTURE. Every case plants a change in a copy of `conformance/controls/rows_drift_fixture.json`,
 # never in live `main`. That file holds 7 rows lifted verbatim from
@@ -23,10 +32,15 @@
 #              new line (F3: both moved and relined). Each must exit 1 and report EXACTLY its own
 #              class counts and nothing else.
 # guards     — the real task again, one plant per refusal guard RD1-RD9 on the FRESH side and
-#              one per guard on the COMMITTED side (RDnc), plus RD7's suite_rc limb (fresh only:
-#              only a live capture carries suite_rc) and RD9's cross-check limb. Each must exit 2,
-#              print `REFUSED - <its guard>` and report its own guard ALONE, on the planted side
-#              ALONE: no plant may be entailed by, or entail, another guard or the other side.
+#              one per guard on the COMMITTED side (RDnc), plus RD7's suite_rc limb (RD7rc, a
+#              non-zero-suite replay: every row green, suite_rc 2) and RD9's cross-check limb. Each
+#              must exit 2, print `REFUSED - <its guard>` and report its own guard ALONE, on the
+#              planted side ALONE: no plant may be entailed by, or entail, another guard or the
+#              other side. Then the provenance cases (MES-249), fresh side only: RP0 the matching
+#              positive (exit 0), RT1 a stale-tip replay (the tip is HEAD's parent: kept at A,
+#              replayed at B), RT1m no tip, RT2 a dirty replay (an untracked file), RT2m a
+#              modified tracked file, RT3 a stripped suite_rc. K1: `--keep`'s bytes carry
+#              suite_rc; K2: they equal gate 9's `RegisterDrift.keep_bytes/2` on the same input.
 # neverwrite — F1, the real task in a DECOY directory under the system tmp dir, never the real
 #              committed file. decoy/committed.json is the protected file (--committed);
 #              decoy/alias is a symlink to decoy/; decoy/hard.json is a hard link to it. Each
@@ -45,21 +59,34 @@
 #              only: F2), the F3 regression (relined restricted to same-file keys again) and the
 #              F1 regression (same_file?/2 lexical only), and the R1/R2 write mutants: write
 #              boundary removed (M-R1-1), re-check removed with the rename kept (M-R1-1r), and
-#              the rename removed with the re-check kept (M-R1-1w, killed by WB3). Each mutant must turn red the cases it
+#              the rename removed with the re-check kept (M-R1-1w, killed by WB3), and the
+#              MES-249 mutants: each provenance guard stubbed (MT1-MT3), adjudicate/2 reduced to
+#              check/2 (MP), RD7's rc limb removed (MRc), `--keep` back to the raw bytes (MK) and
+#              RT3 dropped from the advertised list (M-GLp). Cases are judged through
+#              `adjudicate/2`, the task's own entry point. Each mutant must turn red the cases it
 #              names, and the unmutated module must satisfy those cases first (the control on the
 #              control). A mutant whose target text is gone raises CANNOT MUTATE rather than
 #              passing. Scope: each mutant is checked against its NAMED cases only.
+# live       — two real captures of the clone (MES-249). L1 a capture with --keep: not refused,
+#              and the kept file has tip HEAD and suite_rc 0. L2 the kept file is the formatter's
+#              own file plus suite_rc and nothing else. L3 the kept file replayed with --fresh
+#              gives the same --json report as L1; L3b --committed KEPT --fresh KEPT is CLEAN.
+#              L4 after a commit: RT1 alone. L5 over an untracked file: RT2 alone. L6 suite_rc
+#              stripped: RT3 alone. L7 suite_rc 7: RD7 alone. L8 a second capture over a dirty
+#              tree: refused RD6 and RT2, so the live path applies the provenance guards too.
+#              About six minutes.
 #
 # WHY A SCRIPT AND NOT AN ExUnit TEST: a test would join the very population the rows file
 # records, and would drift that file just by existing. This is the same reasoning as
 # `etcc_register_controls.exs`.
 
 defmodule RowsDriftControls do
-  alias MCP.Conformance.{ExUnitRows, RowsDrift}
+  alias MCP.Conformance.{ExUnitRows, RegisterDrift, RowsDrift}
 
   @fixture "conformance/controls/rows_drift_fixture.json"
   @source "conformance/lib/mcp/conformance/rows_drift.ex"
-  @modes ~w(plants guards neverwrite mutation)
+  @modes ~w(plants guards neverwrite mutation live)
+  @project File.cwd!()
 
   # {guard, the call `refusals/2` makes for it}. The side mutants rewrite exactly that call.
   @guard_calls [
@@ -74,14 +101,15 @@ defmodule RowsDriftControls do
     {"RD9", "rd9_consistency(artefact)"}
   ]
 
-  def run(["plants"]), do: verdict(plants())
-  def run(["guards"]), do: verdict(guards())
-  def run(["neverwrite"]), do: verdict(neverwrite())
-  def run(["mutation"]), do: verdict(mutation())
+  def run(["plants"]), do: in_clone(&plants/0)
+  def run(["guards"]), do: in_clone(&guards/0)
+  def run(["neverwrite"]), do: in_clone(&neverwrite/0)
+  def run(["mutation"]), do: in_clone(&mutation/0)
+  def run(["live"]), do: in_clone(&live/0)
   def run(["all"]), do: all()
 
   def run(_) do
-    IO.puts("usage: plants | guards | neverwrite | mutation | all")
+    IO.puts("usage: plants | guards | neverwrite | mutation | live | all")
     System.halt(2)
   end
 
@@ -118,37 +146,38 @@ defmodule RowsDriftControls do
   # {:refused, guard, side}. A drift want lists every non-zero class; every other must be 0.
   defp plant_cases do
     fx = fixture()
+    fs = stamp(fx)
     [r0, r1 | _] = fx["rows"]
     tagged = Enum.find(fx["rows"], &(&1["tags"] != %{}))
 
     [
-      {"P0", "the fixture against itself (no-drift control)", fx, fx, {:clean}},
+      {"P0", "the fixture against itself (no-drift control)", fx, fs, {:clean}},
       {"P1", "a planted add", fx,
-       add_row(fx, %{
+       add_row(fs, %{
          r1
          | "key" => r1["module"] <> "/test planted by MES-240",
            "name" => "test planted by MES-240",
            "line" => 9999
        }), {:drift, %{"added" => 1}}},
       {"P2", "a planted rename", fx,
-       update_row(fx, r1["key"], fn r ->
+       update_row(fs, r1["key"], fn r ->
          %{r | "key" => r["key"] <> " renamed", "name" => r["name"] <> " renamed"}
        end), {:drift, %{"added" => 1, "removed" => 1}}},
       {"P3", "a planted move (other file, same line)", fx,
-       update_row(fx, r0["key"], &%{&1 | "file" => "test/mcp/planted_move_test.exs"}),
+       update_row(fs, r0["key"], &%{&1 | "file" => "test/mcp/planted_move_test.exs"}),
        {:drift, %{"moved" => 1}}},
       {"P4", "a planted delimit change (line + 3)", fx,
-       update_row(fx, r1["key"], &%{&1 | "line" => &1["line"] + 3}), {:drift, %{"relined" => 1}}},
+       update_row(fs, r1["key"], &%{&1 | "line" => &1["line"] + 3}), {:drift, %{"relined" => 1}}},
       {"P5", "a planted tag change", fx,
-       update_row(fx, tagged["key"], &%{&1 | "tags" => Map.put(&1["tags"], "planted", "yes")}),
+       update_row(fs, tagged["key"], &%{&1 | "tags" => Map.put(&1["tags"], "planted", "yes")}),
        {:drift, %{"refielded" => 1}}},
       {"P6", "a planted status change (passed -> skipped)", fx,
-       update_row(fx, r1["key"], &%{&1 | "status" => "skipped", "reason" => "due to @tag :skip"}),
+       update_row(fs, r1["key"], &%{&1 | "status" => "skipped", "reason" => "due to @tag :skip"}),
        {:drift, %{"restatus" => 1}}},
-      {"P7", "a planted removal", fx, drop_row(fx, r1["key"]), {:drift, %{"removed" => 1}}},
+      {"P7", "a planted removal", fx, drop_row(fs, r1["key"]), {:drift, %{"removed" => 1}}},
       {"P8", "a planted move WITH a line change (+10)", fx,
        update_row(
-         fx,
+         fs,
          r1["key"],
          &%{&1 | "file" => "test/mcp/planted_move_test.exs", "line" => &1["line"] + 10}
        ), {:drift, %{"moved" => 1, "relined" => 1}}}
@@ -187,13 +216,15 @@ defmodule RowsDriftControls do
   defp guard_cases do
     fx = fixture()
 
+    fs = stamp(fx)
+
     fresh =
       for {g, what, plant} <- guard_plants(),
-          do: {g, "fresh: " <> what, fx, plant.(fx), {:refused, g, "fresh"}}
+          do: {g, "fresh: " <> what, fx, plant.(fs), {:refused, g, "fresh"}}
 
     committed =
       for {g, what, plant} <- guard_plants(),
-          do: {g <> "c", "committed: " <> what, plant.(fx), fx, {:refused, g, "committed"}}
+          do: {g <> "c", "committed: " <> what, plant.(fx), fs, {:refused, g, "committed"}}
 
     disagreement = %{
       fx["run"]["module_cross_check"]
@@ -203,11 +234,83 @@ defmodule RowsDriftControls do
     fresh ++
       committed ++
       [
-        {"RD7rc", "fresh: every row passed, but the suite exited 2", fx,
-         put_run(fx, "suite_rc", 2), {:refused, "RD7", "fresh"}},
+        {"RD7rc", "fresh: a non-zero-suite replay (every row passed, the suite exited 2)", fx,
+         put_run(fs, "suite_rc", 2), {:refused, "RD7", "fresh"}},
         {"RD9x", "fresh: a planted module_cross_check disagreement", fx,
-         put_run(fx, "module_cross_check", disagreement), {:refused, "RD9", "fresh"}}
+         put_run(fs, "module_cross_check", disagreement), {:refused, "RD9", "fresh"}}
       ]
+  end
+
+  # MES-249: the provenance guards, fresh side only. {id, what, committed, fresh, want, dirty},
+  # where dirty is nil, :untracked or :modified (planted in the clone for the run, then undone).
+  defp provenance_cases do
+    fx = fixture()
+    fs = stamp(fx)
+    parent = git!(["rev-parse", "HEAD^"])
+
+    [
+      {"RP0",
+       "the matching positive: fresh tip HEAD, suite_rc 0, clean tree; committed side has an " <>
+         "old tip and no suite_rc", fx, fs, {:clean}, nil},
+      {"RT1", "a stale-tip replay: the capture's tip is HEAD's parent (kept at A, judged at B)",
+       fx, put_run(fs, "tip", parent), {:refused, "RT1", "fresh"}, nil},
+      {"RT1m", "a capture with no tip", fx, %{fs | "run" => Map.delete(fs["run"], "tip")},
+       {:refused, "RT1", "fresh"}, nil},
+      {"RT2", "a dirty replay: an untracked file in the tree being judged", fx, fs,
+       {:refused, "RT2", "fresh"}, :untracked},
+      {"RT2m", "a dirty replay: a modified tracked file", fx, fs, {:refused, "RT2", "fresh"},
+       :modified},
+      {"RT3", "a replay with suite_rc stripped", fx,
+       %{fs | "run" => Map.delete(fs["run"], "suite_rc")}, {:refused, "RT3", "fresh"}, nil}
+    ]
+  end
+
+  # The fresh side of a capture of THIS tree: the clone's HEAD as tip, and the suite's exit 0.
+  defp stamp(art),
+    do: art |> put_run("tip", git!(["rev-parse", "HEAD"])) |> put_run("suite_rc", 0)
+
+  @untracked "rows_drift_controls_planted.txt"
+  @modified "README.md"
+
+  defp with_dirty(nil, fun), do: fun.()
+
+  defp with_dirty(kind, fun) do
+    case kind do
+      :untracked -> File.write!(@untracked, "planted by rows_drift_controls\n")
+      :modified -> File.write!(@modified, "planted by rows_drift_controls\n", [:append])
+    end
+
+    try do
+      fun.()
+    after
+      File.rm_rf!(@untracked)
+      git!(["checkout", "-q", "--", @modified])
+    end
+  end
+
+  # K1: `--keep`'s bytes carry the capture's suite_rc. K2: they equal gate 9's on the same
+  # inputs, the decoded capture and a capture that could not be decoded (the raw fallback).
+  defp keep_cases(module) do
+    {raw, artefact, dir} = keep_inputs()
+
+    k1 =
+      module.keep_bytes(artefact, raw) |> Jason.decode!() |> get_in(["run", "suite_rc"]) == 7
+
+    k2 =
+      module.keep_bytes(artefact, raw) == RegisterDrift.keep_bytes(artefact, raw) and
+        module.keep_bytes(:missing, raw) == RegisterDrift.keep_bytes(:missing, raw)
+
+    File.rm_rf!(dir)
+    %{"K1" => k1, "K2" => k2}
+  end
+
+  # The formatter's file (no suite_rc) and the adjudicated capture of it (suite_rc 7).
+  defp keep_inputs do
+    dir = scratch_dir("rows_drift_keep")
+    raw = Path.join(dir, "rows.json")
+    fx = fixture()
+    File.write!(raw, ExUnitRows.encode(fx))
+    {raw, put_run(fx, "suite_rc", 7), dir}
   end
 
   # --- plants and guards: the real task ------------------------------------------------
@@ -219,14 +322,35 @@ defmodule RowsDriftControls do
 
   defp guards do
     header("GUARDS — the real task, each plant refused by its own guard, on its own side, alone")
-    Enum.map(guard_cases(), &through_task/1) ++ [guard_list(RowsDrift)]
+    # The task cases first: they run the real task only, so they still report when the module
+    # under test lacks the MES-249 functions (the A7 run against main's instrument).
+    task_cases =
+      Enum.map(guard_cases(), &through_task/1) ++ Enum.map(provenance_cases(), &through_task/1)
+
+    keep = keep_cases(RowsDrift)
+
+    task_cases ++
+      [
+        check(
+          "K1",
+          "--keep writes the adjudicated capture: a kept suite_rc 7 survives",
+          keep["K1"]
+        ),
+        check(
+          "K2",
+          "RowsDrift.keep_bytes/2 == RegisterDrift.keep_bytes/2 (decoded, and raw fallback)",
+          keep["K2"]
+        ),
+        guard_list(RowsDrift)
+      ]
   end
 
-  # R1-3: the advertised guard set (`RowsDrift.guards/0`) must be exactly the set the plants
-  # exercise. A guard added without a plant, or dropped from the list, goes red here.
+  # R1-3: the advertised guard set (`RowsDrift.guards/0` plus `provenance_guards/0`) must be
+  # exactly the set the plants exercise. A guard added without a plant, or dropped from the
+  # list, goes red here.
   defp guard_list(module) do
-    exercised = guard_plants() |> Enum.map(&elem(&1, 0)) |> Enum.sort()
-    advertised = Enum.sort(module.guards())
+    exercised = exercised_guards()
+    advertised = Enum.sort(module.guards() ++ module.provenance_guards())
 
     check(
       "GL",
@@ -235,7 +359,16 @@ defmodule RowsDriftControls do
     )
   end
 
-  defp through_task({id, what, committed, fresh, want}) do
+  defp exercised_guards do
+    rd = Enum.map(guard_plants(), &elem(&1, 0))
+    rt = for {_, _, _, _, {:refused, g, _}, _} <- provenance_cases(), do: g
+    Enum.sort(Enum.uniq(rd ++ rt))
+  end
+
+  defp through_task({id, what, committed, fresh, want}),
+    do: through_task({id, what, committed, fresh, want, nil})
+
+  defp through_task({id, what, committed, fresh, want, dirty}) do
     dir = scratch_dir("rows_drift_controls")
     c = Path.join(dir, "committed.json")
     f = Path.join(dir, "fresh.json")
@@ -244,11 +377,13 @@ defmodule RowsDriftControls do
     File.write!(f, ExUnitRows.encode(fresh))
 
     {out, status} =
-      System.cmd(
-        "mix",
-        ["conformance.rows_drift", "--committed", c, "--fresh", f, "--json", j],
-        stderr_to_stdout: true
-      )
+      with_dirty(dirty, fn ->
+        System.cmd(
+          "mix",
+          ["conformance.rows_drift", "--committed", c, "--fresh", f, "--json", j],
+          stderr_to_stdout: true
+        )
+      end)
 
     report = j |> File.read!() |> Jason.decode!()
     last = out |> String.trim_trailing() |> String.split("\n") |> List.last()
@@ -293,7 +428,7 @@ defmodule RowsDriftControls do
     header("NEVERWRITE — no output path may name the protected file, by any route (decoys only)")
     {dir, protected, alias_dir, hard} = decoy()
     before = File.read!(protected)
-    fx = Path.expand(@fixture)
+    fx = stamped_file()
     via_alias = Path.join(alias_dir, "committed.json")
     other = Path.join(dir, "other-report.json")
 
@@ -348,7 +483,7 @@ defmodule RowsDriftControls do
           stderr_to_stdout: true,
           env: [
             {"PATH", bin <> ":" <> System.get_env("PATH", "")},
-            {"RD_DECOY_FIXTURE", Path.expand(@fixture)},
+            {"RD_DECOY_FIXTURE", stamped_file()},
             {"RD_DECOY_TARGET", protected},
             {"RD_DECOY_LINK", out}
           ]
@@ -393,7 +528,7 @@ defmodule RowsDriftControls do
   # byte-unchanged. A direct write would follow the link and change the target. WB3 is the
   # same case at helper level, on `write_output!/3`.
   defp unrelated_links do
-    fx = Path.expand(@fixture)
+    fx = stamped_file()
 
     task_cases =
       for {id, flag} <- [{"NW9", "--json"}, {"NW10", "--keep"}] do
@@ -483,7 +618,7 @@ defmodule RowsDriftControls do
   # and a distinct b/committed.json existing, the same path must NOT be refused: it is written,
   # and the protected file is unchanged.
   defp dotdot do
-    fx = Path.expand(@fixture)
+    fx = stamped_file()
 
     a_case =
       with_dotdot(fn %{via: via, b_committed: b, a_committed: _} ->
@@ -553,6 +688,15 @@ defmodule RowsDriftControls do
     after
       File.rm_rf!(dir)
     end
+  end
+
+  # The fixture as a capture of the clone (stamped: tip HEAD, suite_rc 0), for every case that
+  # passes --fresh or feeds the decoy `mix`. It is written beside the clone, never in it (RT2).
+  # A --keep of it holds the same bytes: keep_bytes re-encodes the capture with suite_rc 0.
+  defp stamped_file do
+    path = Path.join(Path.dirname(File.cwd!()), "stamped-fixture.json")
+    unless File.exists?(path), do: File.write!(path, ExUnitRows.encode(stamp(fixture())))
+    path
   end
 
   # decoy/committed.json (the protected file: the fixture's bytes), decoy/alias -> decoy,
@@ -637,9 +781,30 @@ defmodule RowsDriftControls do
        ~w(NW2 NW3)}
     ]
 
+    # MES-249: the provenance guards and --keep.
+    provenance = [
+      {"MT1", "RT1 stubbed: a capture of another commit accepted", "  def rt1_tip(fresh) do",
+       "  def rt1_tip(_), do: nil\n  def rt1_tip(fresh) do", ~w(RT1 RT1m)},
+      {"MT2", "RT2 stubbed: a dirty tree judged", "  def rt2_worktree do",
+       "  def rt2_worktree, do: nil\n  def rt2_worktree do", ~w(RT2 RT2m)},
+      {"MT3", "RT3 stubbed: a capture with no suite_rc accepted", "  def rt3_suite_rc(fresh) do",
+       "  def rt3_suite_rc(_), do: nil\n  def rt3_suite_rc(fresh) do", ~w(RT3)},
+      {"MP", "adjudicate/2 reduced to check/2: no provenance guard at all",
+       "  def adjudicate(committed, fresh) do",
+       "  def adjudicate(c, f), do: check(c, f)\n  def adjudicate(committed, fresh) do",
+       ~w(RT1 RT1m RT2 RT2m RT3)},
+      {"MRc", "RD7's suite_rc limb removed (a non-zero-suite replay accepted)",
+       "rc not in [0, nil] ->", "false ->", ~w(RD7rc)},
+      {"MK", "--keep writes the formatter's raw bytes again, dropping suite_rc",
+       "def keep_bytes(%{} = artefact, _raw_path), do: ExUnitRows.encode(artefact)",
+       "def keep_bytes(%{} = _artefact, raw_path), do: File.read!(raw_path)", ~w(K1 K2)},
+      {"M-GLp", "RT3 dropped from the advertised provenance list",
+       "@provenance_guards ~w(RT1 RT2 RT3)", "@provenance_guards ~w(RT1 RT2)", ~w(GL)}
+    ]
+
     Enum.map(stubs ++ guard_stubs, fn {id, what, head, stub, reds} ->
       {id, what, "  " <> head, "  " <> stub <> "\n  " <> head, reds}
-    end) ++ side_bypasses ++ regressions
+    end) ++ side_bypasses ++ regressions ++ provenance
   end
 
   defp extra_reds("RD7"), do: ["RD7rc"]
@@ -662,6 +827,8 @@ defmodule RowsDriftControls do
 
     cases =
       Map.new(plant_cases() ++ guard_cases(), fn {id, _, c, f, w} -> {id, {c, f, w}} end)
+      |> Map.merge(Map.new(provenance_cases(), fn {id, _, c, f, w, d} -> {id, {c, f, w, d}} end))
+      |> Map.merge(%{"K1" => {:keep, "K1"}, "K2" => {:keep, "K2"}})
       |> Map.merge(nw)
       |> Map.merge(%{
         "WB1" => {:write_boundary, :final_link},
@@ -697,8 +864,10 @@ defmodule RowsDriftControls do
   defp satisfied_by?(module, :unrelated_link), do: module |> unrelated_link_write() |> elem(0)
 
   defp satisfied_by?(module, :guard_list) do
-    Enum.sort(module.guards()) == guard_plants() |> Enum.map(&elem(&1, 0)) |> Enum.sort()
+    Enum.sort(module.guards() ++ module.provenance_guards()) == exercised_guards()
   end
+
+  defp satisfied_by?(module, {:keep, id}), do: keep_cases(module)[id]
 
   # R1-2 in-process: (a) the dotdot path IS b/committed.json (absent); (b) it is NOT
   # a/committed.json, though a lexical collapse says it is.
@@ -749,8 +918,12 @@ defmodule RowsDriftControls do
     ok
   end
 
-  defp satisfied_by?(module, {committed, fresh, want}) do
-    report = module.check(committed, fresh)
+  # Every report case is judged through adjudicate/2, the task's own entry point (MES-249).
+  defp satisfied_by?(module, {committed, fresh, want}),
+    do: satisfied_by?(module, {committed, fresh, want, nil})
+
+  defp satisfied_by?(module, {committed, fresh, want, dirty}) do
+    report = with_dirty(dirty, fn -> module.adjudicate(committed, fresh) end)
     RowsDrift.exit_status(report) == want_exit(want) and satisfied?(report, want)
   end
 
@@ -815,8 +988,179 @@ defmodule RowsDriftControls do
   defp verdict(results) do
     failed = Enum.count(results, &(&1 == :error))
     IO.puts("\n  #{length(results) - failed}/#{length(results)} as expected.")
-    if failed > 0, do: System.halt(1)
+    if failed > 0, do: 1, else: 0
   end
+
+  # --- the clone (MES-249) ------------------------------------------------------------------
+
+  # Run `fun` with the clone as the current directory, then remove it. The halt comes after the
+  # clean-up, because System.halt/1 skips `after`.
+  defp in_clone(fun) do
+    root = scratch_dir("rows_drift_controls_clone")
+    repo = Path.join(root, "repo")
+
+    status =
+      try do
+        head = git!(@project, ["rev-parse", "HEAD"])
+        git!(root, ["clone", "-q", "--no-checkout", @project, repo])
+        git!(repo, ["checkout", "-q", "-B", "main", head])
+        for d <- ["deps", "_build"], do: File.cp_r!(Path.join(@project, d), Path.join(repo, d))
+        # A capture (live mode) recompiles the test build HERE, not from this tree's beams.
+        File.rm_rf!(Path.join(repo, "_build/test/lib/mcp_elixir_sdk"))
+        {_, 0} = System.cmd("mix", ["compile"], cd: repo, stderr_to_stdout: true)
+        IO.puts("clone: #{repo} at #{String.slice(head, 0, 7)}")
+        File.cd!(repo, fn -> verdict(fun.()) end)
+      after
+        File.rm_rf!(root)
+      end
+
+    if status != 0, do: System.halt(status)
+  end
+
+  defp git!(args), do: git!(File.cwd!(), args)
+
+  defp git!(dir, args) do
+    {out, 0} = System.cmd("git", args, cd: dir, stderr_to_stdout: true)
+    String.trim(out)
+  end
+
+  # --- live: two real captures (MES-249) ------------------------------------------------------
+
+  defp live do
+    header("LIVE — real captures of the clone: --keep, replay provenance, and the live path")
+    dir = scratch_dir("rows_drift_live")
+    kept = Path.join(dir, "kept.json")
+    j1 = Path.join(dir, "live.json")
+    head = git!(["rev-parse", "HEAD"])
+
+    {out1, st1} = task(["--keep", kept, "--json", j1])
+    r1 = decode_file(j1)
+    k = decode_file(kept)
+    raw = captured_path(out1)
+
+    l1 =
+      check(
+        "L1",
+        "a live capture with --keep -> exit #{st1}, verdict #{r1["verdict"]}; kept tip " <>
+          "#{inspect(get_in(k, ["run", "tip"]))}, suite_rc #{inspect(get_in(k, ["run", "suite_rc"]))}" <>
+          "\n        #{last(out1)}",
+        st1 in [0, 1] and r1["verdict"] in ["clean", "drift"] and st1 == RowsDrift.exit_status(r1) and
+          get_in(k, ["run", "tip"]) == head and get_in(k, ["run", "suite_rc"]) == 0
+      )
+
+    raw_art = if raw, do: decode_file(raw), else: %{}
+
+    l2 =
+      check(
+        "L2",
+        "the kept file is the formatter's own file (#{raw}) plus suite_rc, nothing else",
+        raw_art != %{} and not Map.has_key?(raw_art["run"], "suite_rc") and
+          File.read!(kept) == ExUnitRows.encode(put_run(raw_art, "suite_rc", 0))
+      )
+
+    j3 = Path.join(dir, "replay.json")
+    {out3, st3} = task(["--fresh", kept, "--json", j3])
+
+    l3 =
+      check(
+        "L3",
+        "the kept file replayed with --fresh at HEAD -> exit #{st3}; --json identical to L1's: " <>
+          "#{File.read!(j3) == File.read!(j1)}\n        #{last(out3)}",
+        st3 == st1 and File.read!(j3) == File.read!(j1)
+      )
+
+    {out3b, st3b} = task(["--committed", kept, "--fresh", kept])
+
+    l3b =
+      check(
+        "L3b",
+        "--committed KEPT --fresh KEPT -> exit #{st3b}\n        #{last(out3b)}",
+        st3b == 0 and String.contains?(last(out3b), "rows-drift: CLEAN")
+      )
+
+    git!([
+      "-c",
+      "user.name=fixture",
+      "-c",
+      "user.email=fixture@invalid",
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "L4"
+    ])
+
+    l4 = live_refused("L4", "the kept file replayed one commit later", ["--fresh", kept], "RT1")
+    git!(["reset", "-q", "--hard", head])
+
+    l5 =
+      with_dirty(:untracked, fn ->
+        live_refused(
+          "L5",
+          "the kept file replayed over an untracked file",
+          ["--fresh", kept],
+          "RT2"
+        )
+      end)
+
+    stripped = Path.join(dir, "stripped.json")
+    File.write!(stripped, ExUnitRows.encode(%{k | "run" => Map.delete(k["run"], "suite_rc")}))
+    l6 = live_refused("L6", "the kept file with suite_rc stripped", ["--fresh", stripped], "RT3")
+
+    seven = Path.join(dir, "seven.json")
+    File.write!(seven, ExUnitRows.encode(put_run(k, "suite_rc", 7)))
+    l7 = live_refused("L7", "the kept file with suite_rc 7", ["--fresh", seven], "RD7")
+
+    j8 = Path.join(dir, "dirty-live.json")
+    {out8, st8} = with_dirty(:untracked, fn -> task(["--json", j8]) end)
+    r8 = decode_file(j8)
+    fired8 = if r8 == %{}, do: [], else: fired(r8)
+    raw8 = captured_path(out8)
+
+    l8 =
+      check(
+        "L8",
+        "a live capture over an untracked file -> exit #{st8}; refused by #{inspect(fired8)}" <>
+          "\n        #{last(out8)}",
+        st8 == 2 and Enum.sort(fired8) == [{"RD6", "fresh"}, {"RT2", "fresh"}]
+      )
+
+    for r <- [raw, raw8], r != nil, do: File.rm_rf!(Path.dirname(r))
+    File.rm_rf!(dir)
+    [l1, l2, l3, l3b, l4, l5, l6, l7, l8]
+  end
+
+  defp live_refused(id, what, args, guard) do
+    dir = scratch_dir("rows_drift_live_case")
+    j = Path.join(dir, "report.json")
+    {out, st} = task(args ++ ["--json", j])
+    r = decode_file(j)
+    File.rm_rf!(dir)
+
+    check(
+      id,
+      "#{what} -> exit #{st}; refused by #{inspect(if r == %{}, do: [], else: fired(r))}" <>
+        "\n        #{last(out)}",
+      st == 2 and r != %{} and fired(r) == [{guard, "fresh"}] and
+        String.contains?(last(out), "rows-drift: REFUSED - #{guard} (")
+    )
+  end
+
+  defp task(args),
+    do: System.cmd("mix", ["conformance.rows_drift" | args], stderr_to_stdout: true)
+
+  # The capture's own file, as the task's note names it.
+  defp captured_path(out) do
+    case Regex.run(~r/fresh: captured at HEAD into (\S+) \(transcript/, out) do
+      [_, path] -> path
+      _ -> nil
+    end
+  end
+
+  defp decode_file(path),
+    do: if(File.exists?(path), do: path |> File.read!() |> Jason.decode!(), else: %{})
+
+  defp last(out), do: out |> String.trim_trailing() |> String.split("\n") |> List.last()
 end
 
 RowsDriftControls.run(System.argv())

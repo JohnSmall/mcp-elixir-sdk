@@ -33,13 +33,13 @@ defmodule MCP.Conformance.RowsDrift do
 
   ## Refusals
 
-  A capture that cannot be adjudicated is refused, never compared. **Every guard is
-  two-sided**: `refusals/2` runs all nine on the committed artefact and on the fresh one,
-  and every refusal found is reported, not just the first. That is how the controls show
-  that each plant fails only its own guard, on each side, and a mutant that skips a guard
-  on one side only is killed (MES-240 F2). No guard is deliberately one-sided. One limb is
-  one-sided by data, not by code: `run.suite_rc` (RD7) is written only by `capture!/0`,
-  so a committed file never carries it.
+  A capture that cannot be adjudicated is refused, never compared. **Every artefact guard
+  is two-sided**: `refusals/2` runs all nine (RD1-RD9) on the committed artefact and on the
+  fresh one, and every refusal found is reported, not just the first. That is how the
+  controls show that each plant fails only its own guard, on each side, and a mutant that
+  skips a guard on one side only is killed (MES-240 F2). One limb is one-sided by data, not
+  by code: `run.suite_rc` (RD7) is written only by `capture!/0` (and kept by `--keep`), so a
+  committed file never carries it.
 
     * RD1 `schema`: `schema` is not `etcc-exunit-rows/1`, or `rows` is not a list.
     * RD2 `md5`: the recorded `run.rows_md5` is not the md5 of the rows as they are,
@@ -61,10 +61,33 @@ defmodule MCP.Conformance.RowsDrift do
       together and records the cross-check, so either is a file not written by it as
       recorded. An absent `module_cross_check` is not refused here.
 
+  ## Provenance guards (MES-249)
+
+  `adjudicate/2`, which is what `mix conformance.rows_drift` runs on both of its paths (a
+  live capture and a `--fresh` replay), adds three guards on the FRESH side only. They
+  relate the capture to the tree being judged now, so they are fresh-only by design: a
+  committed rows file is never a capture of HEAD (its tip is the parent of the commit that
+  adds it, `etcc-row-key.md` §5) and it carries no `suite_rc`. They are gate 9's RT1-RT3
+  (MES-241 correction round 1), and `MCP.Conformance.RegisterDrift` delegates to the
+  functions here, so the two checks share one body per guard:
+
+    * RT1 `tip`: the capture's `run.tip` is not the current `git rev-parse HEAD`, or is
+      missing. A capture from another commit says nothing about this one.
+    * RT2 `worktree`: the CURRENT tree is not clean (`git status --porcelain` is not empty,
+      or git cannot answer). RD6 reads the clean state the capture recorded; RT2 reads the
+      tree being judged now.
+    * RT3 `suite_rc`: the capture carries no integer `run.suite_rc`. Only `capture!/0`
+      writes it, and RD7 reads it; a replayed capture without it could hide a suite that
+      exited non-zero with every row green.
+
+  After an RD1 refusal on the fresh side they are not checked, as nothing else is.
+  `provenance_guards/0` lists them; `guards/0` stays RD1-RD9, because gate 9's list is built
+  from it.
+
   ## Report
 
-  `check/2` returns a map with schema `etcc-rows-drift/1`, whose `verdict` is `clean`,
-  `drift` or `refused`. `exit_status/1` maps that verdict to 0, 1 or 2. The report is
+  `check/2` and `adjudicate/2` return a map with schema `etcc-rows-drift/1`, whose
+  `verdict` is `clean`, `drift` or `refused`. `exit_status/1` maps that verdict to 0, 1 or 2. The report is
   JSON-encodable as it stands.
   """
 
@@ -75,6 +98,7 @@ defmodule MCP.Conformance.RowsDrift do
   @committed "docs/conformance/etcc-exunit-rows.json"
   @classes ~w(added removed moved relined refielded restatus)
   @guards ~w(RD1 RD2 RD3 RD4 RD5 RD6 RD7 RD8 RD9)
+  @provenance_guards ~w(RT1 RT2 RT3)
   @red ~w(failed invalid)
   @refields ~w(describe test_type tags)
 
@@ -95,9 +119,13 @@ defmodule MCP.Conformance.RowsDrift do
   @spec classes() :: [String.t()]
   def classes, do: @classes
 
-  @doc "The refusal guards, in check order."
+  @doc "The artefact refusal guards, two-sided, in check order."
   @spec guards() :: [String.t()]
   def guards, do: @guards
+
+  @doc "The provenance guards `adjudicate/2` adds on the fresh side (MES-249)."
+  @spec provenance_guards() :: [String.t()]
+  def provenance_guards, do: @provenance_guards
 
   # ---------------------------------------------------------------------------
   # The verdict
@@ -127,6 +155,41 @@ defmodule MCP.Conformance.RowsDrift do
       drift = diff(committed, fresh)
       verdict = if Enum.all?(@classes, &(drift[&1] == [])), do: "clean", else: "drift"
       base |> Map.merge(drift) |> Map.put("verdict", verdict)
+    end
+  end
+
+  @doc """
+  What `mix conformance.rows_drift` runs: `check/2`, plus the provenance guards RT1-RT3 on
+  the fresh side (MES-249). If any of them fires, the report is refused and carries no drift
+  classes. They are skipped after a fresh-side RD1 refusal.
+  """
+  @spec adjudicate(artefact(), artefact()) :: report()
+  def adjudicate(committed, fresh) do
+    report = check(committed, fresh)
+
+    case provenance_refusals(fresh) do
+      [] ->
+        report
+
+      extra ->
+        report
+        |> Map.drop(@classes ++ ["rename_candidates"])
+        |> Map.merge(%{"refusals" => report["refusals"] ++ extra, "verdict" => "refused"})
+    end
+  end
+
+  @doc """
+  RT1-RT3 on `fresh`, as `%{"guard", "side", "detail"}`, with side `fresh`. None after a
+  fresh-side RD1 refusal.
+  """
+  @spec provenance_refusals(term()) :: [map()]
+  def provenance_refusals(fresh) do
+    if rd1_schema(fresh) == nil do
+      [rt1_tip(fresh), rt2_worktree(), rt3_suite_rc(fresh)]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(&tag(&1, "fresh"))
+    else
+      []
     end
   end
 
@@ -279,6 +342,66 @@ defmodule MCP.Conformance.RowsDrift do
 
   defp first([]), do: ""
   defp first([k | _]), do: " (first #{inspect(k)})"
+
+  # ---------------------------------------------------------------------------
+  # Provenance — fresh side only, shared with RegisterDrift (MES-249)
+  # ---------------------------------------------------------------------------
+
+  @doc false
+  def rt1_tip(fresh) do
+    tip = get_in_run(fresh, "tip")
+    head = git(["rev-parse", "HEAD"])
+
+    if is_binary(tip) and tip != "" and tip == head,
+      do: nil,
+      else: {"RT1", "the capture's tip #{inspect(tip)} is not HEAD #{inspect(head)}"}
+  end
+
+  @doc false
+  def rt2_worktree do
+    case git(["status", "--porcelain"]) do
+      "" ->
+        nil
+
+      nil ->
+        {"RT2", "git status could not be read, so the tree is not known to be clean"}
+
+      out ->
+        {"RT2",
+         "the tree being judged is dirty: #{out |> String.split("\n") |> Enum.take(3) |> Enum.join("; ")}"}
+    end
+  end
+
+  @doc false
+  def rt3_suite_rc(fresh) do
+    if is_integer(get_in_run(fresh, "suite_rc")),
+      do: nil,
+      else:
+        {"RT3",
+         "the capture carries no suite_rc, so the suite's own exit status is unknown " <>
+           "(only a capture made by this gate or rows_drift records it)"}
+  end
+
+  defp git(args) do
+    case System.cmd("git", args, stderr_to_stdout: true) do
+      {out, 0} -> String.trim(out)
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  @doc """
+  The bytes `--keep` writes: the adjudicated artefact, `run.suite_rc` included, so a
+  replay with `--fresh` is judged on the same facts as the live run (MES-249, as gate 9's
+  `RegisterDrift.keep_bytes/2`, MES-241 R2). Only a capture that could not be decoded falls
+  back to the formatter's file as written. The committed rows file is never written this
+  way: it is re-captured by the formatter itself (`etcc-row-key.md` §6) and carries no
+  `suite_rc`.
+  """
+  @spec keep_bytes(artefact() | :missing, Path.t()) :: binary()
+  def keep_bytes(%{} = artefact, _raw_path), do: ExUnitRows.encode(artefact)
+  def keep_bytes(_, raw_path), do: File.read!(raw_path)
 
   # ---------------------------------------------------------------------------
   # Drift — one function per class, so each can be mutated alone

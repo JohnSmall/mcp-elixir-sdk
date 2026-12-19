@@ -195,9 +195,9 @@ CODE_REVIEWER at review.
   `reproduce` was identical and the fresh step had no changed row. Then run G33 with
   `--repin` if gate 5 asks for it.
 - **A unit added, renamed or deleted, or a doctest example added:** re-capture the rows file
-  (`mix conformance.rows_drift --keep FILE`, which keeps the formatter's own bytes, then copy
-  FILE over `docs/conformance/etcc-exunit-rows.json` by hand; gate 9's `--keep` adds
-  `suite_rc`, which a committed rows file does not carry), author, re-key or remove its decision
+  (`docs/conformance/etcc-row-key.md` §6, the formatter itself, which writes no `suite_rc`; a
+  committed rows file does not carry one, and neither tool's `--keep` file, which adds it, is
+  copied over the committed file), author, re-key or remove its decision
   in `conformance/data/etcc-decisions.json`, and rebuild the register. **This is not
   mechanical.** A new unit needs a membership judgement under
   `docs/conformance/etcc-membership.md`, and a new ET-CC member brings the MES-231 cascade

@@ -13,7 +13,10 @@ defmodule Mix.Tasks.Conformance.RowsDrift do
   By default it captures the suite at HEAD, running `mix test --seed 0` with
   `MCP_ETCC_ROWS` naming a temporary file and never the committed one. It then compares
   that capture with `docs/conformance/etcc-exunit-rows.json` in the working tree. The
-  comparison and its refusal guards are documented in `MCP.Conformance.RowsDrift`.
+  comparison and its refusal guards are documented in `MCP.Conformance.RowsDrift`. On
+  both paths, a live capture and a `--fresh` replay, the fresh capture must also pass the
+  provenance guards (MES-249): RT1, its tip is HEAD; RT2, the tree being judged is clean;
+  RT3, it records `suite_rc`. Run it with the tree clean.
 
   ## Options
 
@@ -21,9 +24,15 @@ defmodule Mix.Tasks.Conformance.RowsDrift do
     * `--committed-at REF` compares against `git show REF:docs/conformance/etcc-exunit-rows.json`.
       Gate 9 (MES-241) does not use it: it builds the register from one fresh capture
       instead (`docs/procedure/gate-9.md`).
-    * `--fresh FILE` adjudicates an existing capture instead of capturing.
-    * `--keep FILE` copies the fresh capture to FILE once it is taken. The capture
-      itself is always made in a private, freshly created temporary directory.
+    * `--fresh FILE` adjudicates an existing capture instead of capturing. It must be a
+      capture of HEAD that records `suite_rc` (RT1, RT3), such as one kept with `--keep`,
+      and the tree must still be clean (RT2).
+    * `--keep FILE` writes the adjudicated capture to FILE once it is taken, `suite_rc`
+      included (`RowsDrift.keep_bytes/2`), so a `--fresh` replay is judged on the same
+      facts. The capture itself is always made in a private, freshly created temporary
+      directory. Keep FILE outside the tree: an untracked file in it is refused RT2. This
+      is not how the committed rows file is re-captured: that is `etcc-row-key.md` §6,
+      the formatter itself, and a committed rows file carries no `suite_rc`.
     * `--json OUT` also writes the `etcc-rows-drift/1` report to OUT.
 
   **Never-write.** Neither `--keep` nor `--json` may name the committed rows file, or the
@@ -48,7 +57,8 @@ defmodule Mix.Tasks.Conformance.RowsDrift do
   ## Exit status
 
   `0` clean. `1` drift: every drifted key is listed by class. `2` refused: the guard is
-  named, and nothing was compared. `64` usage error.
+  named (RD1-RD9 on either side, RT1-RT3 on the fresh side), and nothing was compared. `64`
+  usage error.
   """
 
   use Mix.Task
@@ -77,7 +87,7 @@ defmodule Mix.Tasks.Conformance.RowsDrift do
     committed = committed(opts)
     {fresh, note} = fresh(opts, protected)
 
-    report = RowsDrift.check(committed, fresh)
+    report = RowsDrift.adjudicate(committed, fresh)
     Mix.shell().info(note)
     Mix.shell().info(RowsDrift.render(report))
 
@@ -164,8 +174,9 @@ defmodule Mix.Tasks.Conformance.RowsDrift do
       note = "fresh: captured at HEAD into #{path} (transcript #{path}.log)"
 
       if keep = opts[:keep] do
-        # Checked again at the write itself: the capture took minutes (R1-1).
-        write!(:keep, keep, File.read!(path), protected)
+        # Checked again at the write itself: the capture took minutes (R1-1). The
+        # adjudicated artefact, suite_rc included, not the formatter's raw bytes (MES-249).
+        write!(:keep, keep, RowsDrift.keep_bytes(artefact, path), protected)
         {artefact, note <> "; copied to #{keep}"}
       else
         {artefact, note}

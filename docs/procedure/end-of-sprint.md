@@ -171,9 +171,10 @@ moment an advisory can be acted on without disrupting anything.
    **Exit 2 is a refusal**: it names its guard and the side, committed or fresh (RD1-RD9:
    the wrong schema, a hand-edited file, an incomplete or partial run, a host that
    excluded tests, a dirty tree, a red suite, duplicate keys, a key that is not its
-   module/name or a module cross-check disagreement), and compares nothing. Every guard
-   applies to both sides. A refusal is never a clean result. Fix the cause and run it
-   again.
+   module/name or a module cross-check disagreement; RT1-RT3, MES-249: a capture whose
+   tip is not HEAD, a tree that is dirty now, a capture with no `suite_rc`), and compares
+   nothing. RD1-RD9 apply to both sides; RT1-RT3 apply to the fresh side only. A refusal
+   is never a clean result. Fix the cause and run it again.
 
    - **Never skipped, and it has no applicability rule.** The committed file goes stale
      whenever any test file changes, and no ticket re-captures it as a matter of course.
@@ -189,7 +190,9 @@ moment an advisory can be acted on without disrupting anything.
      2151 rows). The compare itself takes under a second.
    - **Controls:** `mix run conformance/controls/rows_drift_controls.exs all` plants
      every drift class and every refusal (on each side) in a committed fixture, plants
-     the never-write cases on decoys, and shows each one going red by name.
+     the never-write cases on decoys, and shows each one going red by name. It works in
+     a clone of the committed HEAD, so commit first; its `live` mode takes two real
+     captures and replays the kept one (MES-249).
    - **Comparing at a ref** (`--committed-at REF`):
      the earliest committed rows file that passes every guard is `b439347` (MES-230,
      2026-11-14). The two before it, `18df3a6` and `1a0fe5c`, predate `run.row_errors`

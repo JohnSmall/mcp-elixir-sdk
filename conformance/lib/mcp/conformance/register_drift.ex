@@ -33,8 +33,9 @@ defmodule MCP.Conformance.RegisterDrift do
   ## Refusals
 
   The fresh capture is checked by every `MCP.Conformance.RowsDrift` guard (RD1-RD9) on the
-  fresh side, before anything is built, and by three provenance guards of this gate's own
-  (MES-241 correction round 1, CR findings R1 and R2):
+  fresh side, before anything is built, and by three provenance guards (MES-241 correction
+  round 1, CR findings R1 and R2). Their bodies are in `MCP.Conformance.RowsDrift`, which
+  applies them to its own fresh side too (MES-249); the functions here delegate to them:
 
     * RT1 `tip`: the capture's `run.tip` is not the current `git rev-parse HEAD`, or is
       missing. A capture from another commit says nothing about this one.
@@ -153,39 +154,22 @@ defmodule MCP.Conformance.RegisterDrift do
     |> Enum.map(fn {g, detail} -> %{"guard" => g, "side" => "fresh", "detail" => detail} end)
   end
 
+  # RT1-RT3 live in RowsDrift, which `mix conformance.rows_drift` also runs (MES-249): one
+  # body per guard. These delegators keep their heads, so gate 9's controls still mutate
+  # each guard here (MT1-MT3).
   @doc false
   def rt1_tip(fresh) do
-    tip = run_field(fresh, "tip")
-    head = git(["rev-parse", "HEAD"])
-
-    if is_binary(tip) and tip != "" and tip == head,
-      do: nil,
-      else: {"RT1", "the capture's tip #{inspect(tip)} is not HEAD #{inspect(head)}"}
+    RowsDrift.rt1_tip(fresh)
   end
 
   @doc false
   def rt2_worktree do
-    case git(["status", "--porcelain"]) do
-      "" ->
-        nil
-
-      nil ->
-        {"RT2", "git status could not be read, so the tree is not known to be clean"}
-
-      out ->
-        {"RT2",
-         "the tree being judged is dirty: #{out |> String.split("\n") |> Enum.take(3) |> Enum.join("; ")}"}
-    end
+    RowsDrift.rt2_worktree()
   end
 
   @doc false
   def rt3_suite_rc(fresh) do
-    if is_integer(run_field(fresh, "suite_rc")),
-      do: nil,
-      else:
-        {"RT3",
-         "the capture carries no suite_rc, so the suite's own exit status is unknown " <>
-           "(only a capture made by this gate or rows_drift records it)"}
+    RowsDrift.rt3_suite_rc(fresh)
   end
 
   @doc """
@@ -550,15 +534,6 @@ defmodule MCP.Conformance.RegisterDrift do
   # ---------------------------------------------------------------------------
 
   defp spec_md5s(committed), do: get_in(committed, ["provenance", "spec_files"]) || %{}
-
-  defp git(args) do
-    case System.cmd("git", args, stderr_to_stdout: true) do
-      {out, 0} -> String.trim(out)
-      _ -> nil
-    end
-  rescue
-    _ -> nil
-  end
 
   defp run_field(%{"run" => %{} = run}, k), do: run[k]
   defp run_field(_, _), do: nil
