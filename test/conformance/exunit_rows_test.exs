@@ -383,8 +383,8 @@ defmodule MCP.Conformance.ExUnitRowsTest do
 
   describe "the committed artefact" do
     # Integrity only. This deliberately does NOT assert the artefact matches the
-    # current suite: that is drift detection, it belongs to MES-84, and two
-    # owners on one guard is the MES-24 defect.
+    # current suite: that is drift detection, `mix conformance.rows_drift`'s
+    # (MES-240), and two owners on one guard is the MES-24 defect.
     setup do
       case File.read(@artefact) do
         {:ok, body} -> %{artefact: Jason.decode!(body)}

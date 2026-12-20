@@ -701,9 +701,15 @@ defmodule RegisterDriftControls do
   end
 
   # A live capture at this tip has rows for test/conformance/gate_9_trigger_test.exs (L1's kept
-  # capture does); the committed rows file predates that file (MES-247), so INJ6's capture is
-  # given one of them, as an unmodified capture would carry it.
+  # capture does). The committed rows file carries them since MES-247's re-capture; a rows file
+  # that predates that test is given one, as an unmodified capture would carry it.
   defp with_trigger_row(c, _fx) do
+    if Enum.any?(c["rows"], &(&1["file"] == "test/conformance/gate_9_trigger_test.exs")),
+      do: c,
+      else: add_trigger_row(c)
+  end
+
+  defp add_trigger_row(c) do
     add_row(
       c,
       test_row(

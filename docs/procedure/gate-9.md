@@ -203,11 +203,6 @@ CODE_REVIEWER at review.
   `docs/conformance/etcc-membership.md`, and a new ET-CC member brings the MES-231 cascade
   with it (the attribution file, crosswalk G24, the D2a-ii and D3+D6 records, G33). A rename
   is close to mechanical: re-key the decision and anything that cites the old key.
-- **The re-capture caveat (MES-247).** Until MES-247 lands, `main`'s committed rows file is
-  behind the suite under `test/conformance/` (31 added, 294 relined, 6 refielded at `dec37c2`).
-  A re-capture on any branch brings that drift in with it, and the register's
-  `out_of_scope` grows to match on the rebuild. Gate 9 itself is green at `main` regardless,
-  because that drift reaches only `out_of_scope`. MES-247 does not block this gate.
 
 ## Stated residuals — what gate 9 does not see
 

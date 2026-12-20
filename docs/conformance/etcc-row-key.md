@@ -264,7 +264,7 @@ empty list" and "clean, take my word for it" otherwise print the same.
 artefact's own commit is that tip's child, so regenerating after it has landed
 advances `tip` by design — compare `rows_md5`, not `tip`, when asking whether
 the content moved. **Detecting drift between the artefact and the suite is
-MES-84's**, not this file's.
+`mix conformance.rows_drift`'s** (MES-240), not this file's.
 
 ---
 

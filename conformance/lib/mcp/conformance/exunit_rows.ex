@@ -54,7 +54,7 @@ defmodule MCP.Conformance.ExUnitRows do
   three seats; a defect in an instrument this ticket owns must not be able to
   fail an unrelated ticket's gate. The cost — a plain `mix test` writes no
   artefact, so the committed copy can go stale silently — is bounded by
-  `run.tip` being in the file, and **drift detection belongs to MES-84**.
+  `run.tip` being in the file, and **drift detection is `mix conformance.rows_drift`'s** (MES-240).
 
   ## Determinism
 
@@ -266,7 +266,7 @@ defmodule MCP.Conformance.ExUnitRows do
   @spec sort_rows([row()]) :: [row()]
   def sort_rows(rows), do: Enum.sort_by(rows, &{&1["module"], &1["name"]})
 
-  @doc "md5 of the canonical encoding of `rows` — a content handle for MES-84's drift work."
+  @doc "md5 of the canonical encoding of `rows` — the content handle `mix conformance.rows_drift` compares."
   @spec rows_md5([row()]) :: String.t()
   def rows_md5(rows) do
     :md5 |> :crypto.hash(Jason.encode!(rows)) |> Base.encode16(case: :lower)

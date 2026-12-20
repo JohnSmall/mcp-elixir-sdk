@@ -549,7 +549,7 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-i record (MES-141) the routes equal the routed rows, both ways, numbered in record order; the wrong row carries none",
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-i record (MES-141) the routes equal the routed rows, both ways, numbered in record order; no wrong row remains (MES-250)",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -627,7 +627,7 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-ii record (MES-142) the routes equal the routed rows, both ways, numbered in record order; every row is routed",
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-ii record (MES-142) the routes equal the routed rows, both ways, numbered in record order; every row but the genuine one is routed",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -645,7 +645,49 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) M26-M29 are the genuine rows' discrimination controls, each NOT conforming, one per row",
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) M26-M29 and M31 are the genuine rows' discrimination controls, each NOT conforming, one per row",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-214: a re-measured mutation counts its own recorded units at 84c8431, every one red when full",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-214: a retired mutation reddens its recorded units at bb68d9f's parent and none from that merge on, and keeps reddens",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-214: each of the 37 D1-server mutations carries exactly one dated MES-214 disposition",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-214: each reconstructed D1-server-i edit applies exactly once and is labelled as testing the recorded change",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-250: ME1 and M31 apply once at the tree and redden an assert of the row each serves",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-250: each of the six re-read rows carries one dated outcome at 7c9ecd8, and the moved rows their ruling and old verdict",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/adjudications_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) MES-250: the stale also_reddens lists are marked and pinned unedited, each with its pair-run cause",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -699,13 +741,13 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) the three committed server sections partition the view's 103 server-leg rows",
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) the string-id decoder row fires under M30' and is not a conformance claim; the other is genuine at main; M30 is dropped",
       "label": "OUT-OF-SCOPE"
     },
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) the two decoder rows fire under M30' and are not a conformance claim; M30 is dropped",
+      "key": "MCP.Conformance.AdjudicationsTest/test the D1-server-iii record (MES-143) the three committed server sections partition the view's 103 server-leg rows",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -987,7 +1029,7 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the bucket-1 view, whole (MES-143) per-verdict counts: 53 / 86 / 53 / 3 over the 195, and 3 / 6 over the 9 claims, per record",
+      "key": "MCP.Conformance.AdjudicationsTest/test the bucket-1 view, whole (MES-143) per-verdict counts: 55 / 86 / 52 / 2 over the 195, and 3 / 6 over the 9 claims, per record",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -999,7 +1041,7 @@
     {
       "file": "test/conformance/adjudications_test.exs",
       "gate": 1,
-      "key": "MCP.Conformance.AdjudicationsTest/test the bucket-1 view, whole (MES-143) the wrong_against_spec rows are the three for the register",
+      "key": "MCP.Conformance.AdjudicationsTest/test the bucket-1 view, whole (MES-143) the wrong_against_spec rows are the two for the register; MES-141's left it at MES-250",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -3619,6 +3661,102 @@
       "label": "OUT-OF-SCOPE"
     },
     {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test citation_windows/2 — a dated record is read at its commit and never at the tip a malformed evidence_at gives no window at all, so nothing falls back to the tip",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test citation_windows/2 — a dated record is read at its commit and never at the tip a planted non-verbatim quote at a dated address is not placed",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test citation_windows/2 — a dated record is read at its commit and never at the tip a quote present at the commit is placed in an et@<short> window",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a ceiling above the compiled one, or not an integer, is refused as raised",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a cited file absent at the commit is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a commit that is not an ancestor of HEAD is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a leaf that does not name the commit is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a pin no dated record uses is refused, so the set can only shrink with its records",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a pinned, owned, named record under the ceiling at an ancestor commit passes",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a record past the ceiling is refused as over the ceiling AND as not pinned",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a record pinned at another owner is not pinned",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a record with no owner, or an owner that is not a ticket key, is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name a short, a non-hex, or an unknown full sha is unresolved",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name an undated record is outside the limb entirely",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test dated_defects/3 — every way out of the pinned set is a refusal by name more pins than the data file's own ceiling is over the ceiling",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/crosswalk_dated_evidence_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.CrosswalkDatedEvidenceTest/test the committed pinned set against the committed edges files every dated record is pinned and passes with the real git resolver",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
       "file": "test/conformance/crosswalk_test.exs",
       "gate": 1,
       "key": "MCP.Conformance.CrosswalkTest/test G20 under rule A — superseded_tokens/1 a no-axis-contact record supersedes exactly its own member's near-miss token",
@@ -5194,6 +5332,294 @@
       "file": "test/conformance/gate_8_trigger_test.exs",
       "gate": 1,
       "key": "MCP.Conformance.Gate8TriggerTest/test the verdict on each fixture U1 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M1 flips F1",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M10 flips N3, N9",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M11 flips N4, N5, N8",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M12 flips B1",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M13 flips U1",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M14 flips F8",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M15 flips F9",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M16 flips F10",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M2 flips F2",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M3 flips F3",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M4 flips F4a, F4b",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M5 flips F5a, F5b",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M6 flips F6-etcc_register, F6-unit_locator, F6-exunit_rows, F6-boundary_sweep, F6-rows_drift, F6-register_drift",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M7 flips F7",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M8 flips FR",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it M9 flips N1, N2, N6, N7",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test each case can fail: a mutation of the extracted command flips it every firing case is flipped by some mutation",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the command's text CLAUDE.md carries the identical command, once",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the command's text gate-9.md holds exactly one trigger block, and it is three-dot, no-renames and anchored",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture B1 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F1 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F10 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F2 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F3 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F4a fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F4b fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F5a fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F5b fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-boundary_sweep fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-etcc_register fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-exunit_rows fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-register_drift fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-rows_drift fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F6-unit_locator fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F7 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F8 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture F9 fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture FR fires",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N1 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N2 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N3 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N4 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N5 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N6 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N7 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N8 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture N9 silent",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/gate_9_trigger_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.Gate9TriggerTest/test the verdict on each fixture U1 silent",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -6849,6 +7275,24 @@
     {
       "file": "test/conformance/oc_gate_declarations_test.exs",
       "gate": 1,
+      "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git a mix.lock below the root is not the project's lock (MES-236)",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/oc_gate_declarations_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git a mix.lock-only change re-measures them too (MES-236)",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/oc_gate_declarations_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git a renamed test file: its tests are new at the destination, nothing at the source",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/oc_gate_declarations_test.exs",
+      "gate": 1,
       "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git an unresolvable ref is an error, never an empty diff",
       "label": "OUT-OF-SCOPE"
     },
@@ -6856,6 +7300,12 @@
       "file": "test/conformance/oc_gate_declarations_test.exs",
       "gate": 1,
       "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git only the branch's new and changed tests, from git objects",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/oc_gate_declarations_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.OcGateDeclarationsTest/test population over git renaming the root mix.lock away is a lock change (MES-236 CR-RE)",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -7072,6 +7522,72 @@
       "file": "test/conformance/origin_sync_test.exs",
       "gate": 1,
       "key": "MCP.Conformance.OriginSyncTest/test the green control every conjunct states the claim it is about",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test fail-closed: a refusal naming the pin, never the live file an object not in the repository (a shallow clone) is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test fail-closed: a refusal naming the pin, never the live file bytes that do not hash to the pin's md5 are refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test fail-closed: a refusal naming the pin, never the live file decode!/1 with an override refuses too, rather than serve the cached pin",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test fail-closed: a refusal naming the pin, never the live file no git to run is refused",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pin is one commit, one path and one md5, and the object hashes to it",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pin is the register its dated consumers were measured over: 579 rows, 281 ET-CC",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pin read_for!/1 serves the pin for the register's path and a planted copy as planted",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pinned consumers read the pin, not the live register B2b: ETCCAttribution.build/1 joins the pinned members (MES-243 removes the pin)",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pinned consumers read the pin, not the live register D3+D6: bucket_3_6_controls.exs holds its run to the pinned members (MES-244)",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pinned consumers read the pin, not the live register crosswalk: --register at the register's path reads the pin (MES-244 removes it)",
+      "label": "OUT-OF-SCOPE"
+    },
+    {
+      "file": "test/conformance/pinned_register_test.exs",
+      "gate": 1,
+      "key": "MCP.Conformance.PinnedRegisterTest/test the pinned consumers read the pin, not the live register the live register's members are not the pinned ones, so the controls below can fail",
       "label": "OUT-OF-SCOPE"
     },
     {
@@ -7863,7 +8379,7 @@
   ],
   "provenance": {
     "artefact": "docs/conformance/etcc-exunit-rows.json",
-    "artefact_rows_md5": "7d4a2d36b67723c4c7107adf7747dd9d",
+    "artefact_rows_md5": "30c29dd84d4e4be8d2e856eea703eb31",
     "decisions": "conformance/data/etcc-decisions.json",
     "decisions_md5": "bce528cc991f2b60c5cfef56deea0317",
     "note": "CONTENT HASHES, not a tip: the branch commit a measurement was taken at is left unreferenced by the squash-merge (etcc-row-key.md §5.2), so rows_md5 and the decisions md5 are what a later reader can actually verify against.",
@@ -27873,6 +28389,6 @@
     "in_scope": 811,
     "inherited": 24,
     "mixed": 258,
-    "out_of_scope": 1309
+    "out_of_scope": 1395
   }
 }

@@ -227,9 +227,6 @@ moment an advisory can be acted on without disrupting anything.
      link planted during the capture is refused, and a link at the final name is
      replaced, not followed. What is left is a component of that already-resolved real
      directory being replaced by a symlink between the second check and the rename.
-   - **Stale pointers.** The `ExUnitRows` moduledoc and `etcc-row-key.md` still say
-     drift detection "belongs to MES-84". MES-247 owns re-pointing them, and this step
-     does not.
 
 **Relationship to release.** A release only ever follows a completed sprint — never
 mid-sprint. So this sweep is always upstream of any release, and no release can ship
