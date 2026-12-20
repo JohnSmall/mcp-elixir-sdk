@@ -33,7 +33,7 @@ consumers, not only the artefact diff (S19-1).
 | MES-253 | The guard is in `test/conformance/adjudications_test.exs` near :6631. A pin outside the test body is a file-context change and would make gate 7 require a declaration on every test in the file |
 | MES-249 | By reading: port register_drift's RT1–RT3 to the rows_drift `--fresh` path, with controls and mutants |
 | MES-250 | By reading: six D1-server rows, re-read against main under G32 |
-| MES-247 | `rows_drift --keep`, copied over the committed rows file, then `conformance/build_etcc_register.exs`: in scope 811 (unchanged), out of scope 1392; register diff +500 / −2, all `out_of_scope`. `keysets` ok; `reproduce` identical (md5 e55401ac); `mix test test/conformance --seed 0` 11 doctests, 1381 tests, 0 failures; after a commit, `rows_drift` CLEAN (md5 3d26773b); G31, G32, G33 CLEAN. Left: the MES-84 pointer re-points. Gate 9 applies |
+| MES-247 | `rows_drift --keep`, copied over the committed rows file, then `conformance/build_etcc_register.exs`: in scope 811 (unchanged), out of scope 1392; register diff +500 / −2, all `out_of_scope`. `keysets` ok; `reproduce` identical (md5 e55401ac); `mix test test/conformance --seed 0` 11 doctests, 1381 tests, 0 failures; after a commit, `rows_drift` CLEAN (md5 3d26773b); G31, G32, G33 CLEAN. Left: the MES-84 pointer re-points. Gate 9 applies. **Correction (2026-12-20):** the `--keep` copy is not the re-capture recipe. MES-249 made `--keep` write `suite_rc`, which a committed rows file must not carry. The build used `etcc-row-key.md` §6 (the formatter) at a clean tip, and measured at 45dda89 the population had grown to out of scope 1395 (see dev.131) |
 
 ## Merges
 
@@ -42,6 +42,9 @@ consumers, not only the artefact diff (S19-1).
 | 2.0.0-dev.126 | MES-254 | `f86fe6a` | mix.lock only: plug 1.20.6, mint 1.12.1, hpax 1.1.1; nine advisories cleared |
 | 2.0.0-dev.127 | MES-246 | `1deee7c` | attribution control `mutation`: M4 anchor derived; BROKEN → 5 of 5 |
 | 2.0.0-dev.128 | MES-253 | `cfea806` | adjudications_test :6631 pins the 7 retired reddens as {n, sha256} |
+| 2.0.0-dev.129 | MES-249 | `7c9ecd8` | rows_drift `--fresh`/`--keep` gain RT1–RT3 provenance refusals and `adjudicate/2`; `--keep` writes `suite_rc` |
+| 2.0.0-dev.130 | MES-250 | `45dda89` | six D1-server rows re-read: R1 → not_a_conformance_claim, R3 and R5 → genuine_extra_coverage, R2, R4 and R6 confirmed; bucket-1 53/86/53/3 → 55/86/52/2; G32 56/59/3 → 58/58/2 |
+| 2.0.0-dev.131 | MES-247 | `6977bec` | rows file re-captured by §6 at a clean tip (2206 rows, md5 30c29dd8); register out_of_scope 1309 → 1395, in_scope 811 unchanged; `rows_drift` CLEAN at main for the first time since MES-240 |
 
 ## Findings
 
@@ -76,3 +79,42 @@ evidence. Every later brief asks for the seeds by value.
 relining or reordering of the 7 lists needs a re-pin in the :6631 body (CR N1). The `oc_reason`
 does not name the pin, but the CR judged it honest (N2). This pin is also the only guard on a
 count-only edit to the server-i prose record. G33 is CLEAN on that edit.
+
+**S20-6. A measured figure was matched by line, not by test (MES-250 review B1).** The build
+reported M11 at 5/6 at `bb68d9f`, recorded as "MES-161 removes 1 of 6". The figure was taken by
+matching list lines against each commit's record. One of the record's lines,
+`subscriptions_stream_test.exs:835`, was never re-lined by MES-161, so at `bb68d9f` it pointed
+into a different test. The CR re-ran the pair by test name and got 6/6. The correction round
+set `bb68d9f` to 6/6 and re-pinned G-B to [6, 6, 0]. It also marked `:835` as a pin MES-161
+left un-relined, without editing it. No verdict or count moved. Lesson: the subject of a
+mutant's measurement is the test, and a line citation can point at another test after a
+relining. Backlog: MES-258, which holds the qualified `owner_record`, the stale MES-161
+`oc_reason` parentheticals and the unpinned `unrelined_entry` marking.
+
+**S20-7. MES-249's residuals.** The RD1-skip control has a gap (mutant mA), there is stale text
+at `rows_drift.ex:57`, and `capture!/0` leaks `/tmp/rows-drift-*` directories (about 180 remain
+in `/tmp`). Backlog: MES-257.
+
+**S20-8. The re-capture broke a control that no gate runs (MES-247 commit D).** Commit B's
+re-capture added the Gate9TriggerTest rows to the committed file. `register_drift_controls`
+INJ6 appended the same row itself, so the duplicate was refused by RD8 before the RT4 the
+case expects. That gave guards 29/30 and mutation 16/19, while gates 1–9 all stayed green.
+CC found it by sweeping for comments that the merge would make false. Commit D appends the
+row only when it is absent, and every mode is green at the tip. This is the S20-3 class
+again. Each change that touches the expiring caveats (end-of-sprint.md step 6, gate-9.md) was
+folded into MES-247 as commits A and C rather than being left stale.
+
+**S20-9. Five more control scripts are red at main (MES-247 review N2).** The scripts are
+`crosswalk_controls`, `crosswalk_falsification` and `a3_escalation_rulings` (G30 dated
+limb, by reading MES-234 `017fe10`), `crosswalk_dated` (M8 expired) and `etcc_tags_controls`
+(198 missing). Nothing runs them, and their outcome lines are identical before and after
+MES-247. Backlog: MES-259, to be taken with MES-256, which needs a PO yes/no on driving
+controls from a gate. CR N1 (gate 9's second hop covers in-scope keys only) and N3 (stale
+decoy directory) are in MES-260.
+
+**S20-10. A PM merge commit missed its version bump.** `git merge --squash` stages the
+branch, and the `sed` on `mix.exs` that runs after it is unstaged. The first commit,
+`96ae25d`, therefore carried the branch without the bump. Step 6 (`git diff --stat KEY HEAD`
+must show `mix.exs` only) caught it, because it came out empty. The PM amended the commit,
+which was local and unpushed, before tagging. Only `6977bec` was published. Step 4 needs a
+`git add mix.exs`.
