@@ -134,16 +134,18 @@
     {
       "owner": "MES-153",
       "to": "A2",
-      "rows": 15,
-      "condition": "The PM posted the MES-153 routing comment for MES-142 after correction round 1: MES-153 comment 29973, superseding comment 29955 in full, items 1 to 15, the not_a_conformance_claim rows in record order, the listen-request-parses member at item 3. Each routed row's owner_record names that comment and its item."
+      "rows": 14,
+      "condition": "The PM posted the MES-153 routing comment for MES-142 after correction round 1: MES-153 comment 29973, superseding comment 29955 in full. MES-250 posted MES-153 comment 37441, superseding 29973 in full [PO 2026-12-20 Q2 | PM 37422]: items 1 to 14, the not_a_conformance_claim rows in record order, the listen-request-parses member no longer among them. Each routed row's owner_record names that comment and its item."
     }
   ],
   "unused_routes": [],
   "counts": {
     "bucket_1_server_ii": {
       "genuine_extra_coverage": {
-        "count": 0,
-        "tags": []
+        "count": 1,
+        "tags": [
+          "oc:none/no-oc-scenario/listen-request-parses"
+        ]
       },
       "redundant": {
         "count": 22,
@@ -173,11 +175,10 @@
         ]
       },
       "not_a_conformance_claim": {
-        "count": 15,
+        "count": 14,
         "tags": [
           "oc:none/no-oc-scenario/empty-filter-is-legal",
           "oc:none/no-oc-scenario/close-response-shape",
-          "oc:none/no-oc-scenario/listen-request-parses",
           "oc:none/no-oc-scenario/sse-frame-all-fields",
           "oc:none/no-oc-scenario/sse-frame-empty-data",
           "oc:none/no-oc-scenario/sse-frame-event-type-and-data",
@@ -593,6 +594,40 @@
         "subscriptions_stream_test.exs:835",
         "subscriptions_stream_test.exs:297"
       ],
+      "also_reddens_retired": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "cause": "cause not established",
+        "why": "Matched by test name, the list is all red at bb68d9f's parent and at bb68d9f and none red at 7c9ecd8, so MES-161 greens none of it and is not its cause; the six units went green between bb68d9f and 7c9ecd8, and no commit there was searched.",
+        "scope_of_record": "This mutation's also_reddens_in_slice describes the measurement at the record's tree, not main. It is kept unedited as that history; this object is the qualification [PM 37422 Q6].",
+        "measured": [
+          {
+            "commit": "bd99a39",
+            "units_red": 6,
+            "units": 6
+          },
+          {
+            "commit": "bb68d9f",
+            "units_red": 6,
+            "units": 6
+          },
+          {
+            "commit": "7c9ecd8",
+            "units_red": 0,
+            "units": 6
+          }
+        ],
+        "units_red_at_tree": [],
+        "run": "the edits as recorded at each commit, one occurrence each, applied to a full-history clone at the commit with 7c9ecd8's mix.lock overlaid; the full suite, mix test --seed 0; each list matched against the record as it stood at that commit; M11's re-run by test name on its module, subscriptions_stream_test.exs, --seed 0 (27 tests at each commit, 0 failures unmutated) [CR 37448 B1 | PM 37449]",
+        "matched_by": "test name: each entry's enclosing test at the record's tree, found by name at each commit [CR 37448 B1 | PM 37449]",
+        "unrelined_entry": {
+          "entry_index": 4,
+          "date": "2026-12-20",
+          "by": "MES-250",
+          "note": "MES-161 re-lined every other entry of the list and left this one, line 835, as it stood at bd99a39. From bb68d9f on, its unit (a listen answered ABOVE the handler is owed no teardown callback) is at lines 873-907 and fails at line 901 under M11, while line 835 falls inside the test at line 831 (a :stream_start that RAISES ...). The entry is kept unedited as history; this object is the qualification."
+        }
+      },
       "note": "The second list is this SDK's own SSE PARSER (lib/mcp/transport/sse.ex, which splits events on LF LF only) failing to read the mutated stream in the stream members' helper; those members are redundant on M9, the list is recorded and moves no verdict, and the parser's CRLF handling is reported to the PM, not changed here (ruling 3).",
       "edits": [
         {
@@ -825,6 +860,45 @@
         "subscriptions_stream_test.exs:636",
         "subscriptions_stream_test.exs:297"
       ],
+      "also_reddens_retired": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "made_stale_by": {
+          "commit": "bb68d9f",
+          "ticket": "MES-161"
+        },
+        "why": "MES-161 made Dispatch and the Plug refuse a request missing a required `_meta` field themselves and moved the listed members' tests onto well-formed `_meta`, so the requests this mutation refused are no longer sent.",
+        "scope_of_record": "This mutation's also_reddens_in_slice describes the measurement at the record's tree, not main. It is kept unedited as that history; this object is the qualification [PM 37422 Q6].",
+        "measured": [
+          {
+            "commit": "bd99a39",
+            "units_red": 12,
+            "units": 12
+          },
+          {
+            "commit": "bb68d9f",
+            "units_red": 1,
+            "units": 12
+          },
+          {
+            "commit": "7c9ecd8",
+            "units_red": 1,
+            "units": 12
+          }
+        ],
+        "units_red_at_tree": [
+          "subscriptions_dispatch_test.exs:180"
+        ],
+        "run": "the edits as recorded at each commit, one occurrence each, applied to a full-history clone at the commit with 7c9ecd8's mix.lock overlaid; the full suite, mix test --seed 0; each list matched against the record as it stood at that commit"
+      },
+      "reading_collapsed": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "ruling": "[PO 2026-12-20 Q2 | PM 37422]",
+        "note": "M18 still reddens its recorded unit at 7c9ecd8 (1/1), but its alternative is no longer a second wire state: since MES-161 (bb68d9f) the dispatcher refuses every request M18's parser would refuse, and the probe replies under M18 equal this SDK's byte for byte. The listen-request-parses reading it realised no longer fires, and that row is genuine; the note's 'It moves no verdict but the listen-request-parses member's' describes the record's tree, not main."
+      },
       "measured": {
         "slice_members_red": 13,
         "slice_members": 37,
@@ -1019,16 +1093,28 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 1"
+            "owner_record": "MES-153 comment 37441, item 1"
           },
           "rationale": "Every assert read. :166 requires `{}` to parse to an empty filter, :167 an absent `notifications` to be refused, :169-170 an array to be refused. The unit calls Subscriptions.parse_filter/1 on bare params: no request is dispatched and no response is asserted, so the construction rule (counterfactual.construction) does not reach it, and M9 leaves it green (measured). No in-scope check reads the parse of a filter (the view row's search, re-run over the unscored population: oc_relation), so A3 missed nothing. :166 fires too, on another ground: its params carry no `_meta` at all, so a parser enforcing basic/index.mdx:380-382 (M18) refuses them and the member fails at :166 (measured; recorded in second_readings) [CR 29960 B1]. Whether basic/index.mdx:380-382 reaches a missing params.notifications, and so pins :167, is not settled here: the reading fires on :169 either way. Nothing requires refusing a present filter of the wrong type, so refusing it is one conforming choice among several; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: refusing is permitted too. Firing line measured by scratch mutation M14 (parse_filter/1 reads a non-object `notifications` as an empty filter), restored lib/-clean: the member fails at :169, the (test) frame.",
           "second_readings": [
             {
               "mutation": "M18",
               "fails_at": 180,
-              "reading": "A second reading only, and it moves no verdict: the params carry no `_meta`, which basic/index.mdx:380-382 makes a malformed request (MUST reject, -32602); a server enforcing that in its filter parser refuses the parse and fails the assert at :166. The verdict already fires at :169 under M14."
+              "reading": "A second reading only, and it moves no verdict: the params carry no `_meta`, which basic/index.mdx:380-382 makes a malformed request (MUST reject, -32602); a server enforcing that in its filter parser refuses the parse and fails the assert at :166. The verdict already fires at :169 under M14.",
+              "retired_by": "MES-250"
             }
-          ]
+          ],
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "confirmed",
+            "ruling": "[PM 37422 Q5]",
+            "measured": "M14 reddens the member at :183 at 7c9ecd8 (1/1), and the probe shows two wire states for a listen whose filter is an array: -32602 here, a stream under M14. The verdict stands.",
+            "second_reading": "M18 still reddens :180 at 7c9ecd8, but every probe reply under M18 is byte-identical to this SDK's: since MES-161 (bb68d9f) the dispatcher refuses a listen without `_meta` itself, so the second reading shows no second wire state and is marked retired_by MES-250. It moved no verdict.",
+            "stale_prose": "The rationale's :166, :167 and :169-170 are this member's lines before MES-161 relined the file; they are :180, :181 and :183-184 at 7c9ecd8, and the second reading's :166 is its fails_at :180. Kept unedited as history.",
+            "run": "the probe: one request per unit, sent over Dispatch.dispatch/3 (StatelessHandler; for a listen also a SubscribingHandler built by Config.build with streaming: true), the real Plug in JSON mode and the real Connection on a mock transport, the replies compared byte for byte with and without the mutation; the mutations by their recorded edits, one occurrence each, the full suite mix test --seed 0"
+          }
         },
         {
           "member": "MCP.Server.SubscriptionsDispatchTest/test T-1 wire shapes (pinned to schema/2026-07-28 examples) the graceful-close response matches the pinned example exactly",
@@ -1065,7 +1151,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 2"
+            "owner_record": "MES-153 comment 37441, item 2"
           },
           "rationale": "Every assert read. The one assert, :122-129, requires Subscriptions.close_response/1 to EQUAL a map of exactly jsonrpc, id and a result holding resultType and the subscriptionId `_meta`. No check reads the close response (oc_relation), and the builder dispatches no request, so no RequestMetaInvalid ground arises and A3 missed nothing. The counterfactual fires at wire-meaning grain: a result `_meta` that also carries serverInfo, which basic/index.mdx:396-398 says a server SHOULD include in every result's `_meta`, is the same close response with an extra, recommended key, and the unit's equality refuses it; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: omitting serverInfo is permitted (\"SHOULD\"). Firing line measured by scratch mutation M13 (close_response/1 adds serverInfo to the result `_meta`), restored lib/-clean: the member fails at :122, the (test) frame."
         },
@@ -1159,7 +1245,8 @@
           },
           "root_cause": null,
           "if_conformance_fixed": null,
-          "disposition": "not_a_conformance_claim",
+          "disposition": "genuine_extra_coverage",
+          "protects": "Subscriptions.parse_filter/1 hands a listen's `notifications` filter on verbatim, a resourceSubscriptions URI list included; no in-scope check sends resourceSubscriptions (oc_relation).",
           "near_miss": [
             {
               "harness_sha256": "a10085d0cfc9dd9192cc227f0f4dd6f1af9a94f6a0d3e30af08d4a0bcf268aae",
@@ -1180,15 +1267,21 @@
           ],
           "oc_relation": "not covered, scored or unscored: ServerHonorsNotificationFilter (near_miss) reads what a prompts-only stream withholds; no in-scope check sends resourceSubscriptions; and tasks-status-notifications, the unscored server scenario that names subscriptions/listen, sends none (unscored_server_scenarios.sites.tsn_skip). WireSchemaValid: silent, no scenario carrying an in-scope WireSchemaValid sends subscriptions/listen (wire_schema_valid.listen)",
           "counterfactual": {
-            "conforming_sdk_can_fail": true,
-            "reading": "The member's params carry `_meta` with protocolVersion only, so the request it parses lacks clientCapabilities, which basic/index.mdx:380-382 makes malformed (MUST reject, -32602). A conforming server may enforce that in its filter parser (M18): it refuses the parse, answers the listen -32602, and fails the assert at subscriptions_dispatch_test.exs:95."
+            "conforming_sdk_can_fail": false,
+            "reading": "None can: the member's request lacks clientCapabilities, so every conforming server answers it -32602 (basic/index.mdx:380-382) whatever its filter parser returns, and whether the refusal is made by the dispatcher (this SDK since MES-161) or by the parser (M18) is a host-value difference the grain ruling (29717) collapses: probed at 7c9ecd8, the two send the same reply byte for byte."
           },
-          "routed_to": {
-            "to": "A2",
-            "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 3"
-          },
-          "rationale": "Every assert read. :89 requires parse_filter/1 to accept the member's own params and :91-94 the parsed filter to equal their `notifications` value. Those params (:81-87) are not the pinned example the comment at :80 names: the example (schema/2026-07-28/examples/SubscriptionsListenRequest/listen-for-list-changes.json at 5f5440bb) carries clientInfo and clientCapabilities in its `_meta`, and the member's `_meta` carries protocolVersion only. A request missing a required field is malformed and the server MUST reject it -32602 (basic/index.mdx:380-382). ServerHonorsNotificationFilter (near_miss) asserts that a tools change does not reach a prompts-only stream; a parsed filter entails nothing about delivery, so no axis is asserted, directly or by entailment, and A3 missed nothing. The asserted value is a parse and no response, so the construction rule (counterfactual.construction) does not reach it, and M9 to M17 each leave it green (measured). But a conforming SDK may enforce the MUST in the parser itself: under M18 the member's request gets the -32602 the MUST requires where this SDK opens a stream, two wire states for one request, so this is not a host-value difference the grain ruling (29717) collapses. By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: nothing forbids parsing a malformed request's filter; the MUST governs the response, which this unit does not assert. Hop A had this row genuine on a `None can` reading from the pinned request; CR's M18 falsified it (29960 B1) and the PM re-adjudicated it (29962, Q-R1). Firing line measured by scratch mutation M18, restored lib/-clean: the member fails at :89, the (test) frame."
+          "rationale": "Every assert read. :95 requires parse_filter/1 to accept the member's own params and :97-100 the parsed filter to equal their `notifications` value. Those params (:87-93) are not the pinned example the comment at :86 names: the example carries clientInfo and clientCapabilities in its `_meta`, and the member's `_meta` carries protocolVersion only, so the request is malformed (basic/index.mdx:380-382). ServerHonorsNotificationFilter (near_miss) asserts that a tools change does not reach a prompts-only stream; a parsed filter entails nothing about delivery, so no axis is asserted, directly or by entailment, and A3 missed nothing. Hop A had this row genuine; CR's M18 made it not_a_conformance_claim [CR 29960 B1 | PM 29962 Q-R1], because under M18 the request got -32602 where this SDK, at bd99a39, opened a stream. MES-161 (bb68d9f) made the dispatcher refuse that request -32602 itself. Probed at 7c9ecd8, every reply to it, over Dispatch (with the SubscribingHandler too), the Plug and the Connection, is byte-identical with and without M18, and M18 reddens no transport or dispatch test, only parse_filter/1's own units. At wire grain M18 and this SDK are therefore the same SDK (29717), the reading no longer fires, and the row is genuine extra coverage [PO 2026-12-20 Q2 | PM 37422], reversing PM 29962 Q-R1: no conforming server can answer this request otherwise, and on the well-formed request that the parse stands for, the filter's one meaning is its declared value.",
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "re-adjudicated",
+            "ruling": "[PO 2026-12-20 Q2 | PM 37422]",
+            "was": "not_a_conformance_claim",
+            "routing": "leaves MES-153: comment 37441 supersedes comment 29973 in full and does not list it",
+            "measured": "M18 reddens the member at :95 at 7c9ecd8 (1/1); the probe replies under M18 equal this SDK's byte for byte",
+            "run": "the probe: one request per unit, sent over Dispatch.dispatch/3 (StatelessHandler; for a listen also a SubscribingHandler built by Config.build with streaming: true), the real Plug in JSON mode and the real Connection on a mock transport, the replies compared byte for byte with and without the mutation; the mutations by their recorded edits, one occurrence each, the full suite mix test --seed 0"
+          }
         },
         {
           "member": "MCP.Server.SubscriptionsDispatchTest/test T-2 the acknowledgment reports what was honoured a requested-but-refused type is absent from the ack",
@@ -1821,7 +1914,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 4"
+            "owner_record": "MES-153 comment 37441, item 3"
           },
           "rationale": "Every assert read. :12-15 require `event: message\\n`, `id: 42\\n`, `retry: 3000\\n` and a `data:` line, each LF-terminated, and :16 the event to end in `\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :12, the (test) frame."
         },
@@ -1861,7 +1954,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 5"
+            "owner_record": "MES-153 comment 37441, item 4"
           },
           "rationale": "Every assert read. :34 requires `id: 1\\n` and :35 an empty `data: \\n` line. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :34, the (test) frame."
         },
@@ -1900,7 +1993,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 6"
+            "owner_record": "MES-153 comment 37441, item 5"
           },
           "rationale": "Every assert read. :28 requires the exact bytes `event: message\\ndata: hello\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and an event without `event:` has the default type `message`, a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :28, the (test) frame."
         },
@@ -1939,7 +2032,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 7"
+            "owner_record": "MES-153 comment 37441, item 6"
           },
           "rationale": "Every assert read. :22 requires the exact bytes `data: hello\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and `data:hello` without the optional space is a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :22, the (test) frame."
         },
@@ -1978,7 +2071,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 8"
+            "owner_record": "MES-153 comment 37441, item 7"
           },
           "rationale": "Every assert read. :41 requires three LF-terminated `data:` lines for three lines of data. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :41, the (test) frame."
         },
@@ -2021,7 +2114,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 9"
+            "owner_record": "MES-153 comment 37441, item 8"
           },
           "rationale": "Every assert read. :51 requires `event: message\\n`, :52 a `data: ` line, and :61-63 that line to decode to the message's jsonrpc and id. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and an event without `event:` has the default type `message`, a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :51, the (test) frame."
         },
@@ -2060,7 +2153,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 10"
+            "owner_record": "MES-153 comment 37441, item 9"
           },
           "rationale": "Every assert read. :71 requires `id: evt-42\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :71, the (test) frame."
         },
@@ -2099,7 +2192,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 11"
+            "owner_record": "MES-153 comment 37441, item 10"
           },
           "rationale": "Every assert read. :79 requires `event: response\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :79, the (test) frame."
         },
@@ -2145,7 +2238,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 12"
+            "owner_record": "MES-153 comment 37441, item 11"
           },
           "rationale": "Every assert read. For each of GET and DELETE, :278 requires status 405 and :279 an `allow` header naming only POST. No in-scope or unscored server check sends either verb (oc_relation), no JSON-RPC request is sent, so no RequestMetaInvalid ground arises and A3 missed nothing. The counterfactual fires: 405 is a SHOULD (:680-684), and a server that also speaks an earlier revision answers GET otherwise (:689-693); by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: 405 is what the specification recommends. Firing line measured by scratch mutation M15 (the Plug answers GET and DELETE 404), restored lib/-clean: the member fails at :278, the innermost test-body frame (the anonymous fn of the test body's `for`; ExUnit's (test) frame is :271)."
         },
@@ -2553,7 +2646,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 13"
+            "owner_record": "MES-153 comment 37441, item 12"
           },
           "rationale": "Every assert read. :292 requires status 400 and :293 code -32700 for a POST whose body is not JSON. No in-scope or unscored server check sends an unparseable body (oc_relation); nothing was parsed, so no `_meta` exists and no RequestMetaInvalid ground arises, and A3 missed nothing. The code is fixed: MCP uses the standard JSON-RPC codes (basic/index.mdx:111-112), and -32700 is JSON-RPC's parse error. The status is not, and the ground is an absence: an unparseable body is neither a request nor a notification; the request rule (streamable-http.mdx:88-91) names content types and no status; the error-status rule at :85-86 is scoped to a notification (:82 opens that item \"If the body is a JSON-RPC _notification_\"); and every `400` in the file was read and none governs a parse error (status_rule_search). So another error status is conforming; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: 400 is permitted. The plan (29943) had this row genuine; the status limb was found at execution. Firing line measured by scratch mutation M16 (the Plug answers a parse error 422), restored lib/-clean: the member fails at :292, the (test) frame.",
           "status_rule_search": {
@@ -2959,6 +3052,17 @@
               "M9h": "streamable_http_stateless_test.exs:156",
               "M9f": "streamable_http_stateless_test.exs:153",
               "M10": "streamable_http_stateless_test.exs:156"
+            },
+            "firing_lines_retired": {
+              "date": "2026-12-20",
+              "by": "MES-250",
+              "retired": {
+                "M9": "MES-214",
+                "M9h": "MES-214",
+                "M9f": "MES-214",
+                "M10": "MES-188"
+              },
+              "note": "Every mutation this map names is retired (M9, M9h and M9f by MES-214, made stale by MES-161; M10 by MES-188, made stale by MES-155). The lines describe the measurement at the record's tree, not main, and are kept unedited as that history [PM 37422 Q6]."
             }
           },
           "second_readings": [
@@ -3591,7 +3695,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 14"
+            "owner_record": "MES-153 comment 37441, item 13"
           },
           "rationale": "Every assert read. :477 requires Subscription.close_frame/2 to send nothing after a peer close, :479-480 to send a close response with resultType complete on lifetime expiry, :482 to send one on shutdown. The unit calls this SDK's decision function: no request is dispatched, so no RequestMetaInvalid ground arises, and no check reads a close (oc_relation), so A3 missed nothing. :477 cannot fire: nothing can be written to a peer that has gone. :479 and :482 fire: both are server-initiated ends, and the response that marks one is a SHOULD (subscriptions.mdx:122-124, :130-132); by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: sending it is what the specification recommends. The plan (29943) had this row genuine; the SHOULD was found at execution. Firing line measured by scratch mutation M17 (close_frame/2 answers :none on lifetime expiry), restored lib/-clean: the member fails at :479, the (test) frame."
         },
@@ -3755,7 +3859,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 29973, item 15"
+            "owner_record": "MES-153 comment 37441, item 14"
           },
           "rationale": "Every assert read. :366 requires SSE.comment/0 to equal `:\\r\\n`; :369 encode_event/1 of an empty event not to; :370 it to contain `data:`. The unit calls this SDK's encoder: no request is dispatched and no check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain a comment is any line beginning with a colon (:151-153), so `:\\n`, `:\\r` and `: keep-alive\\n` are the same keep-alive, and a unit insisting on one fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; keep-alives are themselves only encouraged (:146-149). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: `:\\r\\n` is the specification's own example. Firing line measured by scratch mutation M12 (comment/0 returns `:\\n`), restored lib/-clean: the member fails at :366, the (test) frame."
         },

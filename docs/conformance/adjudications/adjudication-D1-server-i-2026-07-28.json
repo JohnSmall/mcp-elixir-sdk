@@ -146,8 +146,8 @@
     {
       "owner": "MES-153",
       "to": "A2",
-      "rows": 1,
-      "condition": "The PM posted the MES-153 routing comment for MES-141 after hop B: MES-153 comment 29888, item 1, the not_a_conformance_claim row. The routed row's owner_record names that comment and its item."
+      "rows": 2,
+      "condition": "The PM posted the MES-153 routing comment for MES-141 after hop B: MES-153 comment 29888, item 1, the not_a_conformance_claim row. MES-250 posted MES-153 comment 37441, item 1, the row it re-adjudicated [PO 2026-12-20 Q1 | PM 37422]. Each routed row's owner_record names its comment and item."
     }
   ],
   "unused_routes": [],
@@ -201,15 +201,10 @@
         ]
       },
       "not_a_conformance_claim": {
-        "count": 1,
+        "count": 2,
         "tags": [
+          "oc:none/no-oc-scenario/extensions-offer-result-identical",
           "oc:none/no-oc-scenario/extensions-offer-malformed-declaration"
-        ]
-      },
-      "wrong_against_spec": {
-        "count": 1,
-        "tags": [
-          "oc:none/no-oc-scenario/extensions-offer-result-identical"
         ]
       }
     }
@@ -431,6 +426,34 @@
         ],
         "run": "the edits applied, one occurrence each (exact-count replacement), to a full-history clone at each commit with 84c8431's mix.lock overlaid; the full suite, mix test --seed 0. The parent is matched against the record as first committed, the merge against the record as MES-161 left it, the tip against the record at the tip; the units are this slice's members whose firing reading cites basic/index.mdx:380-382; a member counts as red when a failure falls inside its et_test lines. M9's edits are MES-142's M9, byte for byte, which the D1-server-ii record carries."
       }
+    },
+    {
+      "id": "ME1",
+      "lib": "lib/mcp/server/dispatch.ex (handle_request/5)",
+      "change": "add `com.example/ignoredExtensions`, the sorted identifiers offered, to the `_meta` of a result answering a request whose clientCapabilities offer extensions; every other reply is unchanged",
+      "added_by": "MES-250",
+      "date": "2026-12-20",
+      "tree": "7c9ecd8",
+      "reddens": [
+        "extensions_negotiation_test.exs:352"
+      ],
+      "measured": {
+        "suite_failures": 14,
+        "suite_tests": 2179,
+        "non_guard_reds": [
+          "extensions_negotiation_test.exs:352"
+        ],
+        "run": "the edit applied once to a full-history clone at 7c9ecd8; the full suite, mix test --seed 0; the other failures are record guards over lib/ anchors (adjudications_test, string_citations_test)"
+      },
+      "used_by": "the firing reading of oc:none/no-oc-scenario/extensions-offer-result-identical: a conforming alternative the member refuses",
+      "conforming": "A result may carry `_meta` (schema.ts:223-224), a server may attach metadata there (basic/index.mdx:324-325), `com.example/` is a vendor prefix MCP does not reserve (basic/index.mdx:337-339), and nothing binds a server that supports none of the offered extensions to answer as if no offer were made (basic/versioning.mdx:121-124).",
+      "edits": [
+        {
+          "file": "lib/mcp/server/dispatch.ex",
+          "old": "      :ok -> route(method, id, params, ctx, config)\n",
+          "new": "      :ok ->\n        case route(method, id, params, ctx, config) do\n          {:reply, %{\"result\" => %{} = result} = resp, st} ->\n            offered = get_in(params, [\"_meta\", \"io.modelcontextprotocol/clientCapabilities\", \"extensions\"])\n\n            if is_map(offered) and map_size(offered) > 0 do\n              note = %{\"com.example/ignoredExtensions\" => offered |> Map.keys() |> Enum.sort()}\n              {:reply, %{resp | \"result\" => Map.update(result, \"_meta\", note, &Map.merge(&1, note))}, st}\n            else\n              {:reply, resp, st}\n            end\n\n          other ->\n            other\n        end\n"
+        }
+      ]
     }
   ],
   "sections": [
@@ -465,14 +488,13 @@
           "et_test": {
             "file": "test/mcp/server/extensions_negotiation_test.exs",
             "lines": [
-              306,
-              320
+              338,
+              352
             ],
-            "bytes": "    test \"T10 — the result is identical to the same call without extensions\" do\n      base = %{\"name\" => \"whoami\", \"arguments\" => %{}}\n\n      plain =\n        dispatch(\n          \"tools/call\",\n          Map.put(base, \"_meta\", %{\n            \"io.modelcontextprotocol/protocolVersion\" => @version\n          })\n        )\n\n      offered = dispatch(\"tools/call\", Map.put(base, \"_meta\", meta_offering_extensions()))\n\n      assert offered == plain\n    end",
-            "at": "bd99a3945f2885a943ac736b8b2d33422c97ccc0"
+            "bytes": "    test \"T10 — the result is identical to the same call without extensions\" do\n      base = %{\"name\" => \"whoami\", \"arguments\" => %{}}\n\n      plain =\n        dispatch(\n          \"tools/call\",\n          Map.put(base, \"_meta\", %{\n            \"io.modelcontextprotocol/protocolVersion\" => @version,\n            @client_capabilities_key => %{}\n          })\n        )\n\n      offered = dispatch(\"tools/call\", Map.put(base, \"_meta\", meta_offering_extensions()))\n\n      assert offered == plain"
           },
           "asserts_read": [
-            "test/mcp/server/extensions_negotiation_test.exs:319 — assert offered == plain"
+            "test/mcp/server/extensions_negotiation_test.exs:352 — assert offered == plain"
           ],
           "check": {
             "none": "the tag is oc:none/: this row is on no OC check, and cites no harness span here",
@@ -480,17 +502,28 @@
           },
           "root_cause": null,
           "if_conformance_fixed": null,
-          "disposition": "wrong_against_spec",
-          "spec": {
-            "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/index",
-            "quote": "A request missing any required field is malformed; the server **MUST** reject it with"
-          },
-          "oc_relation": "not covered, scored or unscored: no manifest row names `extension`, and every declaration an unscored server scenario sends offers the tasks extension to a fixture required to support it (unscored_server_scenarios.what_they_read), so no check compares a response with and without an offer the server does not support; the wrong half of the unit is RequestMetaInvalid's ground, which the unit reaches through its construction and does not assert",
+          "disposition": "not_a_conformance_claim",
+          "oc_relation": "not covered, scored or unscored: no manifest row names `extension`, and every declaration an unscored server scenario sends offers the tasks extension to a fixture required to support it (unscored_server_scenarios.what_they_read), so no check compares a response with and without an offer the server does not support",
           "counterfactual": {
             "conforming_sdk_can_fail": true,
-            "reading": "A conforming server MUST reject the `plain` call, whose `_meta` lacks clientCapabilities, with -32602 (basic/index.mdx:380-382), while the `offered` call carries both required fields and succeeds, so the equality at extensions_negotiation_test.exs:319 fails."
+            "reading": "A server that supports none of the offered extensions may still note them in its result: basic/index.mdx:324-325 lets a server attach metadata to its result's `_meta`, a vendor prefix such as `com.example/` is not reserved (basic/index.mdx:337-339), and the graceful-degradation MUST binds only the supporting party (basic/versioning.mdx:121-124); a server adding such a note to the offered call's result (ME1) fails the equality at extensions_negotiation_test.exs:352."
           },
-          "rationale": "Every assert read (each listed in asserts_read). The one assert, `offered == plain` (extensions_negotiation_test.exs:319), compares the response to a call whose `_meta` carries both required fields (:317, the helper at :82-93) with the response to one whose `_meta` carries protocolVersion only (:309-315). basic/index.mdx:380-382 makes the second malformed and requires -32602; the first a conforming server serves, so the unit can pass only on a server that serves a malformed request, which the specification forbids (N5, 29708). It entails no axis of any in-scope check: equality of two responses says nothing about either one's shape, and the success of `offered` is not itself asserted, so no RequestMetaInvalid edge follows and A3 missed nothing. The remedy (a `plain` call carrying clientCapabilities) belongs to remediation, and nothing here edits the test. Firing line measured by scratch mutation M9 (Dispatch.dispatch/3 answers -32602 when `_meta` lacks protocolVersion or clientCapabilities), in a throwaway worktree restored lib/-clean: the member fails at :319, the (test) frame."
+          "routed_to": {
+            "to": "A2",
+            "owner": "MES-153",
+            "owner_record": "MES-153 comment 37441, item 1"
+          },
+          "rationale": "Every assert read (each listed in asserts_read). The one assert, `offered == plain` (extensions_negotiation_test.exs:352), compares the response to a call whose `_meta` offers extensions this server does not support (:350, the helper at :91-102) with the response to the same call whose `_meta` carries protocolVersion and an empty clientCapabilities (:341-348). Re-adjudicated at main [PO 2026-12-20 Q1 | PM 37422], re-opening the wrong_against_spec verdict MES-141 gave this row: at bd99a39 the plain call carried protocolVersion only, which basic/index.mdx:380-382 makes malformed, so a conforming server answered it -32602 and the unit could pass only on a server serving a malformed request (N5, 29708). MES-161 (bb68d9f) gave the plain call its clientCapabilities, so both calls are well-formed and that ground is gone: probed at 7c9ecd8, the old plain call is answered -32602 on Dispatch, the Plug (HTTP 400) and the Connection, and the unit as it now stands passes. It entails no axis of any in-scope check: equality of two responses says nothing about either one's shape, and the success of `offered` is not itself asserted, so no edge follows and A3 missed nothing. But nothing requires a server that supports none of the offered extensions to answer exactly as it would without the offer: the graceful-degradation MUST binds the supporting party (basic/versioning.mdx:121-124), and a result may carry implementation metadata under a vendor prefix (basic/index.mdx:324-325, :337-339). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: an identical answer is permitted too. Firing line measured by scratch mutation ME1 (Dispatch adds `com.example/ignoredExtensions` to a result's `_meta` when the request offers extensions), at 7c9ecd8, restored lib/-clean: the member fails at :352, the (test) frame, and no other test outside the record guards goes red.",
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "re-adjudicated",
+            "ruling": "[PO 2026-12-20 Q1 | PM 37422]",
+            "was": "wrong_against_spec",
+            "et_test_was_at": "bd99a3945f2885a943ac736b8b2d33422c97ccc0",
+            "routing": "routed to MES-153 by comment 37441, item 1 (posted by MES-250 under PM 37422)"
+          }
         },
         {
           "member": "MCP.Server.ExtensionsNegotiationTest/test a client offering unsupported extensions (T10, T11) T10 — tools/call succeeds normally; no error, no -32021",

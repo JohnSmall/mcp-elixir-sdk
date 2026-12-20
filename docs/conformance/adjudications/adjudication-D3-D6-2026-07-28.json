@@ -2854,16 +2854,21 @@
       "note": "The union is taken over tags. The slices are disjoint, so it is also their sum. M9h and M9f figures are quoted per record, not summed: they were not measured on MES-141's slice.",
       "disposition_split": {
         "by_disposition": {
-          "redundant": 53,
-          "wrong_against_spec": 1
+          "not_a_conformance_claim": 1,
+          "redundant": 53
         },
         "not_redundant": [
           {
             "record": "docs/conformance/adjudications/adjudication-D1-server-i-2026-07-28.json",
             "tag": "oc:none/no-oc-scenario/extensions-offer-result-identical",
-            "disposition": "wrong_against_spec"
+            "disposition": "not_a_conformance_claim"
           }
         ]
+      },
+      "reread_at_main": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "note": "MES-250 re-adjudicated oc:none/no-oc-scenario/extensions-offer-result-identical at main: it is not_a_conformance_claim, no longer wrong_against_spec [PO 2026-12-20 Q1 | PM 37422], and disposition_split is re-read from the records accordingly. The closing sentence of `what` ('one is wrong_against_spec') describes the records before that move; kept unedited as history."
       },
       "construction_wording": {
         "what": "The M9_union rows whose own record text says, in terms, that the contradiction is \"only through the construction\". A text measure, not a re-reading: the rows outside this list do not use the phrase, and whether their contradiction also runs through construction is not re-adjudicated here.",

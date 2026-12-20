@@ -54,20 +54,21 @@
     {
       "owner": "MES-153",
       "to": "A2",
-      "rows": 9,
-      "condition": "The PM posted the MES-153 routing comments for MES-143: comment 30011, items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in record order; and comment 30027, items 1 to 2, the rows re-verdicted by correction round 1 [CR 30023 B2 | PM 30028], in record order. Each routed row's owner_record names its comment and item."
+      "rows": 8,
+      "condition": "The PM posted the MES-153 routing comments for MES-143: comment 30011, items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in record order; and comment 30027, items 1 to 2, the rows re-verdicted by correction round 1 [CR 30023 B2 | PM 30028]. MES-250 posted comment 37441, superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item 1, the decoder row that stays. Each routed row's owner_record names its comment and item."
     }
   ],
   "unused_routes": [],
   "counts": {
     "bucket_1_server_iii": {
       "genuine_extra_coverage": {
-        "count": 4,
+        "count": 5,
         "tags": [
           "oc:none/no-oc-scenario/extensions-and-experimental-carried-together",
           "oc:none/no-oc-scenario/meta-field-extraction",
           "oc:none/no-oc-scenario/resource-link-round-trip",
-          "oc:none/no-oc-scenario/tool-absent-output-schema"
+          "oc:none/no-oc-scenario/tool-absent-output-schema",
+          "oc:none/no-oc-scenario/decode-request"
         ]
       },
       "redundant": {
@@ -90,14 +91,13 @@
         ]
       },
       "not_a_conformance_claim": {
-        "count": 9,
+        "count": 8,
         "tags": [
           "oc:none/no-oc-scenario/extensions-vs-experimental-encoding",
           "oc:none/no-oc-server-check/sentinel-decode-server-side",
           "oc:none/no-axis-contact/SEP-2575-validate-classifies-earlier-version-unsupported",
           "oc:none/no-oc-scenario/tool-optional-field-omission",
           "oc:none/no-oc-server-check/tool-input-schema-keyword-preservation",
-          "oc:none/no-oc-scenario/decode-request",
           "oc:none/no-oc-scenario/decode-request-string-id",
           "oc:none/no-axis-contact/SEP-2575-listchanged-absent-without-a-channel",
           "oc:none/no-oc-scenario/collector-drain-wire-maps"
@@ -471,6 +471,36 @@
         "tool_order_test.exs:116",
         "tool_order_test.exs:102"
       ],
+      "also_reddens_retired": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "made_stale_by": {
+          "commit": "bb68d9f",
+          "ticket": "MES-161"
+        },
+        "why": "MES-161 made Dispatch and the Plug refuse a request missing a required `_meta` field themselves and moved the listed members' tests onto well-formed `_meta`, so the requests this mutation refused are no longer sent.",
+        "scope_of_record": "This mutation's also_reddens_in_slice describes the measurement at the record's tree, not main. It is kept unedited as that history; this object is the qualification [PM 37422 Q6].",
+        "measured": [
+          {
+            "commit": "bd99a39",
+            "units_red": 7,
+            "units": 7
+          },
+          {
+            "commit": "bb68d9f",
+            "units_red": 0,
+            "units": 7
+          },
+          {
+            "commit": "7c9ecd8",
+            "units_red": 0,
+            "units": 7
+          }
+        ],
+        "units_red_at_tree": [],
+        "run": "the edits as recorded at each commit, one occurrence each, applied to a full-history clone at the commit with 7c9ecd8's mix.lock overlaid; the full suite, mix test --seed 0; each list matched against the record as it stood at that commit"
+      },
       "used_by": "the firing reading of #5 (oc:none/no-axis-contact/SEP-2575-validate-classifies-earlier-version-unsupported): a conforming alternative the member refuses",
       "note": "The second list is every other slice member M9 reddens: their requests lack clientCapabilities, so a validator enforcing the MUST refuses them as M9 does. It moves no verdict but #5's (oc:none/no-axis-contact/SEP-2575-validate-classifies-earlier-version-unsupported).",
       "edits": [
@@ -864,6 +894,42 @@
         "self_compatibility_test.exs:162",
         "streamable_http_cache_scope_warning_test.exs:138 (reported at the enclosing capture_log, :98)"
       ],
+      "also_reddens_retired": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "made_stale_by": {
+          "commit": "bb68d9f",
+          "ticket": "MES-161"
+        },
+        "why": "MES-161 made Dispatch and the Plug refuse a request missing a required `_meta` field themselves and moved the listed members' tests onto well-formed `_meta`, so the requests this mutation refused are no longer sent.",
+        "scope_of_record": "This mutation's also_reddens_in_slice describes the measurement at the record's tree, not main. It is kept unedited as that history; this object is the qualification [PM 37422 Q6].",
+        "measured": [
+          {
+            "commit": "bd99a39",
+            "units_red": 2,
+            "units": 2
+          },
+          {
+            "commit": "bb68d9f",
+            "units_red": 0,
+            "units": 2
+          },
+          {
+            "commit": "7c9ecd8",
+            "units_red": 0,
+            "units": 2
+          }
+        ],
+        "units_red_at_tree": [],
+        "run": "the edits as recorded at each commit, one occurrence each, applied to a full-history clone at the commit with 7c9ecd8's mix.lock overlaid; the full suite, mix test --seed 0; each list matched against the record as it stood at that commit"
+      },
+      "used_by_at_main": {
+        "date": "2026-12-20",
+        "by": "MES-250",
+        "tree": "7c9ecd8",
+        "note": "At 7c9ecd8 this mutation is the firing alternative of #11 (oc:none/no-oc-scenario/decode-request-string-id) only. #10 (oc:none/no-oc-scenario/decode-request) is genuine [PO 2026-12-20 Q4 | PM 37422]: for its request M30' sends the code, status and id this SDK sends. used_by is kept unedited as history."
+      },
       "used_by": "the firing reading of #10, #11 (oc:none/no-oc-scenario/decode-request, oc:none/no-oc-scenario/decode-request-string-id): a conforming alternative the members refuse",
       "note": "Measured with the conformance fixture as handler: #10's request is answered 400 {\"error\":{\"code\":-32602,...},\"id\":42} by the real Plug and the same error with id 42 by the real Connection; #11's with id \"abc-123\" on both; a well-formed tools/call, 200 with its result, unchanged. The second list is the redundant self-compatibility and cache-scope members, whose POSTs lack clientCapabilities and are now answered 400 -32602 by their id; recorded, and it moves no verdict. It supersedes M30 (hop B), a decoder refusal that lost the id, dropped in correction round 1 [CR 30023 B2 | PM 30028].",
       "edits": [
@@ -897,6 +963,36 @@
         "also_reddens_in_slice_units": 2,
         "note": "also_reddens_in_slice is outside MES-214's population (the reddens field, PM 36080) and is reported here, not dispositioned."
       }
+    },
+    {
+      "id": "M31",
+      "lib": "lib/mcp/protocol.ex (decode_request/1)",
+      "change": "write an integer request id as its decimal string",
+      "added_by": "MES-250",
+      "date": "2026-12-20",
+      "tree": "7c9ecd8",
+      "reddens": [
+        "protocol_test.exs:91"
+      ],
+      "measured": {
+        "slice_tests": 163,
+        "slice_doctests": 4,
+        "slice_failures": 2,
+        "slice_reds": [
+          "protocol_test.exs:91",
+          "self_compatibility_test.exs:207"
+        ],
+        "run": "the edit applied once to a full-history clone at 7c9ecd8; the slice's modules, mix test --seed 0 (the full suite did not finish in 590 s under this mutation: integer ids coerced to strings stall the client tests)"
+      },
+      "used_by": "the discrimination control of #10 (oc:none/no-oc-scenario/decode-request): the member does reach this alternative, and the alternative changes the wire meaning, so it is not a conforming SDK and the reading does not fire",
+      "not_conforming": "An error answering the request must carry the request's id (basic/index.mdx:103); a decoder that turns 42 into \"42\" answers with an id the request never had.",
+      "edits": [
+        {
+          "file": "lib/mcp/protocol.ex",
+          "old": "      id: Map.fetch!(map, \"id\"),\n      method: Map.fetch!(map, \"method\"),\n      params: Map.get(map, \"params\")\n",
+          "new": "      id: map |> Map.fetch!(\"id\") |> then(&if(is_integer(&1), do: Integer.to_string(&1), else: &1)),\n      method: Map.fetch!(map, \"method\"),\n      params: Map.get(map, \"params\")\n"
+        }
+      ]
     }
   ],
   "sections": [
@@ -1155,7 +1251,18 @@
             "owner": "MES-153",
             "owner_record": "MES-153 comment 30011, item 3"
           },
-          "rationale": "Every assert read. :50 requires validate_protocol_version/2 to classify a meta naming 2025-11-25 as {:error, {:unsupported, \"2025-11-25\"}}. The meta it is handed (:48) carries protocolVersion only, so the request it stands for has two defects: an unsupported version (basic/versioning.mdx:48-52, -32022) and a missing clientCapabilities (basic/index.mdx:380-382, -32602), with no order between the two validations [PM 29945 Q1]. The unit dispatches nothing and asserts no response, so the construction rule does not reach it and M9, M9h, M9f and M10 leave it green (measured). But a conforming server may enforce the MUST in the validator itself: under M19 the validator reports the missing field and the dispatcher answers -32602, two wire states for one request (-32602 against this SDK's -32022), so this is not a host-value difference the grain ruling (29717) collapses. The MES-142 M18 shape, applied from the start (the listen-request-parses precedent, [CR 29960 B1 | PM 29962 Q-R1]). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: -32022 is a permitted answer to a two-defect request. The plan (29989) had this row genuine and the ratification carried that as Q1's default (29991); M19 falsified the \"None can\" reading before commit, and delta_from_plan says so. Firing line measured by scratch mutation M19 (validate_protocol_version/2 reports a meta without clientCapabilities, and handle_request/5 answers that -32602), restored lib/-clean: the member fails at :50, the (test) frame."
+          "rationale": "Every assert read. :50 requires validate_protocol_version/2 to classify a meta naming 2025-11-25 as {:error, {:unsupported, \"2025-11-25\"}}. The meta it is handed (:48) carries protocolVersion only, so the request it stands for has two defects: an unsupported version (basic/versioning.mdx:48-52, -32022) and a missing clientCapabilities (basic/index.mdx:380-382, -32602), with no order between the two validations [PM 29945 Q1]. The unit dispatches nothing and asserts no response, so the construction rule does not reach it and M9, M9h, M9f and M10 leave it green (measured). But a conforming server may enforce the MUST in the validator itself: under M19 the validator reports the missing field and the dispatcher answers -32602, two wire states for one request (-32602 against this SDK's -32022), so this is not a host-value difference the grain ruling (29717) collapses. The MES-142 M18 shape, applied from the start (the listen-request-parses precedent, [CR 29960 B1 | PM 29962 Q-R1]). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: -32022 is a permitted answer to a two-defect request. The plan (29989) had this row genuine and the ratification carried that as Q1's default (29991); M19 falsified the \"None can\" reading before commit, and delta_from_plan says so. Firing line measured by scratch mutation M19 (validate_protocol_version/2 reports a meta without clientCapabilities, and handle_request/5 answers that -32602), restored lib/-clean: the member fails at :50, the (test) frame.",
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "confirmed, re-grounded",
+            "ruling": "[PM 37422 Q3]",
+            "measured": "M19 reddens the member at :50 at 7c9ecd8 (1/1). Probed at 7c9ecd8, a request naming 2025-11-25 without clientCapabilities is answered -32602 by this SDK (Dispatch, the Plug with HTTP 400, the Connection), byte-identical with and without M19; with clientCapabilities present it is answered -32022.",
+            "stale_clause": "The rationale's 'two wire states for one request (-32602 against this SDK's -32022)' and the reading's 'where this SDK answers -32022' describe this SDK before MES-161 (bb68d9f). Since that merge this SDK answers the request -32602 in the dispatcher, before the validator runs. Kept unedited as history; this object is the qualification.",
+            "regrounding": "The reading stands on another pair of conforming SDKs: the two validations have no order [PM 29945 Q1], so a server that checks the version first answers -32022 and passes the unit, while a server whose validator enforces the MUST (M19) answers -32602 and fails it. Two wire states for one request among conforming SDKs, whatever this SDK answers, so the grain ruling (29717) does not collapse them and the verdict stands.",
+            "run": "the probe: one request per unit, sent over Dispatch.dispatch/3 (StatelessHandler; for a listen also a SubscribingHandler built by Config.build with streaming: true), the real Plug in JSON mode and the real Connection on a mock transport, the replies compared byte for byte with and without the mutation; the mutations by their recorded edits, one occurrence each, the full suite mix test --seed 0"
+          }
         },
         {
           "member": "MCP.Protocol.Types.ContentTest/test ResourceLink round-trips through JSON",
@@ -1418,18 +1525,25 @@
           },
           "root_cause": null,
           "if_conformance_fixed": null,
-          "disposition": "not_a_conformance_claim",
+          "disposition": "genuine_extra_coverage",
+          "protects": "Protocol.decode/1 classifies an inbound request and keeps its numeric id, its method and its params verbatim, and the id is what an error answering the request must carry (basic/index.mdx:103); no in-scope check reads a decoder (oc_relation).",
           "oc_relation": "not covered, scored or unscored: HttpServerErrorJsonrpcId (scored) reads the id of an error answering a request over HTTP, an effect of decoding that this unit neither produces nor entails; no check reads a decoder, and this unit sends nothing. WireSchemaValid: silent, the unit sends nothing",
           "counterfactual": {
-            "conforming_sdk_can_fail": true,
-            "reading": "The member's request carries no `_meta` (at :88 of the same file), so it lacks protocolVersion and clientCapabilities, which basic/index.mdx:380-382 makes malformed (MUST reject, -32602); a conforming server may enforce that at decode and keep the id (M30'), refusing the message with the -32602 the MUST requires, addressed by its id 42 (basic/index.mdx:103), where this SDK decodes it as a Request and answers -32022 (Unsupported protocol version), and fails the assert at protocol_test.exs:89."
+            "conforming_sdk_can_fail": false,
+            "reading": "None can: the member's request carries no `_meta`, so every conforming server answers it -32602 by its id 42 (basic/index.mdx:380-382, :103); this SDK, refusing it in the dispatcher since MES-161, and a decoder refusing it (M30') send the same code, status and id and differ only in error.data, which basic/index.mdx:106-107 leaves to the server, the same wire meaning [PO 2026-12-20 Q4], so the decode is a host value the grain ruling (29717) collapses."
           },
-          "routed_to": {
-            "to": "A2",
-            "owner": "MES-153",
-            "owner_record": "MES-153 comment 30027, item 1"
-          },
-          "rationale": "Every assert read. :89 requires Protocol.decode/1 to classify the message as a Request, :91 the id 42, :92 the method tools/call, :93 the params verbatim. The unit dispatches nothing and sends nothing over the wire, so no server-leg check's predicate (each reads a response) is asserted, directly or by entailment, and A3 missed nothing; the construction rule (counterfactual.construction) does not reach it, and M9, M9h, M9f and M10 each leave it green (measured). The MES-142 B1 check: the message (:88) carries no `_meta`, so the tools/call request it is lacks both required fields and is malformed under basic/index.mdx:380-382 (MUST reject, -32602). A conforming server may enforce that MUST in the decoder itself and keep the id: under M30' decode_message/1 refuses the message as {:malformed_request, id, -32602}, and both transports answer it by that id. Measured with the conformance fixture as handler, over the real Plug (HTTP 400, -32602, id 42) and the real Connection on a mock transport (the same error, id 42); unmutated, this SDK answers the same request -32022 (Unsupported protocol version), id 42, on both (HTTP 200); a well-formed tools/call is answered 200 with its result either way. Two wire states for one request, so this is not a host-value difference the grain ruling (29717) collapses: the #5/M19 standard, with the decoder for the validator [CR 30023 B2 | PM 30028, superseding QA2 of 30000]. By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: nothing forbids a decoder from classifying the message as a request and leaving the MUST to a later stage, which is this SDK's arrangement. Hop B recorded this row genuine on QA2 (30000), whose ground was M30, a decoder refusal that lost the id; the loss came from how M30 was built (the Plug's send_json_error/5 writes no id on any error, MES-157), not from refusing at decode, and M30 is dropped. Firing line measured by scratch mutation M30', restored lib/-clean: the member fails at :89, the (test) frame."
+          "rationale": "Every assert read. :89 requires Protocol.decode/1 to classify the message as a Request, :91 the id 42, :92 the method tools/call, :93 the params verbatim. The unit dispatches nothing and sends nothing over the wire, so no server-leg check's predicate (each reads a response) is asserted, directly or by entailment, and A3 missed nothing. The first correction round made this row not_a_conformance_claim [CR 30023 B2 | PM 30028], because under M30' the request got -32602 where this SDK, at bd99a39, answered -32022. MES-161 (bb68d9f) made the dispatcher refuse the request -32602 itself. Probed at 7c9ecd8: this SDK answers it -32602, id 42, on Dispatch, the Plug (HTTP 400) and the Connection; under M30' the Plug and the Connection send -32602, HTTP 400, id 42 too, and only error.data differs (a string against this SDK's map naming the missing keys). The request has one defect, so every conforming server answers it so, and a different error.data with the same code, status and id is the same wire meaning [PO 2026-12-20 Q4 | PM 37422]: the reading no longer fires, and the row is genuine extra coverage, re-opening CR 30023 B2 / PM 30028. Measured, not only reasoned: M31 (the decoder writes an integer id as a string) reddens the member at :91, and an error answering the request would then carry \"42\" for 42, which basic/index.mdx:103 forbids, so no conforming SDK realises it.",
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "re-adjudicated",
+            "ruling": "[PO 2026-12-20 Q4 | PM 37422]",
+            "was": "not_a_conformance_claim",
+            "routing": "leaves MES-153: comment 37441 supersedes comment 30027 in full and does not list it",
+            "measured": "M30' reddens the member at :89 at 7c9ecd8; M31 reddens it at :91",
+            "run": "the probe: one request per unit, sent over Dispatch.dispatch/3 (StatelessHandler; for a listen also a SubscribingHandler built by Config.build with streaming: true), the real Plug in JSON mode and the real Connection on a mock transport, the replies compared byte for byte with and without the mutation; the mutations by their recorded edits, one occurrence each, the full suite mix test --seed 0"
+          }
         },
         {
           "member": "MCP.ProtocolTest/test decode/1 decodes a request with string id",
@@ -1467,9 +1581,19 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 30027, item 2"
+            "owner_record": "MES-153 comment 37441, item 1"
           },
-          "rationale": "Every assert read. :99 requires Protocol.decode/1 to classify the message as a Request and :100 its id to be the string \"abc-123\". The unit dispatches nothing and sends nothing over the wire, so no server-leg check's predicate (each reads a response) is asserted, directly or by entailment, and A3 missed nothing; the construction rule (counterfactual.construction) does not reach it, and M9, M9h, M9f and M10 each leave it green (measured). The MES-142 B1 check: the message (:98) carries no `_meta`, so the ping request it is lacks both required fields and is malformed under basic/index.mdx:380-382 (MUST reject, -32602). A conforming server may enforce that MUST in the decoder itself and keep the id: under M30' decode_message/1 refuses the message as {:malformed_request, id, -32602}, and both transports answer it by that id. Measured with the conformance fixture as handler, over the real Plug (HTTP 400, -32602, id \"abc-123\") and the real Connection on a mock transport (the same error, id \"abc-123\"); unmutated, this SDK answers the same request -32601 (Method not found), id \"abc-123\", on both (HTTP 200); a well-formed tools/call is answered 200 with its result either way. Two wire states for one request, so this is not a host-value difference the grain ruling (29717) collapses: the #5/M19 standard, with the decoder for the validator [CR 30023 B2 | PM 30028, superseding QA2 of 30000]. By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: nothing forbids a decoder from classifying the message as a request and leaving the MUST to a later stage, which is this SDK's arrangement. Hop B recorded this row genuine on QA2 (30000), whose ground was M30, a decoder refusal that lost the id; the loss came from how M30 was built (the Plug's send_json_error/5 writes no id on any error, MES-157), not from refusing at decode, and M30 is dropped. Firing line measured by scratch mutation M30', restored lib/-clean: the member fails at :99, the (test) frame."
+          "rationale": "Every assert read. :99 requires Protocol.decode/1 to classify the message as a Request and :100 its id to be the string \"abc-123\". The unit dispatches nothing and sends nothing over the wire, so no server-leg check's predicate (each reads a response) is asserted, directly or by entailment, and A3 missed nothing; the construction rule (counterfactual.construction) does not reach it, and M9, M9h, M9f and M10 each leave it green (measured). The MES-142 B1 check: the message (:98) carries no `_meta`, so the ping request it is lacks both required fields and is malformed under basic/index.mdx:380-382 (MUST reject, -32602). A conforming server may enforce that MUST in the decoder itself and keep the id: under M30' decode_message/1 refuses the message as {:malformed_request, id, -32602}, and both transports answer it by that id. Measured with the conformance fixture as handler, over the real Plug (HTTP 400, -32602, id \"abc-123\") and the real Connection on a mock transport (the same error, id \"abc-123\"); unmutated, this SDK answers the same request -32601 (Method not found), id \"abc-123\", on both (HTTP 200); a well-formed tools/call is answered 200 with its result either way. Two wire states for one request, so this is not a host-value difference the grain ruling (29717) collapses: the #5/M19 standard, with the decoder for the validator [CR 30023 B2 | PM 30028, superseding QA2 of 30000]. By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: nothing forbids a decoder from classifying the message as a request and leaving the MUST to a later stage, which is this SDK's arrangement. Hop B recorded this row genuine on QA2 (30000), whose ground was M30, a decoder refusal that lost the id; the loss came from how M30 was built (the Plug's send_json_error/5 writes no id on any error, MES-157), not from refusing at decode, and M30 is dropped. Firing line measured by scratch mutation M30', restored lib/-clean: the member fails at :99, the (test) frame.",
+          "reread_at_main": {
+            "date": "2026-12-20",
+            "by": "MES-250",
+            "tree": "7c9ecd8",
+            "outcome": "confirmed",
+            "ruling": "[PM 37422 Q5]",
+            "measured": "M30' reddens the member at :99 at 7c9ecd8. Probed at 7c9ecd8, the ping with no `_meta` is answered -32601 by this SDK (HTTP 404 from the Plug), and -32602 with HTTP 400 and id \"abc-123\" under M30', on the Plug and the Connection. Two wire states hold, so the verdict stands.",
+            "stale_prose": "The rationale's '(HTTP 200)' for this SDK's -32601 describes the record's tree; since MES-165 (810f6c6) the Plug sends -32601 as HTTP 404. Kept unedited as history.",
+            "run": "the probe: one request per unit, sent over Dispatch.dispatch/3 (StatelessHandler; for a listen also a SubscribingHandler built by Config.build with streaming: true), the real Plug in JSON mode and the real Connection on a mock transport, the replies compared byte for byte with and without the mutation; the mutations by their recorded edits, one occurrence each, the full suite mix test --seed 0"
+          }
         },
         {
           "member": "MCP.Server.CapabilityHonestyTest/test a listChanged claim needs a channel to honour it on absent, not present-and-false: the key never reaches the wire",

@@ -2144,7 +2144,8 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert Enum.count(outside, &Map.has_key?(&1, "harness_sha256")) == 36
 
       # MES-161: 110 are prose anchors; 157 read at `at` (MES-155 +1; MES-163 +9 at 36a5082; MES-165 +20 at 3a9db47).
-      assert r["repo_citations_anchored"] == 157
+      # MES-250 -1: extensions-offer-result-identical is re-adjudicated at main, its et_test no longer read at bd99a39.
+      assert r["repo_citations_anchored"] == 156
 
       assert r["repo_citations_found"] == 820 and
                r["harness_citations_not_verified_in_gate_5"] == 829
@@ -5186,6 +5187,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
       refute {length(i_plus), length(ii_minus), length(iii)} == {39, 37, 27}
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "every row is one of the D1 family; the counts are the rows' enumeration, negatives included",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1si]
@@ -5202,12 +5206,14 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert Map.new(enumerated, fn {d, v} -> {d, v["count"]} end) == %{
                "genuine_extra_coverage" => 2,
                "redundant" => 35,
-               "not_a_conformance_claim" => 1,
-               "wrong_against_spec" => 1
+               "not_a_conformance_claim" => 2
              }
     end
 
-    test "the routes equal the routed rows, both ways, numbered in record order; the wrong row carries none",
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "the routes equal the routed rows, both ways, numbered in record order; no wrong row remains (MES-250)",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1si]
       rows = d1si_rows(inputs)
@@ -5217,16 +5223,20 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
       by_owner = Enum.frequencies_by(routed, &{&1["routed_to"]["owner"], &1["routed_to"]["to"]})
       assert by_owner == Map.new(record["routing"], &{{&1["owner"], &1["to"]}, &1["rows"]})
-      assert by_owner == %{{"MES-152", "A3"} => 35, {"MES-153", "A2"} => 1}
+      assert by_owner == %{{"MES-152", "A3"} => 35, {"MES-153", "A2"} => 2}
       assert record["unused_routes"] == []
 
       # The PM's routing comments (29889): MES-152 comment 29887 lists the 35
       # redundant rows as items 1-35, and MES-153 comment 29888 the one
-      # not-a-claim row as item 1, each in record order.
+      # not-a-claim row as item 1, each in record order. MES-250 (PO 2026-12-20
+      # Q1, PM 37422) re-adjudicated the wrong row at main: MES-153 comment
+      # 37441 routes it, item 1.
       a3 = &"MES-152 comment 29887, item #{&1}"
       a2 = &"MES-153 comment 29888, item #{&1}"
+      b2 = &"MES-153 comment 37441, item #{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
+               {"oc:none/no-oc-scenario/extensions-offer-result-identical", b2.(1)},
                {"oc:none/no-oc-scenario/extensions-offer-no-error", a3.(1)},
                {"oc:none/no-oc-scenario/extensions-offer-discover-unaffected", a3.(2)},
                {"oc:none/no-oc-scenario/extensions-offer-tools-list-unaffected", a3.(3)},
@@ -5265,8 +5275,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
                {"oc:none/no-oc-scenario/tool-arguments-delivered-unchanged", a3.(35)}
              ]
 
-      assert [w] = Enum.filter(rows, &(&1["disposition"] == "wrong_against_spec"))
-      refute Map.has_key?(w, "routed_to")
+      assert [] = Enum.filter(rows, &(&1["disposition"] == "wrong_against_spec"))
     end
 
     @tag oc: :none
@@ -5330,6 +5339,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # M9 (hop A figure 32, corrected at hop B): the measured figure is the 39
     # less the rows it names as not red, and those are exactly the rows whose
     # reading does not cite basic/index.mdx:380-382.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "M9's measured figure equals the rows whose reading cites the -32602 gate, both ways",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1si]
@@ -5337,8 +5349,13 @@ defmodule MCP.Conformance.AdjudicationsTest do
       [m9] = Enum.filter(record["mutations"], &(&1["id"] == "M9"))
       m = m9["measured"]
 
+      # M9 is retired (MES-214): its figure describes the record's tree, where
+      # the row MES-250 re-adjudicated at main still read the gate.
       cites =
-        for r <- rows, r["counterfactual"]["reading"] =~ "basic/index.mdx:380-382", do: r["tag"]
+        for r <- rows,
+            r["counterfactual"]["reading"] =~ "basic/index.mdx:380-382" or
+              get_in(r, ["reread_at_main", "was"]) == "wrong_against_spec",
+            do: r["tag"]
 
       not_red = for r <- rows, r["tag"] not in cites, do: r["tag"]
 
@@ -5500,34 +5517,44 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert record["counts"] == %{"bucket_1_server_ii" => enumerated}
 
       assert Map.new(enumerated, fn {d, v} -> {d, v["count"]} end) == %{
-               "genuine_extra_coverage" => 0,
+               "genuine_extra_coverage" => 1,
                "redundant" => 22,
-               "not_a_conformance_claim" => 15,
+               "not_a_conformance_claim" => 14,
                "wrong_against_spec" => 0
              }
 
-      # No genuine row: the only readings that do not fire are two redundant
-      # rows' (redundant takes precedence, 29735 Q5). The hop-A genuine row
-      # (29961 Q-R1) fires under M18, at its own :95 (:89 at bd99a39), and protects nothing now.
+      # The readings that do not fire: two redundant rows' (redundant takes
+      # precedence, 29735 Q5) and the one genuine row. The hop-A genuine row
+      # (29961 Q-R1) fired under M18 until MES-161; at main M18 sends this
+      # SDK's reply byte for byte, so it is genuine again (MES-250; PO
+      # 2026-12-20 Q2, PM 37422, reversing PM 29962 Q-R1).
       assert for(r <- rows, !r["counterfactual"]["conforming_sdk_can_fail"], do: r["tag"]) == [
                "oc:none/no-oc-scenario/absent-notifications--32602",
-               "oc:none/no-oc-scenario/listen-id-echoed-uncoerced"
+               "oc:none/no-oc-scenario/listen-id-echoed-uncoerced",
+               "oc:none/no-oc-scenario/listen-request-parses"
              ]
 
       assert Enum.all?(
                rows,
                &(&1["counterfactual"]["conforming_sdk_can_fail"] or
-                   &1["disposition"] == "redundant")
+                   &1["disposition"] in ["redundant", "genuine_extra_coverage"])
              )
 
       [lr] = Enum.filter(rows, &(&1["tag"] == "oc:none/no-oc-scenario/listen-request-parses"))
-      assert lr["disposition"] == "not_a_conformance_claim"
-      assert fired_at(lr) == "subscriptions_dispatch_test.exs:95"
-      assert fired_at(lr) in d1sii_mutation(record, "M18")["reddens"]
-      refute Map.has_key?(lr, "protects")
+      assert lr["disposition"] == "genuine_extra_coverage"
+      assert lr["counterfactual"]["reading"] =~ ~r/\ANone can: /
+      assert is_binary(lr["protects"])
+      refute Map.has_key?(lr, "routed_to")
+      assert lr["reread_at_main"]["ruling"] == "[PO 2026-12-20 Q2 | PM 37422]"
+      assert lr["reread_at_main"]["was"] == "not_a_conformance_claim"
+      assert "subscriptions_dispatch_test.exs:95" in d1sii_mutation(record, "M18")["reddens"]
+      assert d1sii_mutation(record, "M18")["reading_collapsed"]["by"] == "MES-250"
     end
 
-    test "the routes equal the routed rows, both ways, numbered in record order; every row is routed",
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "the routes equal the routed rows, both ways, numbered in record order; every row but the genuine one is routed",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1sii]
       rows = d1sii_rows(inputs)
@@ -5537,7 +5564,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
       by_owner = Enum.frequencies_by(routed, &{&1["routed_to"]["owner"], &1["routed_to"]["to"]})
       assert by_owner == Map.new(record["routing"], &{{&1["owner"], &1["to"]}, &1["rows"]})
-      assert by_owner == %{{"MES-152", "A3"} => 22, {"MES-153", "A2"} => 15}
+      assert by_owner == %{{"MES-152", "A3"} => 22, {"MES-153", "A2"} => 14}
       assert record["unused_routes"] == []
 
       # The PM's routing comments (29956): MES-152 comment 29954 lists the 22
@@ -5546,33 +5573,34 @@ defmodule MCP.Conformance.AdjudicationsTest do
       # record position; MES-153 comment 29973 supersedes 29955 in full and
       # lists the 15 not-a-claim rows as items 1-15, in record order (29974).
       a3 = &"MES-152 comment 29954, item #{&1}"
-      a2 = &"MES-153 comment 29973, item #{&1}"
+      # MES-250 (PO 2026-12-20 Q2, PM 37422): MES-153 comment 37441 supersedes
+      # 29973 in full, items 1-14, the listen-request-parses member gone.
+      a2 = &"MES-153 comment 37441, item #{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
                {"oc:none/no-oc-scenario/absent-notifications--32602", a3.(1)},
                {"oc:none/no-oc-scenario/empty-filter-is-legal", a2.(1)},
                {"oc:none/no-oc-scenario/close-response-shape", a2.(2)},
                {"oc:none/no-oc-scenario/listen-id-echoed-uncoerced", a3.(2)},
-               {"oc:none/no-oc-scenario/listen-request-parses", a2.(3)},
                {"oc:none/no-oc-scenario/ack-omits-refused-type", a3.(3)},
                {"oc:none/no-oc-scenario/ack-equals-enforced-set", a3.(4)},
                {"oc:none/no-oc-scenario/uri-filter-key-style", a3.(5)},
                {"oc:none/no-oc-scenario/ack-omits-unauthorized-uri", a3.(6)},
                {"oc:none/no-oc-scenario/handler-refusal--32603", a3.(7)},
                {"oc:none/no-oc-scenario/refusals-above-the-handler", a3.(8)},
-               {"oc:none/no-oc-scenario/sse-frame-all-fields", a2.(4)},
-               {"oc:none/no-oc-scenario/sse-frame-empty-data", a2.(5)},
-               {"oc:none/no-oc-scenario/sse-frame-event-type-and-data", a2.(6)},
-               {"oc:none/no-oc-scenario/sse-frame-data-only", a2.(7)},
-               {"oc:none/no-oc-scenario/sse-frame-multiline-folding", a2.(8)},
-               {"oc:none/no-oc-scenario/sse-message-frame", a2.(9)},
-               {"oc:none/no-oc-scenario/sse-message-event-id", a2.(10)},
-               {"oc:none/no-oc-scenario/sse-message-custom-event-type", a2.(11)},
-               {"oc:none/no-oc-scenario/verb-405-allow-POST", a2.(12)},
+               {"oc:none/no-oc-scenario/sse-frame-all-fields", a2.(3)},
+               {"oc:none/no-oc-scenario/sse-frame-empty-data", a2.(4)},
+               {"oc:none/no-oc-scenario/sse-frame-event-type-and-data", a2.(5)},
+               {"oc:none/no-oc-scenario/sse-frame-data-only", a2.(6)},
+               {"oc:none/no-oc-scenario/sse-frame-multiline-folding", a2.(7)},
+               {"oc:none/no-oc-scenario/sse-message-frame", a2.(8)},
+               {"oc:none/no-oc-scenario/sse-message-event-id", a2.(9)},
+               {"oc:none/no-oc-scenario/sse-message-custom-event-type", a2.(10)},
+               {"oc:none/no-oc-scenario/verb-405-allow-POST", a2.(11)},
                {"oc:none/no-oc-scenario/collector-start-failure", a3.(9)},
                {"oc:none/no-oc-scenario/identity-factory-raises-yields-500", a3.(10)},
                {"oc:none/no-oc-server-check/McpName-vs-params-name", a3.(11)},
-               {"oc:none/no-oc-scenario/malformed-body--32700", a2.(13)},
+               {"oc:none/no-oc-scenario/malformed-body--32700", a2.(12)},
                {"oc:none/no-oc-scenario/no-residue-after-raise", a3.(12)},
                {"oc:none/no-oc-server-check/McpMethod-vs-method", a3.(13)},
                {"oc:none/no-oc-server-check/McpName-vs-params-uri", a3.(14)},
@@ -5580,16 +5608,16 @@ defmodule MCP.Conformance.AdjudicationsTest do
                {"oc:none/no-oc-scenario/stream-start-failure", a3.(16)},
                {"oc:none/no-oc-scenario/no-cross-instance-delivery", a3.(17)},
                {"oc:none/no-oc-scenario/close-asymmetry-response-first", a3.(18)},
-               {"oc:none/no-oc-scenario/close-frame-decision", a2.(14)},
+               {"oc:none/no-oc-scenario/close-frame-decision", a2.(13)},
                {"oc:none/no-oc-scenario/idle-stream-emits-comments", a3.(19)},
-               {"oc:none/no-oc-scenario/sse-comment-is-a-bare-colon", a2.(15)},
+               {"oc:none/no-oc-scenario/sse-comment-is-a-bare-colon", a2.(14)},
                {"oc:none/no-oc-scenario/collector-lifetime-ends-first", a3.(20)},
                {"oc:none/no-oc-scenario/listen-refused-above-handler", a3.(21)},
                {"oc:none/no-oc-scenario/sse-response-headers", a3.(22)}
              ]
 
-      # With no genuine row, every row is routed.
-      assert routed == rows
+      # MES-250: listen-request-parses is genuine at main and carries no route.
+      assert routed == Enum.reject(rows, &(&1["disposition"] == "genuine_extra_coverage"))
     end
 
     @tag oc: :none
@@ -5638,7 +5666,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
       {:ok, record} = inputs.records[@d1sii]
       rows = d1sii_rows(inputs)
       firing = Enum.filter(rows, & &1["counterfactual"]["conforming_sdk_can_fail"])
-      assert length(firing) == 35
+      assert length(firing) == 34
 
       reddened =
         for m <- record["mutations"],
@@ -6063,6 +6091,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
                {:error, {:gap, MapSet.new([A.key(y)])}}
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "every row is one of the D1 family; the counts are the rows' enumeration, negatives included",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6078,9 +6109,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert record["counts"] == %{"bucket_1_server_iii" => enumerated}
 
       assert Map.new(enumerated, fn {d, v} -> {d, v["count"]} end) == %{
-               "genuine_extra_coverage" => 4,
+               "genuine_extra_coverage" => 5,
                "redundant" => 14,
-               "not_a_conformance_claim" => 9,
+               "not_a_conformance_claim" => 8,
                "wrong_against_spec" => 0
              }
 
@@ -6099,12 +6130,26 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # decoder rows fire under M30', a decoder that enforces
     # basic/index.mdx:380-382 and keeps the id, the #5/M19 standard. The
     # id-losing M30 that QA2 rested on is gone from the record.
-    test "the two decoder rows fire under M30' and are not a conformance claim; M30 is dropped",
+    # MES-250 (PO 2026-12-20 Q4, PM 37422): at main the tools/call decoder row
+    # is genuine, its M30' reply this SDK's code, status and id; the ping row
+    # still fires.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "the string-id decoder row fires under M30' and is not a conformance claim; the other is genuine at main; M30 is dropped",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
 
+      [dr] =
+        Enum.filter(d1siii_rows(inputs), &(&1["tag"] == "oc:none/no-oc-scenario/decode-request"))
+
+      assert dr["disposition"] == "genuine_extra_coverage"
+      refute dr["counterfactual"]["conforming_sdk_can_fail"]
+      assert dr["counterfactual"]["reading"] =~ ~r/\ANone can: .*M30'.*\[PO 2026-12-20 Q4\]/
+      assert is_binary(dr["protects"]) and not Map.has_key?(dr, "routed_to")
+      assert dr["reread_at_main"]["was"] == "not_a_conformance_claim"
+
       for {tag, sdk} <- [
-            {"oc:none/no-oc-scenario/decode-request", "-32022"},
             {"oc:none/no-oc-scenario/decode-request-string-id", "-32601"}
           ] do
         [r] = Enum.filter(d1siii_rows(inputs), &(&1["tag"] == tag))
@@ -6123,6 +6168,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert for(m <- record["mutations"], m["id"] == "M30", do: m) == []
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "the routes equal the routed rows, both ways, numbered in record order; no genuine row is routed",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6136,7 +6184,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
       by_owner = Enum.frequencies_by(routed, &{&1["routed_to"]["owner"], &1["routed_to"]["to"]})
       assert by_owner == Map.new(record["routing"], &{{&1["owner"], &1["to"]}, &1["rows"]})
-      assert by_owner == %{{"MES-152", "A3"} => 14, {"MES-153", "A2"} => 9}
+      assert by_owner == %{{"MES-152", "A3"} => 14, {"MES-153", "A2"} => 8}
       assert record["unused_routes"] == []
 
       # The PM's routing comments (30012): MES-152 comment 30010 lists the 14
@@ -6152,13 +6200,15 @@ defmodule MCP.Conformance.AdjudicationsTest do
                 "The PM posted the MES-153 routing comments for MES-143: comment 30011, " <>
                   "items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in " <>
                   "record order; and comment 30027, items 1 to 2, the rows re-verdicted by " <>
-                  "correction round 1 [CR 30023 B2 | PM 30028], in record order. Each routed " <>
-                  "row's owner_record names its comment and item."}
+                  "correction round 1 [CR 30023 B2 | PM 30028]. MES-250 posted comment 37441, " <>
+                  "superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item 1, the decoder " <>
+                  "row that stays. Each routed row's owner_record names its comment and item."}
              ]
 
       a3 = &"MES-152 comment 30010, item #{&1}"
       a2 = &"MES-153 comment 30011, item #{&1}"
-      b2 = &"MES-153 comment 30027, item #{&1}"
+      # MES-250: comment 37441 supersedes 30027 in full (PO 2026-12-20 Q4, PM 37422).
+      b2 = &"MES-153 comment 37441, item #{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
                {"oc:none/no-oc-scenario/extensions-vs-experimental-encoding", a2.(1)},
@@ -6167,8 +6217,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
                 a2.(3)},
                {"oc:none/no-oc-scenario/tool-optional-field-omission", a2.(4)},
                {"oc:none/no-oc-server-check/tool-input-schema-keyword-preservation", a2.(5)},
-               {"oc:none/no-oc-scenario/decode-request", b2.(1)},
-               {"oc:none/no-oc-scenario/decode-request-string-id", b2.(2)},
+               {"oc:none/no-oc-scenario/decode-request-string-id", b2.(1)},
                {"oc:none/no-axis-contact/SEP-2575-listchanged-absent-without-a-channel", a2.(6)},
                {"oc:none/no-axis-contact/SEP-2575-old-version-rejected-32022", a3.(1)},
                {"oc:none/no-oc-scenario/collector-drain-wire-maps", a2.(7)},
@@ -6227,7 +6276,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
       {:ok, record} = inputs.records[@d1siii]
       rows = d1siii_rows(inputs)
       firing = Enum.filter(rows, & &1["counterfactual"]["conforming_sdk_can_fail"])
-      assert length(firing) == 23
+      assert length(firing) == 22
 
       reddened =
         for m <- record["mutations"],
@@ -6394,6 +6443,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # reddening its rows' firing lines in the slice (M30' the two decoder
     # rows, correction round 1; every other one row); anything else they
     # redden is a redundant row's firing line.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "M19-M25 and M30' are the not-a-claim rows' firing mutations, one per row, both ways",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6411,8 +6463,12 @@ defmodule MCP.Conformance.AdjudicationsTest do
         r["disposition"] == "redundant"
       end
 
+      # MES-250: M30' still reddens decode-request at :89, now a genuine row's
+      # line (its M30' reply is this SDK's, PO 2026-12-20 Q4); it is held below.
+      genuine_line = "protocol_test.exs:89"
+
       pairs =
-        for id <- ids, line <- d1sii_mutation(record, id)["reddens"] do
+        for id <- ids, line <- d1sii_mutation(record, id)["reddens"], line != genuine_line do
           m = d1sii_mutation(record, id)
           assert m["used_by"] =~ "the firing reading of", id
           refute Map.has_key?(m, "not_conforming"), id
@@ -6434,8 +6490,12 @@ defmodule MCP.Conformance.AdjudicationsTest do
       firing_of = Map.new(pairs)
       assert map_size(firing_of) == length(pairs)
 
-      assert Enum.frequencies(Map.values(firing_of)) ==
-               Map.new(ids, &{&1, if(&1 == "M30'", do: 2, else: 1)})
+      assert Enum.frequencies(Map.values(firing_of)) == Map.new(ids, &{&1, 1})
+
+      assert genuine_line in d1sii_mutation(record, "M30'")["reddens"]
+
+      assert [%{"disposition" => "genuine_extra_coverage"}] =
+               Enum.filter(rows, &(&1["tag"] == "oc:none/no-oc-scenario/decode-request"))
 
       assert Enum.sort(Map.keys(firing_of)) ==
                Enum.sort(
@@ -6508,12 +6568,16 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # reddens an assert inside its genuine row's window, names that row, and
     # states, with a spec citation, why the alternative is not conforming.
     # M30 went with correction round 1 (PM 30028): the decoder rows fire.
-    test "M26-M29 are the genuine rows' discrimination controls, each NOT conforming, one per row",
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "M26-M29 and M31 are the genuine rows' discrimination controls, each NOT conforming, one per row",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
       rows = d1siii_rows(inputs)
       genuine = Enum.filter(rows, &(&1["disposition"] == "genuine_extra_coverage"))
-      ids = ~w(M26 M27 M28 M29)
+      # MES-250 adds M31, decode-request's control (PO 2026-12-20 Q4).
+      ids = ~w(M26 M27 M28 M29 M31)
 
       control_of =
         for id <- ids, l <- d1sii_mutation(record, id)["reddens"], into: %{} do
@@ -6541,13 +6605,17 @@ defmodule MCP.Conformance.AdjudicationsTest do
                "oc:none/no-oc-scenario/tool-absent-output-schema" => "M26",
                "oc:none/no-oc-scenario/extensions-and-experimental-carried-together" => "M27",
                "oc:none/no-oc-scenario/resource-link-round-trip" => "M28",
-               "oc:none/no-oc-scenario/meta-field-extraction" => "M29"
+               "oc:none/no-oc-scenario/meta-field-extraction" => "M29",
+               "oc:none/no-oc-scenario/decode-request" => "M31"
              }
 
       # No other mutation claims non-conformance.
       assert for(m <- record["mutations"], Map.has_key?(m, "not_conforming"), do: m["id"]) == ids
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "every recorded mutation carries its exact edits, and the M9 family's are MES-142's byte for byte",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6555,7 +6623,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
       ms = record["mutations"]
 
       assert Enum.map(ms, & &1["id"]) ==
-               ~w(M9 M9h M9f M10 M19 M20 M21 M22 M23 M24 M25 M26 M27 M28 M29 M30')
+               ~w(M9 M9h M9f M10 M19 M20 M21 M22 M23 M24 M25 M26 M27 M28 M29 M30' M31)
 
       for m <- ms do
         assert m["edits"] != [], m["id"]
@@ -6604,8 +6672,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
       for {path, by_id} <- expected do
         {:ok, record} = inputs.records[path]
 
+        # ME1 and M31 were added by MES-250, after MES-214's re-run.
         got =
-          for m <- record["mutations"], into: %{} do
+          for m <- record["mutations"], m["added_by"] != "MES-250", into: %{} do
             kinds =
               for k <- ~w(retired remeasured unverifiable),
                   is_map(m[k]) and m[k]["by"] == "MES-214",
@@ -6729,6 +6798,212 @@ defmodule MCP.Conformance.AdjudicationsTest do
       end
     end
 
+    # MES-250 (PM 37422; PO 2026-12-20 Q1, Q2, Q4; PM Q3, Q5): the six D1-server
+    # rows whose readings rested on the M9 ground or on M18, M19 or M30' are re-read
+    # at main (7c9ecd8). Each carries one dated outcome; a confirmed row keeps its
+    # stale prose unedited and names it; a moved row names its ruling and its old
+    # verdict.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the MES-250 re-read markings (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "MES-250: each of the six re-read rows carries one dated outcome at 7c9ecd8, and the moved rows their ruling and old verdict",
+         %{inputs: inputs} do
+      expected = %{
+        {@d1si, "oc:none/no-oc-scenario/extensions-offer-result-identical"} =>
+          {"re-adjudicated", "not_a_conformance_claim", "[PO 2026-12-20 Q1 | PM 37422]"},
+        {@d1sii, "oc:none/no-oc-scenario/empty-filter-is-legal"} =>
+          {"confirmed", "not_a_conformance_claim", "[PM 37422 Q5]"},
+        {@d1sii, "oc:none/no-oc-scenario/listen-request-parses"} =>
+          {"re-adjudicated", "genuine_extra_coverage", "[PO 2026-12-20 Q2 | PM 37422]"},
+        {@d1siii,
+         "oc:none/no-axis-contact/SEP-2575-validate-classifies-earlier-version-unsupported"} =>
+          {"confirmed, re-grounded", "not_a_conformance_claim", "[PM 37422 Q3]"},
+        {@d1siii, "oc:none/no-oc-scenario/decode-request"} =>
+          {"re-adjudicated", "genuine_extra_coverage", "[PO 2026-12-20 Q4 | PM 37422]"},
+        {@d1siii, "oc:none/no-oc-scenario/decode-request-string-id"} =>
+          {"confirmed", "not_a_conformance_claim", "[PM 37422 Q5]"}
+      }
+
+      got =
+        for path <- inputs.walk,
+            {:ok, rec} <- [inputs.records[path]],
+            s <- rec["sections"] || [],
+            r <- s["rows"] || [],
+            is_map(r["reread_at_main"]),
+            into: %{} do
+          m = r["reread_at_main"]
+          assert {m["date"], m["by"], m["tree"]} == {"2026-12-20", "MES-250", "7c9ecd8"}, r["tag"]
+          {{path, r["tag"]}, {m["outcome"], r["disposition"], m["ruling"]}}
+        end
+
+      assert got == expected
+
+      rows = fn path ->
+        inputs.records[path] |> elem(1) |> Map.fetch!("sections") |> hd() |> Map.fetch!("rows")
+      end
+
+      row = fn path, tag -> Enum.find(rows.(path), &(&1["tag"] == tag)) end
+
+      for {{path, tag}, {"re-adjudicated", _, _}} <- expected do
+        assert is_binary(row.(path, tag)["reread_at_main"]["was"]), tag
+        assert row.(path, tag)["rationale"] =~ elem(expected[{path, tag}], 2), tag
+      end
+
+      # Confirmed rows: the stale prose is kept, and named by the marking.
+      r4 =
+        row.(
+          @d1siii,
+          "oc:none/no-axis-contact/SEP-2575-validate-classifies-earlier-version-unsupported"
+        )
+
+      assert r4["rationale"] =~ "against this SDK's -32022"
+      assert r4["counterfactual"]["reading"] =~ "where this SDK answers -32022"
+      assert r4["reread_at_main"]["stale_clause"] =~ "against this SDK's -32022"
+      assert r4["reread_at_main"]["regrounding"] =~ "[PM 29945 Q1]"
+
+      r6 = row.(@d1siii, "oc:none/no-oc-scenario/decode-request-string-id")
+      assert r6["rationale"] =~ "(HTTP 200)"
+      assert r6["reread_at_main"]["stale_prose"] =~ "(HTTP 200)"
+
+      r2 = row.(@d1sii, "oc:none/no-oc-scenario/empty-filter-is-legal")
+      assert r2["rationale"] =~ ":166"
+      assert r2["reread_at_main"]["stale_prose"] =~ ":166"
+      assert [%{"mutation" => "M18", "retired_by" => "MES-250"}] = r2["second_readings"]
+
+      # D3+D6's derived copy names the move.
+      {:ok, d3d6} =
+        inputs.records["docs/conformance/adjudications/adjudication-D3-D6-2026-07-28.json"]
+
+      note = d3d6["asymmetry_bucket_6"]["d1_contradicting_units"]["reread_at_main"]
+      assert note["by"] == "MES-250" and note["note"] =~ "one is wrong_against_spec"
+    end
+
+    # MES-250 (PM 37422 Q6): the also_reddens_in_slice lists that went stale are
+    # retired by marking and pinned unedited; the McpName-vs-params-uri map names
+    # each retired mutation's retiring ticket. A pair run at bb68d9f's parent and
+    # at bb68d9f sets made_stale_by, or says the cause is not established.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the MES-250 retirement markings (PM 37422 Q6), not SDK wire behaviour, so no OC check corresponds"
+    test "MES-250: the stale also_reddens lists are marked and pinned unedited, each with its pair-run cause",
+         %{inputs: inputs} do
+      mut = fn path, id ->
+        {:ok, rec} = inputs.records[path]
+        Enum.find(rec["mutations"], &(&1["id"] == id))
+      end
+
+      expected = %{
+        {@d1sii, "M11"} =>
+          {{6, "d44de971630968ab068340cb6081b9638b24eb812695b7720192fd6fce328091"}, [6, 6, 0],
+           nil},
+        {@d1sii, "M18"} =>
+          {{12, "c09210816202b689bb7c4acb9bab8a0a0800eb32d3a483c3ca0e6ac53fc04097"}, [12, 1, 1],
+           "bb68d9f"},
+        {@d1siii, "M19"} =>
+          {{7, "8a43d0006ec462012cf87b65029f1173b9c45c9209967e416a396f0c497f480b"}, [7, 0, 0],
+           "bb68d9f"},
+        {@d1siii, "M30'"} =>
+          {{2, "462ec989ebc699b7f888e3b84f23a943e81c5920a392957018768ab872adb0ec"}, [2, 0, 0],
+           "bb68d9f"}
+      }
+
+      marked =
+        for path <- [@d1si, @d1sii, @d1siii],
+            {:ok, rec} <- [inputs.records[path]],
+            m <- rec["mutations"],
+            is_map(m["also_reddens_retired"]),
+            do: {path, m["id"]}
+
+      assert Enum.sort(marked) == Enum.sort(Map.keys(expected))
+
+      for {{path, id}, {pin, reds, stale_by}} <- expected do
+        m = mut.(path, id)
+        l = m["also_reddens_in_slice"]
+
+        assert {length(l),
+                :sha256 |> :crypto.hash(Enum.join(l, "\n")) |> Base.encode16(case: :lower)} == pin,
+               id
+
+        a = m["also_reddens_retired"]
+        assert {a["date"], a["by"], a["tree"]} == {"2026-12-20", "MES-250", "7c9ecd8"}, id
+        assert Enum.map(a["measured"], & &1["commit"]) == ~w(bd99a39 bb68d9f 7c9ecd8), id
+        assert Enum.map(a["measured"], & &1["units_red"]) == reds, id
+        assert Enum.all?(a["measured"], &(&1["units"] == length(l))), id
+        assert length(a["units_red_at_tree"]) == List.last(reds), id
+        assert Enum.all?(a["units_red_at_tree"], &(&1 in l)), id
+
+        case stale_by do
+          nil ->
+            assert a["cause"] == "cause not established" and not Map.has_key?(a, "made_stale_by"),
+                   id
+
+          c ->
+            assert a["made_stale_by"] == %{"commit" => c, "ticket" => "MES-161"}, id
+        end
+      end
+
+      assert mut.(@d1sii, "M18")["reading_collapsed"]["ruling"] == "[PO 2026-12-20 Q2 | PM 37422]"
+      assert mut.(@d1siii, "M30'")["used_by_at_main"]["note"] =~ "decode-request-string-id) only"
+
+      {:ok, rec} = inputs.records[@d1sii]
+
+      [r] =
+        Enum.filter(
+          hd(rec["sections"])["rows"],
+          &(&1["tag"] == "oc:none/no-oc-server-check/McpName-vs-params-uri")
+        )
+
+      cf = r["counterfactual"]
+
+      assert Map.keys(cf["firing_lines_retired"]["retired"]) ==
+               Map.keys(cf["firing_lines_by_mutation"])
+
+      assert cf["firing_lines_retired"]["retired"] ==
+               %{"M9" => "MES-214", "M9h" => "MES-214", "M9f" => "MES-214", "M10" => "MES-188"}
+
+      for {id, by} <- cf["firing_lines_retired"]["retired"] do
+        mm = mut.(@d1sii, id)
+        assert mm["retired"]["by"] == by, id
+      end
+    end
+
+    # MES-250: ME1 (server-i) and M31 (server-iii) are measured at 7c9ecd8; each
+    # edit applies exactly once, reddens an assert in its row's window, and
+    # states why the alternative is (ME1) or is not (M31) conforming.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the MES-250 mutation records (PM 37422 Q1, Q4), not SDK wire behaviour, so no OC check corresponds"
+    test "MES-250: ME1 and M31 apply once at the tree and redden an assert of the row each serves",
+         %{inputs: inputs} do
+      for {path, id, tag, key} <- [
+            {@d1si, "ME1", "oc:none/no-oc-scenario/extensions-offer-result-identical",
+             "conforming"},
+            {@d1siii, "M31", "oc:none/no-oc-scenario/decode-request", "not_conforming"}
+          ] do
+        {:ok, rec} = inputs.records[path]
+        [m] = Enum.filter(rec["mutations"], &(&1["id"] == id))
+        assert m["added_by"] == "MES-250" and m["tree"] == "7c9ecd8", id
+        assert m[key] =~ ~r/\.mdx:\d+/, id
+        assert m["used_by"] =~ tag, id
+
+        for %{"file" => f, "old" => old, "new" => new} <- m["edits"] do
+          {:ok, src} = inputs.source_fun.(f)
+          assert old != new and length(String.split(src, old)) == 2, "#{id}: #{f}"
+        end
+
+        [r] = Enum.filter(hd(rec["sections"])["rows"], &(&1["tag"] == tag))
+        %{"file" => f, "lines" => [from, to]} = r["et_test"]
+        {:ok, src} = inputs.source_fun.(f)
+
+        for l <- m["reddens"] do
+          [base, n] = String.split(l, ":")
+          n = String.to_integer(n)
+          assert base == Path.basename(f) and n in from..to, "#{id} #{l}"
+          assert src |> String.split("\n") |> Enum.at(n - 1) =~ ~r/\bassert\b/, "#{id} #{l}"
+        end
+      end
+    end
+
     @tag oc: :none
     @tag oc_reason:
            "a G32 unit over the D-record files: it asserts the MES-214 reconstruction labels (PM 36080 Q4), not SDK wire behaviour, so no OC check corresponds"
@@ -6738,7 +7013,8 @@ defmodule MCP.Conformance.AdjudicationsTest do
       ms = record["mutations"]
 
       # MES-141 recorded no edits for M1-M8; none is invented under that key.
-      assert for(m <- ms, Map.has_key?(m, "edits"), do: m["id"]) == []
+      # ME1 is MES-250's own measured mutation, with its exact edit.
+      assert for(m <- ms, Map.has_key?(m, "edits"), do: m["id"]) == ["ME1"]
 
       assert for(m <- ms, Map.has_key?(m, "edits_reconstructed"), do: m["id"]) ==
                ~w(M1 M6 M7)
@@ -6849,15 +7125,18 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert closed == ["MES-143"]
     end
 
-    test "per-verdict counts: 53 / 86 / 53 / 3 over the 195, and 3 / 6 over the 9 claims, per record",
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "per-verdict counts: 55 / 86 / 52 / 2 over the 195, and 3 / 6 over the 9 claims, per record",
          %{inputs: inputs} do
       rows = whole_view_rows(inputs, @v1)
 
       assert whole_view_counts(rows) == %{
-               "genuine_extra_coverage" => 53,
+               "genuine_extra_coverage" => 55,
                "redundant" => 86,
-               "not_a_conformance_claim" => 53,
-               "wrong_against_spec" => 3
+               "not_a_conformance_claim" => 52,
+               "wrong_against_spec" => 2
              }
 
       per_record =
@@ -6874,14 +7153,17 @@ defmodule MCP.Conformance.AdjudicationsTest do
                "MES-138" => %{g => 17, nc => 4},
                "MES-139" => %{g => 9, rd => 12, nc => 13, w => 1},
                "MES-140" => %{g => 21, rd => 3, nc => 11, w => 1},
-               "MES-141" => %{g => 2, rd => 35, nc => 1, w => 1},
-               "MES-142" => %{rd => 22, nc => 15},
-               "MES-143" => %{g => 4, rd => 14, nc => 9}
+               "MES-141" => %{g => 2, rd => 35, nc => 2},
+               "MES-142" => %{g => 1, rd => 22, nc => 14},
+               "MES-143" => %{g => 5, rd => 14, nc => 8}
              }
 
       assert whole_view_counts(whole_view_rows(inputs, @vcu)) == %{g => 3, nc => 6}
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "every routed row's route and owner follow its disposition, and no other row is routed",
          %{inputs: inputs} do
       rows = whole_view_rows(inputs, @v1) ++ whole_view_rows(inputs, @vcu)
@@ -6899,12 +7181,24 @@ defmodule MCP.Conformance.AdjudicationsTest do
       end
 
       routed = for {_, _, %{"routed_to" => rt}} <- rows, do: rt["to"]
-      assert Enum.frequencies(routed) == %{"A3" => 86, "A2" => 59}
+      assert Enum.frequencies(routed) == %{"A3" => 86, "A2" => 58}
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "every owner_record names a comment from the pinned catalogue, which is used both ways, items 1..n in record order",
          %{inputs: inputs} do
       rows = whole_view_rows(inputs, @v1) ++ whole_view_rows(inputs, @vcu)
+
+      # MES-250 (PM 37422): MES-153 comment 37441 routes MES-141's re-adjudicated
+      # row and supersedes 29973 (MES-142) and 30027 (MES-143) in full.
+      catalogue =
+        Map.merge(@bucket1_routing_comments, %{
+          {"MES-141", "MES-153"} => ["29888", "37441"],
+          {"MES-142", "MES-153"} => ["37441"],
+          {"MES-143", "MES-153"} => ["30011", "37441"]
+        })
 
       cited =
         for {t, _, %{"routed_to" => rt} = r} <- rows do
@@ -6913,7 +7207,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
               flunk("#{t} #{r["tag"]}: #{inspect(rt["owner_record"])}")
 
           assert owner == rt["owner"], "#{t} #{r["tag"]}"
-          assert comment in Map.get(@bucket1_routing_comments, {t, owner}, []), "#{t} #{r["tag"]}"
+          assert comment in Map.get(catalogue, {t, owner}, []), "#{t} #{r["tag"]}"
           {{t, owner, comment}, String.to_integer(item)}
         end
 
@@ -6923,16 +7217,21 @@ defmodule MCP.Conformance.AdjudicationsTest do
           do: assert(items == Enum.to_list(1..length(items)), inspect(c))
 
       used = by_comment |> Map.keys() |> Enum.group_by(&{elem(&1, 0), elem(&1, 1)}, &elem(&1, 2))
-      assert Map.new(used, fn {k, cs} -> {k, Enum.sort(cs)} end) == @bucket1_routing_comments
-      assert length(cited) == 145
+      assert Map.new(used, fn {k, cs} -> {k, Enum.sort(cs)} end) == catalogue
+      assert length(cited) == 144
     end
 
-    test "the wrong_against_spec rows are the three for the register",
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
+    test "the wrong_against_spec rows are the two for the register; MES-141's left it at MES-250",
          %{inputs: inputs} do
       rows = whole_view_rows(inputs, @v1) ++ whole_view_rows(inputs, @vcu)
+      moved = {"MES-141", "oc:none/no-oc-scenario/extensions-offer-result-identical"}
+      assert moved in @bucket1_wrong
 
       assert for({t, _, %{"disposition" => "wrong_against_spec"} = r} <- rows, do: {t, r["tag"]}) ==
-               @bucket1_wrong
+               @bucket1_wrong -- [moved]
     end
 
     test "MES-154's 4 rows are held by key, under their current verdicts, as pending re-verdict",
@@ -7478,6 +7777,9 @@ defmodule MCP.Conformance.AdjudicationsTest do
     end
 
     # PM 30067, N4: the dispositions and the construction wording of the M9 union, measured.
+    @tag oc: :none
+    @tag oc_reason:
+           "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
     test "the M9 union's dispositions and construction wording EQUAL the D1 records', both ways" do
       d = d3d6(A.load())["asymmetry_bucket_6"]["d1_contradicting_units"]
       union = MapSet.new(d["M9_union"])
@@ -7505,9 +7807,10 @@ defmodule MCP.Conformance.AdjudicationsTest do
       said = for {_, r} <- rows, Jason.encode!(r) =~ phrase, do: r["tag"]
       assert both_ways(said, d["construction_wording"]["tags"]) == :ok
 
+      # MES-250 (PO 2026-12-20 Q1): the not-redundant member is no longer wrong_against_spec.
       assert d["disposition_split"]["by_disposition"] == %{
                "redundant" => 53,
-               "wrong_against_spec" => 1
+               "not_a_conformance_claim" => 1
              }
 
       assert length(said) == 37
