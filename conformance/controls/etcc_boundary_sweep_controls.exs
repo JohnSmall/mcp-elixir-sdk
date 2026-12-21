@@ -85,7 +85,7 @@ defmodule ETCCBoundarySweepControls do
 
     # Guard 23's distinguishing subject: live count ZERO but verdict LIVE. Guard 20 in
     # etcc_register.ex comprehends over `verdict: "dead"` only, so it cannot see this row
-    # at all — 10 of the 50 directions are this shape.
+    # at all — 10 of the 51 directions are this shape.
     zero_live_but_live =
       Enum.find(rows, &(Sweep.live_count(&1) == 0 and &1["verdict"] == "live"))
 

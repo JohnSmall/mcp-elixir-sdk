@@ -4173,6 +4173,116 @@
     {
       "direction": null,
       "established_by": "L1",
+      "id": "MCP.Transport.StreamableHTTP.Client",
+      "l2": null,
+      "live_units": [
+        "test/mcp/client_conformance_test.exs:118 (MCP.ClientConformanceTest)",
+        "test/mcp/client_null_id_error_test.exs:138 (MCP.ClientNullIdErrorTest)",
+        "test/mcp/client_null_id_error_test.exs:157 (MCP.ClientNullIdErrorTest)",
+        "test/mcp/transport/routing_headers_test.exs:117 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:182 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:359 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:399 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:419 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:95 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/self_compatibility_test.exs:185 (MCP.Transport.SelfCompatibilityTest)",
+        "test/mcp/transport/sse_line_endings_test.exs:217 (MCP.Transport.SSELineEndingsTest)",
+        "test/mcp/transport/sse_line_endings_test.exs:217 (MCP.Transport.SSELineEndingsTest)",
+        "test/mcp/transport/sse_line_endings_test.exs:217 (MCP.Transport.SSELineEndingsTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:121 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:156 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:173 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:185 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:218 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:226 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:278 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:286 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:292 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:300 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:306 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:314 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:322 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:331 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:39 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:56 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:72 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_error_reply_test.exs:85 (MCP.Transport.StreamableHTTPErrorReplyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:35 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:42 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:49 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:56 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:63 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:70 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:77 (MCP.Transport.StreamableHTTPNonObjectBodyTest)"
+      ],
+      "mutation": [
+        "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, decoded}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(decoded)}",
+        "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, body}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(body)}",
+        "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, reply}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(reply)}",
+        "lib/mcp/transport/streamable_http/client.ex: {:http_error, status, resp_body}  ->  {:http_error, status, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(resp_body)}",
+        "lib/mcp/transport/streamable_http/client.ex: build_headers(state, message) ++  ->  Enum.map(build_headers(state, message), fn {\"mcp-method\", v} -> {\"mcp-methodx\", v}; kv -> kv end) ++"
+      ],
+      "mutation_spec": [
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "{:mcp_message, decoded}",
+          "occurrences": 3,
+          "replace": "all",
+          "to": "{:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(decoded)}"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "{:mcp_message, body}",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "{:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(body)}"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "{:mcp_message, reply}",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "{:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(reply)}"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "{:http_error, status, resp_body}",
+          "occurrences": 2,
+          "replace": "all",
+          "to": "{:http_error, status, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(resp_body)}"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "build_headers(state, message) ++",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "Enum.map(build_headers(state, message), fn {\"mcp-method\", v} -> {\"mcp-methodx\", v}; kv -> kv end) ++"
+        }
+      ],
+      "note": "MES-242 (PO decision YES, 2026-12-20; PM rulings in MES-242 comment 37500). The Streamable HTTP client transport, carried single-direction as a PATH, as MCP.Transport.Stdio and MCP.Transport.StreamableHTTP.Plug are. The first four lines mutate the inbound hand-back: every server message the transport delivers to its owner, or returns inside :http_error, has its result or error member renamed. The fifth mutates the outbound routing header the transport assembles itself, inside request_headers/3 rather than build_headers/2, because test/support/required_headers.ex also calls build_headers/2 to build requests for server-side Plug tests. This row was measured alone, by `mix conformance.sweep --check --only MCP.Transport.StreamableHTTP.Client` (PM ruling Q4). That run also regenerated the control block, so the control block and this row are taken at the current unit population while every other row keeps the population it was measured at, until the next end-of-sprint sweep re-bases the whole table. To pass GUARD 23 before its first measurement, the row was seeded by hand with reddened_outside_own_and_dead set to 1 (PM ruling Q5); the measurement overwrote that field and every other measurement field.",
+      "own_tests": [
+        "test/mcp/transport/streamable_http_client_test.exs"
+      ],
+      "reddened_by_module": {
+        "MCP.ClientConformanceTest": 1,
+        "MCP.ClientNullIdErrorTest": 2,
+        "MCP.Transport.RoutingHeadersTest": 6,
+        "MCP.Transport.SSELineEndingsTest": 3,
+        "MCP.Transport.SelfCompatibilityTest": 1,
+        "MCP.Transport.StreamableHTTP.ClientTest": 2,
+        "MCP.Transport.StreamableHTTPErrorReplyTest": 18,
+        "MCP.Transport.StreamableHTTPNonObjectBodyTest": 7
+      },
+      "reddened_outside_own": 38,
+      "reddened_outside_own_and_dead": 38,
+      "reddened_total": 40,
+      "suite_summary": "24 doctests, 2182 tests, 40 failures",
+      "unlocated_failures": 0,
+      "verdict": "live"
+    },
+    {
+      "direction": null,
+      "established_by": "L1",
       "id": "MCP.Transport.StreamableHTTP.Plug",
       "l2": null,
       "live_units": [
@@ -4324,7 +4434,7 @@
       "node": "v24.13.0"
     },
     "node": "v24.13.0",
-    "note": "GENERATED by `mix conformance.sweep` — do not hand-edit. Unmutated control run before the sweep: 24 doctests, 2089 tests, 0 failures, node v24.13.0. Every mutation was applied, measured and REVERTED, and lib/ verified clean against the committed bytes afterwards. The suite total is a fact about THIS run, not a constant of the procedure (§2.3(e) as extended: L1's measurements expire when the unit population moves), and the population is a function of the host as well as the tree — which is what `host` records: node=v24.13.0 harness=available. A skip of the end-of-sprint sweep requires that fingerprint to match the host it is being skipped on (docs/procedure/end-of-sprint.md, step 4, condition (c)); `mix conformance.sweep --host` compares the two and exits nonzero when they differ, when no host is recorded, or when the current one cannot be read.",
+    "note": "GENERATED by `mix conformance.sweep` — do not hand-edit. Unmutated control run before the sweep: 24 doctests, 2182 tests, 0 failures, node v24.13.0. Every mutation was applied, measured and REVERTED, and lib/ verified clean against the committed bytes afterwards. The suite total is a fact about THIS run, not a constant of the procedure (§2.3(e) as extended: L1's measurements expire when the unit population moves), and the population is a function of the host as well as the tree — which is what `host` records: node=v24.13.0 harness=available. A skip of the end-of-sprint sweep requires that fingerprint to match the host it is being skipped on (docs/procedure/end-of-sprint.md, step 4, condition (c)); `mix conformance.sweep --host` compares the two and exits nonzero when they differ, when no host is recorded, or when the current one cannot be read.",
     "probe": {
       "distinct": 18,
       "scenario_names": [
@@ -4352,7 +4462,7 @@
       "sha256": "4f9549ffb7066059c1f7a8487d8c15d7421f69ac39e1fdd80f8c67c6ce3650c5"
     },
     "seed": 0,
-    "suite_total": 2089
+    "suite_total": 2182
   },
   "live_column_excluded_files": [
     "test/mcp/protocol/messages/initialize_test.exs",
@@ -4409,6 +4519,7 @@
   "schema": "etcc-boundaries/3",
   "the_direction_split": {
     "antecedent": "A boundary SPLITS when its lib/ module produces the asserted artefact in both directions — a decode-side producer (`from_map/1`, `decode_*`, `parse_*`) AND an encode-side producer (`defimpl`/`@derive Jason.Encoder`, `to_map/1`, `encode_*`). Applied MECHANICALLY to every boundary in the partition, not to the family the ruling was stated in front of — that would be F6 repeated inside the round that fixes F6.",
+    "reach_after_mes_242": "MES-242 adds one row, MCP.Transport.StreamableHTTP.Client: a path rather than a codec, carried single-direction like Transport.Stdio and Transport.StreamableHTTP.Plug, so it joins the second category above. As of MES-242 the reach is 18 / 13 / 2 over 33 module names, 2*18 + 13 + 2 = 51 rows, with the same 38 direction-carrying rows. The sentence above states the reach as MES-81 round 6 left it, and is kept as written.",
     "reach_stated_as_a_result_not_an_intention": "THE REACH IS 18 / 12 / 2, and those three categories account for all 32 module names in the partition. 18 satisfy the antecedent and are split — 36 direction rows. 12 do not and are carried single-direction, with no direction in the row id: MCP.Client, Messages.Notification and Messages.Request (hand-written encoder, no from_map), MCP.Protocol.Meta and MCP.Protocol.decode_message/1 (decode only), MCP.Protocol.Extensions (predicates and a normaliser, no wire codec), and the six PATHS rather than codecs — Server.Dispatch, Server.Connection, Server.NotificationCollector, Server.Subscription, Transport.Stdio, Transport.StreamableHTTP.Plug. 2 produce the asserted artefact in ONE direction only and are recorded with that direction named: Types.Content (decode), whose from_map/1 dispatches by \"type\" at content.ex:32-36 and which has no encoder of its own, and Messages.Response (encode), which has @derive Jason.Encoder and a defimpl at response.ex:10 and :30 and no from_map. Neither satisfies the antecedent, so neither is split; both are named with a direction anyway because that is the only direction their bytes come from. 2*18 + 12 + 2 = 50, this file's own row count, and 36 + 2 = 38 direction-carrying rows — 19 (encode) and 19 (decode). Every one of the 19 boundary-directions this file records dead is among those 38 (6 encode, 13 decode); no undirected row is dead. F14, CORRECTED IN ROUND 6: rounds 4 and 5 said '17 modules satisfy it and are split (38 directions); 12 do not'. It accounted for 29 of the 32 names (Content and Response were in neither list); it was internally inconsistent before anyone touched the tree (17 split modules is 34 directions, and the same sentence said 38 — the 38 is right); and it was never right rather than stale, since this file has carried 18 both-direction modules since e27ca65. Guard 21 derives its split set from THIS FILE via split_modules/1 (etcc_register.ex:525-534), so the executable code and the prose about the same antecedent disagreed, in the field named 'reach stated as a result'. Found by CODE_REVIEWER at round 5, ruled by the PM at 26080. No verdict, label or count moves — nothing keys on this sentence. THE WIDER REACH CHANGED TWO VERDICTS AND ONLY TWO: ClientCapabilities (decode) and Error (encode) come back DEAD where the unsplit boundary read live. Every other direction beyond the Content family is live on BOTH sides, so for those the single round-3 verdict was sound. That is reported as a measured result — the reach question is settled by running it, not by arguing it.",
     "rule": "A boundary is the PRODUCER of the asserted bytes. A `defimpl Jason.Encoder` and a `from_map/1` are different code running in opposite directions, so one direction's liveness may not carry the other (PM ruling, comment 26058)."
   }

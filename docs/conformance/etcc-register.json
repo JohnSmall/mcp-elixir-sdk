@@ -8381,7 +8381,7 @@
     "artefact": "docs/conformance/etcc-exunit-rows.json",
     "artefact_rows_md5": "30c29dd84d4e4be8d2e856eea703eb31",
     "decisions": "conformance/data/etcc-decisions.json",
-    "decisions_md5": "bce528cc991f2b60c5cfef56deea0317",
+    "decisions_md5": "759d86ac1229acb7f222194d81a1b19e",
     "note": "CONTENT HASHES, not a tip: the branch commit a measurement was taken at is left unreferenced by the squash-merge (etcc-row-key.md §5.2), so rows_md5 and the decisions md5 are what a later reader can actually verify against.",
     "spec_files": {
       "docs/specification/2026-07-28/basic/index.mdx": "1b680a56e96533ff28f6eac07bd51bdc",
@@ -8513,7 +8513,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -9029,7 +9030,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -9053,7 +9055,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21149,7 +21152,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21197,7 +21201,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21221,7 +21226,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21368,7 +21374,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21392,7 +21399,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -21416,7 +21424,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -22454,7 +22463,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -22478,7 +22488,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -22502,7 +22513,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -23638,6 +23650,7 @@
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
         "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
@@ -26320,7 +26333,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26344,7 +26358,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26368,7 +26383,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26392,7 +26408,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26416,7 +26433,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26439,36 +26457,39 @@
     },
     {
       "adjudication": {
-        "comment": "35238",
-        "date": "2026-11-13",
-        "outcome": "upheld: ET-OUT at gate 3, no client-transport boundary added; raised by CC in 35236",
+        "comment": "37500",
+        "date": "2026-12-20",
+        "outcome": "overturned: ET-CC on the new MCP.Transport.StreamableHTTP.Client boundary; the 35238 NO held only while no such boundary existed; raised by CC in 35236",
         "raised_by": "PM",
-        "ruling": "MES-230 hop-3 §9 E2: NO"
+        "ruling": "MES-242 PO decision Q0: YES"
       },
-      "boundary": null,
+      "boundary": [
+        "MCP.Transport.StreamableHTTP.Client"
+      ],
       "consumed_at": null,
       "controls": null,
       "describe": "CONTROL: every other answer keeps :http_error",
       "escalated": true,
-      "evidence": "streamable_http_error_reply_test.exs:345-348 — the transport client alone sends a notification, gets a 400 whose body is a -32600 error, returns `{:error, {:http_error, 400, %{\"error\" => %{\"code\" => -32_600}}}}`, and delivers nothing to its owner. Gate 2 passes for the decoded 400 and -32600. ET-OUT at gate 3, as the PM ruled at 35238 (E2, NO), on CC's escalation (35236). Ruling A requires an ET-CC row to name a boundary, and the only producer this unit executes is the Streamable HTTP client transport, which no boundary records. Adding one is a table change, bringing gate 8 and a sweep re-measure, and is outside MES-230's scope; whether that boundary should exist goes to the PO separately. This is consistent with the StreamableHTTP.ClientTest rows, which test the same transport alone and are all ET-OUT.",
-      "excluding_gate": 3,
-      "falsifiable": null,
+      "evidence": "streamable_http_error_reply_test.exs:345-348 — the transport client alone sends a notification, gets a 400 whose body is a -32600 error, returns `{:error, {:http_error, 400, %{\"error\" => %{\"code\" => -32_600}}}}`, and delivers nothing to its owner. Gate 2 passes for the decoded 400 and -32600: the body is the wire value, re-containered (§2.5). Gate 3 passes on streamable-http.mdx:85-87. The tuple shape and delivering nothing are this SDK's policy (MES-189), hence mixed. The only producer is the Streamable HTTP client transport, which MES-242 adds to the boundaries table. MCP.Client is never started, and the row's recorded mutation reddens this unit. Re-decided from ET-OUT at gate 3 after the PO's YES on MES-242 (37500); the NO of 35238 held only while no such boundary existed.",
+      "excluding_gate": null,
+      "falsifiable": "yes",
       "file": "test/mcp/transport/streamable_http_error_reply_test.exs",
       "inherited_from": null,
       "key": "MCP.Transport.StreamableHTTPErrorReplyTest/test CONTROL: every other answer keeps :http_error CONTROL: a notification POST answered with a 400 error returns :http_error and delivers nothing",
-      "label": "ET-OUT",
+      "label": "ET-CC",
       "line": 331,
-      "mixed": false,
+      "mixed": true,
       "module": "MCP.Transport.StreamableHTTPErrorReplyTest",
       "name": "test CONTROL: every other answer keeps :http_error CONTROL: a notification POST answered with a 400 error returns :http_error and delivers nothing",
       "question": "This unit asserts a 400 body's decoded -32600 code, delivered by MCP.Transport.StreamableHTTP.Client alone; MCP.Client is not started. The anchor is streamable-http.mdx:85-87: a notification the server cannot accept gets an HTTP error status, and the body MAY be a JSON-RPC error. No boundary in etcc-boundaries.json records that transport client, and an ET-CC row must name one. Should a boundary for the Streamable HTTP client transport be added to the table so the unit can be ET-CC? That would be a table change, bringing gate 8 and a sweep re-measure. YES: ET-CC once the boundary exists. NO: it stays ET-OUT, as provisionally recorded.",
-      "spec_anchor": null,
+      "spec_anchor": "docs/specification/2026-07-28/basic/transports/streamable-http.mdx:85-87 (\"If the server cannot accept it, it **MUST** return an HTTP error status code (e.g., `400 Bad Request`). The HTTP response body **MAY** comprise a JSON-RPC _error response_ that has no `id`.\"); schema/2026-07-28/schema.ts:313 (INVALID_REQUEST = -32600)",
       "test_type": "test"
     },
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26492,7 +26513,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26516,7 +26538,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26540,7 +26563,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26564,7 +26588,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26588,7 +26613,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26656,7 +26682,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26724,7 +26751,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26770,7 +26798,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26796,6 +26825,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
@@ -26822,6 +26852,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
@@ -26848,6 +26879,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
@@ -26894,7 +26926,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26918,7 +26951,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26942,7 +26976,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26966,7 +27001,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -26990,7 +27026,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -27014,7 +27051,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -27038,7 +27076,8 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
@@ -28336,18 +28375,18 @@
     "by_excluding_gate": {
       "1": 0,
       "2": 277,
-      "3": 55
+      "3": 54
     },
     "by_falsifiable": {
       "no": 1,
       "undetermined": 4,
-      "yes": 474
+      "yes": 475
     },
     "by_label": {
       "ET-ADJ": 97,
-      "ET-CC": 479,
+      "ET-CC": 480,
       "ET-CTRL": 11,
-      "ET-OUT": 224
+      "ET-OUT": 223
     },
     "escalated": 169,
     "et_cc_by_boundary": {
@@ -28381,6 +28420,7 @@
       "MCP.Protocol.Types.Resource (encode)": 1,
       "MCP.Protocol.HeaderMirror (decode)": 12,
       "MCP.Protocol.Capabilities.ServerCapabilities (encode)": 5,
+      "MCP.Transport.StreamableHTTP.Client": 38,
       "MCP.Protocol.Types.Content.ResourceLink (encode)": 1,
       "MCP.Protocol.Error (decode)": 3,
       "MCP.Protocol.Messages.Notification": 2,
@@ -28388,7 +28428,7 @@
     },
     "in_scope": 811,
     "inherited": 24,
-    "mixed": 258,
+    "mixed": 259,
     "out_of_scope": 1395
   }
 }

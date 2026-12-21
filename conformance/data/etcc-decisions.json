@@ -95,7 +95,8 @@
       "evidence": "client_conformance_test.exs:125-133 — a REAL HTTP server serves a tool whose inputSchema $refs a live canary; the client lists and CALLS it, the $ref reaches the caller as inert data (`ref =~ \"http://127.0.0.1:\"`), and `Agent.get(hits, & &1) == 0` — the canary was never connected to. Gate 2: the tool list came off the wire through the Streamable HTTP client and the $ref is asserted verbatim. The property is UNGUARDED (it holds because no schema-walker exists), which is exactly why the guard is worth having.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -457,7 +458,8 @@
       "evidence": "client_null_id_error_test.exs:151 — over real HTTP (a 200 JSON body), the caller gets `{:error, %Error{code: -32_700, message: \"Parse error\"}}`, the code and message the stub served. Tying a null-id error to the one pending request is this SDK's policy (PO ruling on MES-211, 35079); no 2026-07-28 text governs what a client does with such a reply, so the assertions about the tie, the log lines and the `{:error, _}` tuple fail gate 3 or gate 2, hence mixed. Re-decided in MES-230 correction round 1, by the rule CR 35194 F1 applied: not one of F1's eight, but the same §6 maximum. The asserted -32700 is decided by the ratified worked case in §2.5's table (ClientTest \"returns error on discover failure\", ET-CC mixed, PM 26026): `error.code` re-containered from the wire is the wire value verbatim. Measured: a scratch mutant replying `{:error, %{error | code: error.code - 1}}` at lib/mcp/client.ex:458 turned this unit red.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -474,7 +476,8 @@
       "evidence": "client_null_id_error_test.exs:167 — over real HTTP (an SSE body), the caller gets `{:error, %Error{code: -32_700, message: \"Parse error\"}}`, the code and message of the first SSE event. Tying a null-id error to the one pending request is this SDK's policy (PO ruling on MES-211, 35079); no 2026-07-28 text governs what a client does with such a reply, so the assertions about the tie, the log lines and the `{:error, _}` tuple fail gate 3 or gate 2, hence mixed. Re-decided in MES-230 correction round 1, by the rule CR 35194 F1 applied: not one of F1's eight, but the same §6 maximum. The asserted -32700 is decided by the ratified worked case in §2.5's table (ClientTest \"returns error on discover failure\", ET-CC mixed, PM 26026): `error.code` re-containered from the wire is the wire value verbatim. Measured: a scratch mutant replying `{:error, %{error | code: error.code - 1}}` at lib/mcp/client.ex:458 turned this unit red.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9086,7 +9089,8 @@
       "evidence": ":119 — a NOTIFICATION carries `mcp-method` too. The table says \"All requests\", not \"all requests that expect a response\", and a notification is a request in that sense. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9120,7 +9124,8 @@
       "evidence": "routing_headers_test.exs:108-111 — five methods sent, five `mcp-method` values observed, IN ORDER. §11 EXAMPLE 7, independently reproduced — and its `for` is INSIDE the test body, so this is ONE unit, which is the whole S6-6 contrast with a for-wrapped `test`. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9137,7 +9142,8 @@
       "evidence": ":176-177 — tools/list carries `mcp-method` but NO `mcp-name`: it is not one of the three name-bearing methods. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9242,7 +9248,8 @@
       "evidence": ":355-356 — a nil argument omits its header while its sibling is still mirrored. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9259,7 +9266,8 @@
       "evidence": ":328-339 — driven END TO END through MCP.Client over real HTTP: region as-is, priority \"42\", verbose \"false\", non-ASCII as the spec table's own `=?base64?SGVsbG8sIOS4lueVjA==?=`, an EMPTY value present, the unannotated `query` absent, and the routing headers riding the same request. The empty-value assertion also proves the header survives the whole HTTP stack rather than being dropped by Req or Bandit. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -9276,7 +9284,8 @@
       "evidence": ":375-377 — with no prior tools/list there is no cached inputSchema to inspect, so the call goes out with its ROUTING headers and NO Mcp-Param-*. The `log =~ \"no cached inputSchema\"` assertion is operator-facing (weaker), hence mixed. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -10048,7 +10057,8 @@
       "evidence": "sse_line_endings_test.exs:221-222 — over a real HTTP response (a Bandit stub serving a CR-framed text/event-stream body), the Streamable HTTP client delivers the JSON-RPC response `%{\"id\" => 1, \"result\" => %{\"ok\" => true}}` to its owner. The delivered message is the JSON in the event's data line, verbatim; the `:ok` from send_message/2 is this SDK's convention, hence mixed. SSE.feed/2 is the parser lib/mcp/transport/streamable_http/client.ex:569 runs over every text/event-stream response body, so the events asserted are what the client decodes from the wire bytes the test supplies; the field values are the wire values verbatim and the map is only their container (§2.5). Same family as the SSETest decode rows. Mutant D (SSE.feed/2 and SSE.decode_event/1 raise) turned it red.",
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -10065,7 +10075,8 @@
       "evidence": "sse_line_endings_test.exs:221-222 — over a real HTTP response (a Bandit stub serving a CRLF-framed text/event-stream body), the Streamable HTTP client delivers the JSON-RPC response `%{\"id\" => 1, \"result\" => %{\"ok\" => true}}` to its owner. The delivered message is the JSON in the event's data line, verbatim; the `:ok` from send_message/2 is this SDK's convention, hence mixed. SSE.feed/2 is the parser lib/mcp/transport/streamable_http/client.ex:569 runs over every text/event-stream response body, so the events asserted are what the client decodes from the wire bytes the test supplies; the field values are the wire values verbatim and the map is only their container (§2.5). Same family as the SSETest decode rows. Mutant D (SSE.feed/2 and SSE.decode_event/1 raise) turned it red.",
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -10082,7 +10093,8 @@
       "evidence": "sse_line_endings_test.exs:221-222 — over a real HTTP response (a Bandit stub serving a LF-framed text/event-stream body), the Streamable HTTP client delivers the JSON-RPC response `%{\"id\" => 1, \"result\" => %{\"ok\" => true}}` to its owner. The delivered message is the JSON in the event's data line, verbatim; the `:ok` from send_message/2 is this SDK's convention, hence mixed. SSE.feed/2 is the parser lib/mcp/transport/streamable_http/client.ex:569 runs over every text/event-stream response body, so the events asserted are what the client decodes from the wire bytes the test supplies; the field values are the wire values verbatim and the map is only their container (§2.5). Same family as the SSETest decode rows. Mutant D (SSE.feed/2 and SSE.decode_event/1 raise) turned it red.",
       "adjudication": null,
       "boundary": [
-        "MCP.Transport.SSE (decode)"
+        "MCP.Transport.SSE (decode)",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -10938,6 +10950,7 @@
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
         "MCP.Protocol.HeaderMirror (encode)",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ]
     },
@@ -12858,7 +12871,8 @@
       "evidence": "streamable_http_error_reply_test.exs:315-317 — a 503 HTML page keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12875,7 +12889,8 @@
       "evidence": "streamable_http_error_reply_test.exs:293-295 — a JSON array 400 body keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12892,7 +12907,8 @@
       "evidence": "streamable_http_error_reply_test.exs:301 — a JSON null 400 body keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12909,7 +12925,8 @@
       "evidence": "streamable_http_error_reply_test.exs:323-325 — a matching error on a 203 keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12926,29 +12943,32 @@
       "evidence": "streamable_http_error_reply_test.exs:287 — a text/plain 400 body keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
       "key": "MCP.Transport.StreamableHTTPErrorReplyTest/test CONTROL: every other answer keeps :http_error CONTROL: a notification POST answered with a 400 error returns :http_error and delivers nothing",
-      "label": "ET-OUT",
-      "excluding_gate": 3,
-      "spec_anchor": null,
-      "falsifiable": null,
-      "mixed": false,
+      "label": "ET-CC",
+      "excluding_gate": null,
+      "spec_anchor": "docs/specification/2026-07-28/basic/transports/streamable-http.mdx:85-87 (\"If the server cannot accept it, it **MUST** return an HTTP error status code (e.g., `400 Bad Request`). The HTTP response body **MAY** comprise a JSON-RPC _error response_ that has no `id`.\"); schema/2026-07-28/schema.ts:313 (INVALID_REQUEST = -32600)",
+      "falsifiable": "yes",
+      "mixed": true,
       "consumed_at": null,
       "controls": null,
       "escalated": true,
       "question": "This unit asserts a 400 body's decoded -32600 code, delivered by MCP.Transport.StreamableHTTP.Client alone; MCP.Client is not started. The anchor is streamable-http.mdx:85-87: a notification the server cannot accept gets an HTTP error status, and the body MAY be a JSON-RPC error. No boundary in etcc-boundaries.json records that transport client, and an ET-CC row must name one. Should a boundary for the Streamable HTTP client transport be added to the table so the unit can be ET-CC? That would be a table change, bringing gate 8 and a sweep re-measure. YES: ET-CC once the boundary exists. NO: it stays ET-OUT, as provisionally recorded.",
-      "evidence": "streamable_http_error_reply_test.exs:345-348 — the transport client alone sends a notification, gets a 400 whose body is a -32600 error, returns `{:error, {:http_error, 400, %{\"error\" => %{\"code\" => -32_600}}}}`, and delivers nothing to its owner. Gate 2 passes for the decoded 400 and -32600. ET-OUT at gate 3, as the PM ruled at 35238 (E2, NO), on CC's escalation (35236). Ruling A requires an ET-CC row to name a boundary, and the only producer this unit executes is the Streamable HTTP client transport, which no boundary records. Adding one is a table change, bringing gate 8 and a sweep re-measure, and is outside MES-230's scope; whether that boundary should exist goes to the PO separately. This is consistent with the StreamableHTTP.ClientTest rows, which test the same transport alone and are all ET-OUT.",
+      "evidence": "streamable_http_error_reply_test.exs:345-348 — the transport client alone sends a notification, gets a 400 whose body is a -32600 error, returns `{:error, {:http_error, 400, %{\"error\" => %{\"code\" => -32_600}}}}`, and delivers nothing to its owner. Gate 2 passes for the decoded 400 and -32600: the body is the wire value, re-containered (§2.5). Gate 3 passes on streamable-http.mdx:85-87. The tuple shape and delivering nothing are this SDK's policy (MES-189), hence mixed. The only producer is the Streamable HTTP client transport, which MES-242 adds to the boundaries table. MCP.Client is never started, and the row's recorded mutation reddens this unit. Re-decided from ET-OUT at gate 3 after the PO's YES on MES-242 (37500); the NO of 35238 held only while no such boundary existed.",
       "adjudication": {
-        "ruling": "MES-230 hop-3 §9 E2: NO",
-        "comment": "35238",
-        "date": "2026-11-13",
-        "outcome": "upheld: ET-OUT at gate 3, no client-transport boundary added; raised by CC in 35236",
+        "ruling": "MES-242 PO decision Q0: YES",
+        "comment": "37500",
+        "date": "2026-12-20",
+        "outcome": "overturned: ET-CC on the new MCP.Transport.StreamableHTTP.Client boundary; the 35238 NO held only while no such boundary existed; raised by CC in 35236",
         "raised_by": "PM"
       },
-      "boundary": null
+      "boundary": [
+        "MCP.Transport.StreamableHTTP.Client"
+      ]
     },
     {
       "key": "MCP.Transport.StreamableHTTPErrorReplyTest/test CONTROL: every other answer keeps :http_error CONTROL: an error naming a different id",
@@ -12964,7 +12984,8 @@
       "evidence": "streamable_http_error_reply_test.exs:279-281 — an error reply naming a different id keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12981,7 +13002,8 @@
       "evidence": "streamable_http_error_reply_test.exs:307-309 — an object naming the id with no error member keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -12998,7 +13020,8 @@
       "evidence": "streamable_http_error_reply_test.exs:176-180 — a 400 / -32700 with id null reaches the caller as `%Error{code: -32_700, message: \"Parse error\"}`; the client is alive and a later list_tools gets `{:ok, %{\"tools\" => []}}`, the wire result verbatim. Over HTTP the transport ties a null-id error to the request its POST carried (MES-206); that tie is this SDK's policy, hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13015,7 +13038,8 @@
       "evidence": "streamable_http_error_reply_test.exs:191-193 — a 500 / -32603 with id null reaches the caller as the exact `%Error{code: -32_603, message: \"Internal error\", data: %{\"detail\" => \"boom\"}}`. Over HTTP the transport ties a null-id error to the request its POST carried (MES-206); that tie is this SDK's policy, hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13032,7 +13056,8 @@
       "evidence": "streamable_http_error_reply_test.exs:219-221 — a null-id 400 whose error is null keeps :http_error. assert_http_error/2 (:357-363) asserts `{:error, {:transport_send_failed, {:http_error, status, _}}}` with the wire status, that the client is alive, and that a later list_tools returns `{:ok, %{\"tools\" => []}}`, the wire result verbatim. That last match is a wire-value assertion (35196 F1 as confirmed at 35222), so the unit is ET-CC even though it is named a CONTROL: it asserts the product, not apparatus (§5.3). Keeping `:http_error` for this answer is this SDK's policy (MES-189), hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13049,7 +13074,8 @@
       "evidence": "streamable_http_error_reply_test.exs:252-268 — a null-id 400/-32022 naming 2026-07-28 is retried once: the two posts are matched literally on `_meta` protocolVersion 2025-11-25 and then 2026-07-28, and the caller gets `{:ok, %{\"tools\" => []}}`. Over HTTP the transport ties a null-id error to the request its POST carried (MES-206); that tie is this SDK's policy, hence mixed. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026).",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13096,7 +13122,8 @@
       "evidence": "streamable_http_error_reply_test.exs:91-93 — a 400 carrying a -32602 error reaches the caller as the exact `%Error{code: -32_602, message: \"Invalid params\", data: %{\"field\" => \"name\"}}`, decoded verbatim. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026). The `{:ok, _}` / `{:error, _}` tuples are this SDK's convention, hence mixed.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13143,7 +13170,8 @@
       "evidence": "streamable_http_error_reply_test.exs:162-163 — a 400 with `content-encoding: identity` is decoded and reaches the caller as `%Error{code: -32_602, message: \"Invalid params\"}`. The decoded code is the wire value; tolerating an identity encoding is this SDK's own behaviour (StreamableHTTP.ClientTest A6-11). Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026). The `{:ok, _}` / `{:error, _}` tuples are this SDK's convention, hence mixed.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13175,7 +13203,8 @@
       "evidence": "streamable_http_error_reply_test.exs:136-139 — a stub answering every request with 400/-32022 gets exactly two posts, each matched literally on `\"method\" => \"tools/list\"`; the caller then gets `{:error, %Error{code: -32_022}}`, the wire code verbatim. The SHOULD-retry is governed; the one-retry bound is this SDK's policy. Run over real Streamable HTTP (Bandit on 127.0.0.1) through MCP.Client and its HTTP transport. The decoded result or error the client hands back is the wire value, re-containered (§2.5; the worked case ClientTest \"returns error on discover failure\", PM 26026). The `{:ok, _}` / `{:error, _}` tuples are this SDK's convention, hence mixed.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ]
     },
     {
@@ -13194,6 +13223,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ]
     },
@@ -13213,6 +13243,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ]
     },
@@ -13232,6 +13263,7 @@
       "boundary": [
         "MCP.Client",
         "MCP.Server.Dispatch",
+        "MCP.Transport.StreamableHTTP.Client",
         "MCP.Transport.StreamableHTTP.Plug"
       ]
     },
@@ -13264,7 +13296,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:36 — a 200 application/json body `[]` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13282,7 +13315,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:43 — a 200 body `1` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13300,7 +13334,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:50 — a 200 body `1.5` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13318,7 +13353,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:57 — a 200 body `true` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13336,7 +13372,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:64 — a 200 body `false` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13354,7 +13391,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:71 — a 200 body `null` fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },
@@ -13372,7 +13410,8 @@
       "evidence": "streamable_http_non_object_body_test.exs:78 — a 200 `application/json-seq` body `[]`, decoded by the transport fails only its own caller. The unit's only statement is assert_refused_at_once/3 (:117-119), whose held_round/3 (:121-141) asserts: caller A gets `{:error, {:transport_send_failed, {:non_object_json_body, term}}}` at once (:132-133); caller B, queued meanwhile, gets `{:ok, %{\"tools\" => []}}` (:135-136), the wire result verbatim; and the client and transport are alive. B's result is the unit's one gate-2-and-3-passing assertion, and it is inherited, so inherited_from is recorded (§6.1). The refusal tuple is SDK-invented, and failing only the sending caller is this SDK's policy (MES-204), hence mixed. Run over real Streamable HTTP (Bandit) through MCP.Client.",
       "adjudication": null,
       "boundary": [
-        "MCP.Client"
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "inherited_from": "test/mcp/transport/streamable_http_non_object_body_test.exs:121"
     },

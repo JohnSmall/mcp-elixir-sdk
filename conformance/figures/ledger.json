@@ -5392,6 +5392,38 @@
       "path": "sections[#0].slice.statement",
       "phrase": "36 rows",
       "quantity": "d5b_ii_rows"
+    },
+    {
+      "as_of": "MES-242",
+      "class": "historical",
+      "file": "conformance/data/etcc-boundaries.json",
+      "nth": 1,
+      "path": "the_direction_split.reach_after_mes_242",
+      "phrase": "one row"
+    },
+    {
+      "as_of": "MES-242",
+      "class": "historical",
+      "file": "conformance/data/etcc-boundaries.json",
+      "nth": 1,
+      "path": "the_direction_split.reach_after_mes_242",
+      "phrase": "2 over 33 module"
+    },
+    {
+      "as_of": "MES-242",
+      "class": "historical",
+      "file": "conformance/data/etcc-boundaries.json",
+      "nth": 1,
+      "path": "the_direction_split.reach_after_mes_242",
+      "phrase": "51 rows"
+    },
+    {
+      "as_of": "MES-242",
+      "class": "historical",
+      "file": "conformance/data/etcc-boundaries.json",
+      "nth": 1,
+      "path": "the_direction_split.reach_after_mes_242",
+      "phrase": "38 direction-carrying rows"
     }
   ],
   "guard": "G31 — MCP.Conformance.InputFigures (MES-120)",

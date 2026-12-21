@@ -1343,7 +1343,7 @@ defmodule MCP.Conformance.BoundarySweep do
     if base.units != [] or base.rc != 0 do
       raise "REFUSING to sweep: the UNMUTATED suite is not green (#{base.summary}). " <>
               "Every count below is a difference from this baseline, so a red baseline " <>
-              "makes all 50 of them unreadable."
+              "makes every one of them unreadable."
     end
 
     log.("  baseline: #{base.summary}")

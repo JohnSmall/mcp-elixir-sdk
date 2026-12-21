@@ -67,7 +67,7 @@ defmodule MCP.Conformance.ETCCRegister do
       the field names a real asserting helper, never that it names the right one;
     * anything **guards 23-27** refuse (MES-88, `MCP.Conformance.BoundarySweep`): a
       direction whose live count is zero with no L2 record **whatever its verdict** (23 —
-      guard 20 above comprehends over `verdict: "dead"` only, and **10** of the 50
+      guard 20 above comprehends over `verdict: "dead"` only, and **10** of the 51
       directions are zero-live and recorded `live`, so guard 20 cannot see them); an
       impotent mutation behind a DEAD verdict (24); a DEAD verdict missing one of L2's
       two conjuncts (25); a `mutation_spec` that does not render back to its committed
