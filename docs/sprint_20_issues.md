@@ -45,6 +45,7 @@ consumers, not only the artefact diff (S19-1).
 | 2.0.0-dev.129 | MES-249 | `7c9ecd8` | rows_drift `--fresh`/`--keep` gain RT1–RT3 provenance refusals and `adjudicate/2`; `--keep` writes `suite_rc` |
 | 2.0.0-dev.130 | MES-250 | `45dda89` | six D1-server rows re-read: R1 → not_a_conformance_claim, R3 and R5 → genuine_extra_coverage, R2, R4 and R6 confirmed; bucket-1 53/86/53/3 → 55/86/52/2; G32 56/59/3 → 58/58/2 |
 | 2.0.0-dev.131 | MES-247 | `6977bec` | rows file re-captured by §6 at a clean tip (2206 rows, md5 30c29dd8); register out_of_scope 1309 → 1395, in_scope 811 unchanged; `rows_drift` CLEAN at main for the first time since MES-240 |
+| 2.0.0-dev.132 | MES-242 | `8417502` | etcc-boundaries.json gains the `MCP.Transport.StreamableHTTP.Client` path row (5 mutation lines, LIVE, 38 live units); E2 ET-OUT g3 → ET-CC (PO Q0 YES); 37 ET-CC rows name the boundary; register ET-CC 479 → 480, ET-OUT 224 → 223, gate-3 55 → 54 |
 
 ## Findings
 
@@ -118,3 +119,111 @@ branch, and the `sed` on `mix.exs` that runs after it is unstaged. The first com
 must show `mix.exs` only) caught it, because it came out empty. The PM amended the commit,
 which was local and unpushed, before tagging. Only `6977bec` was published. Step 4 needs a
 `git add mix.exs`.
+
+**S20-11. The committed boundary table holds a mixed population (MES-242).** The new row was
+measured by `--check --only` at 2182 tests, and the other 50 rows were last committed at 2089. The
+row note discloses this, and the CR verified it. The end-of-sprint sweep (below) measured all 51
+at 2182 with no verdict moved, but by procedure (step 4, as in Sprint 19) a measurement-only
+delta is reported, not committed. So the committed table stays mixed until a ticket re-commits a
+full `--out` table. GUARD 23's hand seed of 1 was overwritten by the measured 38 (PM ruling Q5),
+and no field of the row keeps the seed.
+
+**S20-12. No instrument enforces F2's "exactly" on the decisions' boundary lists (MES-242 review
+NB-1).** CR plant P2 dropped the new boundary from one decision row and rebuilt the register,
+and gate 9, G31, G32, G33, gate 8 and `test/conformance` all stayed green. The 38 rows are right
+at dev.132 because the CR re-measured them by test name (the S20-6 lesson applied). Filed on
+MES-261 (37511) as the converse of its HeaderMirror observation. NB-2:
+`etcc-register.md` §6a (:873-893) restates "= 50" in the present tense. It sits in a section
+dated 2026-08-24, so it is history and was left unedited.
+
+## End-of-sprint sweeps, at the final tip `8417502`
+
+All four ran under `env -i … /bin/bash --norc --noprofile`, printing `EMFA_names=0`, with the
+shared clone on main and clean (porcelain 0 before and after).
+
+### Gate 6 (dependency advisories), two-step — green
+
+```
+$ bash g6.sh        # 6a then 6b, verbatim from docs/procedure/gate-6.md
+Hex:    2.5.1
+No retired or security advisory packages found
+rc 0
+```
+
+6a printed no `GATE 6 FAILS` line, so all 22 baseline ids were reported and the advisory data
+is complete. 6b exits 0 at `8417502`. MES-254's lock change cleared all nine (S20-1), and
+nothing has been published against the tree since. No ticket.
+
+### Publication (`mix origin.sync`)
+
+`IN SYNC — main and the version's tag are both published as held.` main = origin/main at
+`8417502`, and `2.0.0-dev.132` peels to a commit main contains.
+
+### Test-rows drift (`mix conformance.rows_drift`), exit 0
+
+```
+rows-drift: CLEAN - 0 added, 0 removed, 0 moved, 0 relined, 0 refielded, 0 restatus (2206 committed rows, 2206 fresh; committed md5 30c29dd84d4e4be8d2e856eea703eb31 = fresh md5 30c29dd84d4e4be8d2e856eea703eb31)
+```
+
+This is the first clean end-of-sprint rows_drift since the step was added (MES-240). Fresh
+`rows_md5` is `30c29dd8…`.
+
+### Boundary-liveness sweep
+
+The last completed sweep tip was `329e9ff` (Sprint 19). The three skip conditions:
+
+```
+(a) git diff --name-only 329e9ff...HEAD -- lib/
+    (empty)
+(b) git diff --name-only 329e9ff...HEAD -- test/ test/support/ conformance/lib/
+    11 paths
+(c) mix conformance.sweep --host
+    recorded with the table: node=v24.13.0 harness=available
+    this host:               node=v24.13.0 harness=available
+    HOST MATCHES — condition (c) is satisfied.  (exit 0)
+```
+
+(b) is non-empty, so the sweep ran: `mix conformance.sweep --check --out <scratch>`, in the
+shared clone at `8417502`, started with `setsid nohup`.
+
+```
+START=2026-12-21T01:02:18Z
+  baseline: 24 doctests, 2182 tests, 0 failures
+== MEASUREMENT DELTA (§2.3(e), reported not raised on) ==
+  50 direction(s) differ on measurement fields only
+  CAUSE: the unit population, not lib/.
+== BASELINE PROBE (reported not raised on) ==
+  unchanged — the probe's baseline fingerprint matches control.probe.
+== L2 CARRIED FORWARD (reported not raised on) ==
+  0 LIVE verdict(s) decided by L2 stand over a probe that moved NOTHING this run
+== VERDICT DIFF (AC5 — this is the loud one) ==
+  none — every verdict field reproduces byte-exactly.
+SWEEP_RC=0
+END=2026-12-21T03:35:06Z
+```
+
+**51/51 directions, 0 verdicts moved, 2 h 33 m. The last completed sweep tip is now `8417502`.**
+The 50 differing rows are the 2089-population rows (S20-11); the new Client row reproduced
+exactly. Three rows also moved their reddened counts, all still LIVE:
+
+| direction | reddened_total | outside_own | outside_own_and_dead | live_units |
+|-----------|----------------|-------------|----------------------|------------|
+| `MCP.Protocol.Error (decode)` | 35 → 41 | 33 → 39 | 33 → 39 | 33 → 39 |
+| `MCP.Transport.SSE (decode)` | 77 → 78 | 66 → 67 | 66 → 67 | 66 → 67 |
+| `MCP.Protocol.decode_message/1` | 117 → 118 | 112 → 113 | — | 111 → 111 |
+
+Nothing was refused and no ticket was opened. Error (decode) and SSE (decode) moved at the
+Sprint 18 and 19 closes too. decode_message/1 is new to the list. Its live_units count is
+unchanged, so the extra reddened unit is outside the live set.
+
+## Carried into Sprint 21
+
+- Backlog filed this sprint: MES-255 (Req global options reach the SDK), MES-256 (drive control
+  cases from gate 5; needs a PO yes/no, pair with MES-259), MES-257 (MES-249 residuals),
+  MES-258 (MES-250 residuals), MES-259 (five red control scripts), MES-260 (gate 9 second hop,
+  stale decoy dir), MES-261 (HeaderMirror rows its mutation leaves green, plus the NB-1
+  converse).
+- Owed by the PM: retitle MES-254 when the Rovo connector is back (S20-1); the Confluence
+  server-i mirror on page 277741649 (MES-250).
+- Open PO items: `lanes.md` PM-alone guard omits `conformance/data/`; `etcc-register.md` §14
+  doctest note is stale against gate 9; Confluence 330956801 lacks 250052681 v16, v20 and v22.
