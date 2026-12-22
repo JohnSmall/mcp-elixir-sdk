@@ -11,7 +11,9 @@
 # measures the criterion itself: it runs `mix test.etcc --rows` at this tip,
 # joins each member's status to the crosswalk's cells, and requires
 #
-#   * selection: the run carried EXACTLY the register's ET-CC members;
+#   * selection: the run carried EXACTLY the pinned register's ET-CC members,
+#     once the members the live register added since the pin are set aside, each
+#     printed by name (`members_since_the_pin/0`, until MES-244);
 #   * statuses: each member's status equals the record's
 #     (mechanism.criterion_run.statuses);
 #   * red_members: the members that did not pass EQUAL the record's (none);
@@ -84,7 +86,15 @@ defmodule Bucket36Controls do
     doc = path |> File.read!() |> Jason.decode!()
     File.rm!(path)
     IO.puts("  run   mix test.etcc exited #{status}; #{doc["totals"]["by_status"] |> inspect()}")
-    for r <- doc["rows"], r["status"] != "excluded", into: %{}, do: {r["key"], r["status"]}
+    ran = for r <- doc["rows"], r["status"] != "excluded", into: %{}, do: {r["key"], r["status"]}
+    {later, statuses} = Map.split(ran, members_since_the_pin())
+
+    IO.puts(
+      "  aside #{map_size(later)} member(s) added since the pin ran and are NOT judged here:"
+    )
+
+    for {m, st} <- Enum.sort(later), do: IO.puts("          #{st}  #{m}")
+    statuses
   end
 
   # --- the adjudication ---------------------------------------------------------
@@ -151,6 +161,17 @@ defmodule Bucket36Controls do
     for r <- MCP.Conformance.PinnedRegister.decode!()["rows"],
         r["label"] == "ET-CC",
         do: r["key"]
+  end
+
+  # The live register's ET-CC members that the pinned one lacks (MES-221). The
+  # record says nothing about them, and `mix test.etcc` runs every `:etcc` unit,
+  # so `capture!/0` sets them aside. Only an ET-CC row of the live register is
+  # exempt: any other extra unit is still a stray, and a pinned member is never
+  # exempt. TEMPORARY: MES-244 re-points this script at the live register, and
+  # this function and its use in `capture!/0` are removed then.
+  def members_since_the_pin do
+    live = "docs/conformance/etcc-register.json" |> File.read!() |> Jason.decode!()
+    for(r <- live["rows"], r["label"] == "ET-CC", do: r["key"]) -- etcc_members()
   end
 
   # --- live ---------------------------------------------------------------------

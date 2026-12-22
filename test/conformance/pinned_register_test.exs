@@ -117,7 +117,7 @@ defmodule MCP.Conformance.PinnedRegisterTest do
     test "the live register's members are not the pinned ones, so the controls below can fail",
          c do
       assert MapSet.size(c.pinned) == 281
-      assert MapSet.size(c.live) == 480
+      assert MapSet.size(c.live) == 483
       assert MapSet.subset?(c.pinned, c.live)
     end
 

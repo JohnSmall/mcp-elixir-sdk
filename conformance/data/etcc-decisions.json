@@ -445,6 +445,93 @@
       "boundary": null
     },
     {
+      "key": "MCP.ClientNonObjectResultTest/test a null result fails every other kind of request the same way",
+      "label": "ET-OUT",
+      "excluding_gate": 2,
+      "spec_anchor": null,
+      "falsifiable": null,
+      "mixed": false,
+      "consumed_at": null,
+      "controls": null,
+      "escalated": false,
+      "question": null,
+      "evidence": "client_non_object_result_test.exs:90 — each outcome is `{:error, {:malformed_result, term}}` with the client alive. The tuple is SDK-invented, so gate 2 fails (§2.5(a)). No 2026-07-28 text says what a client does with a result that is not an object. Same shape as ClientMalformedReplyTest N7 (MES-221).",
+      "adjudication": null,
+      "boundary": null
+    },
+    {
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 200 with error null and no result: the same",
+      "label": "ET-CC",
+      "excluding_gate": null,
+      "spec_anchor": "schema/2026-07-28/schema.ts:1578-1579 (ListPromptsResult.prompts: Prompt[]); docs/specification/2026-07-28/basic/index.mdx:70 (\"Result responses **MUST** include the same ID as the request they correspond to\")",
+      "falsifiable": "yes",
+      "mixed": true,
+      "inherited_from": "test/mcp/client_non_object_result_test.exs:98",
+      "consumed_at": null,
+      "controls": null,
+      "escalated": false,
+      "question": null,
+      "evidence": "client_non_object_result_test.exs:121-122 — after a 200 reply with error null and no result to a tools/call, the same client returns `{:ok, %{...}}` for a later resources/list and for the prompts/list that was already pending, each the wire result verbatim. Those are the governed assertions, and both are in the helper. `{:error, {:malformed_result, nil}}` and the client being alive are SDK-invented, so they fail gate 2, hence mixed (MES-221).",
+      "adjudication": null,
+      "boundary": [
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
+      ]
+    },
+    {
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 200 with result null: the caller fails, the client lives, the other request completes",
+      "label": "ET-CC",
+      "excluding_gate": null,
+      "spec_anchor": "schema/2026-07-28/schema.ts:1578-1579 (ListPromptsResult.prompts: Prompt[]); docs/specification/2026-07-28/basic/index.mdx:70 (\"Result responses **MUST** include the same ID as the request they correspond to\")",
+      "falsifiable": "yes",
+      "mixed": true,
+      "inherited_from": "test/mcp/client_non_object_result_test.exs:98",
+      "consumed_at": null,
+      "controls": null,
+      "escalated": false,
+      "question": null,
+      "evidence": "client_non_object_result_test.exs:121-122 — after a 200 reply whose result is null to a tools/call, the same client returns `{:ok, %{...}}` for a later resources/list and for the prompts/list that was already pending, each the wire result verbatim. Those are the governed assertions, and both are in the helper. `{:error, {:malformed_result, nil}}` and the client being alive are SDK-invented, so they fail gate 2, hence mixed (MES-221).",
+      "adjudication": null,
+      "boundary": [
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
+      ]
+    },
+    {
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 400 with error null and the request's own id: the same",
+      "label": "ET-CC",
+      "excluding_gate": null,
+      "spec_anchor": "schema/2026-07-28/schema.ts:1578-1579 (ListPromptsResult.prompts: Prompt[]); docs/specification/2026-07-28/basic/index.mdx:70 (\"Result responses **MUST** include the same ID as the request they correspond to\")",
+      "falsifiable": "yes",
+      "mixed": true,
+      "inherited_from": "test/mcp/client_non_object_result_test.exs:98",
+      "consumed_at": null,
+      "controls": null,
+      "escalated": false,
+      "question": null,
+      "evidence": "client_non_object_result_test.exs:121-122 — after a 400 reply with error null and the posted id to a tools/call, the same client returns `{:ok, %{...}}` for a later resources/list and for the prompts/list that was already pending, each the wire result verbatim. Those are the governed assertions, and both are in the helper. `{:error, {:malformed_result, nil}}` and the client being alive are SDK-invented, so they fail gate 2, hence mixed (MES-221).",
+      "adjudication": null,
+      "boundary": [
+        "MCP.Client",
+        "MCP.Transport.StreamableHTTP.Client"
+      ]
+    },
+    {
+      "key": "MCP.ClientNonObjectResultTest/test every other non-object result fails a tools/call with the term that arrived",
+      "label": "ET-OUT",
+      "excluding_gate": 2,
+      "spec_anchor": null,
+      "falsifiable": null,
+      "mixed": false,
+      "consumed_at": null,
+      "controls": null,
+      "escalated": false,
+      "question": null,
+      "evidence": "client_non_object_result_test.exs:63 — each outcome is `{:error, {:malformed_result, term}}` with the client alive. The tuple is SDK-invented, so gate 2 fails (§2.5(a)). No 2026-07-28 text says what a client does with a result that is not an object. Same shape as ClientMalformedReplyTest N7 (MES-221).",
+      "adjudication": null,
+      "boundary": null
+    },
+    {
       "key": "MCP.ClientNullIdErrorTest/test H1 over real HTTP, a 200 JSON null-id error fails the one pending caller",
       "label": "ET-CC",
       "excluding_gate": null,

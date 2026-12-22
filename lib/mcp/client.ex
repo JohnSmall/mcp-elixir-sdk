@@ -461,7 +461,7 @@ defmodule MCP.Client do
   end
 
   defp route_response(%Response{} = response, entry, state),
-    do: finish_response(response, entry.from, entry.kind, state)
+    do: finish_result(response, entry, state)
 
   # -32022 UnsupportedProtocolVersion. `basic/versioning.mdx:69-71`: "The client
   # SHOULD select a mutually supported version from the `supported` list and
@@ -1121,6 +1121,37 @@ defmodule MCP.Client do
 
   defp unknown_response(%Response{id: id}, state) do
     Logger.warning("MCP Client: response for unknown request id=#{inspect(id)}")
+    {:noreply, state}
+  end
+
+  # --- A result that is not an object (MES-221) ---
+
+  # The schema types a result as an object (schema.ts:287-291 and :223-236), but
+  # the decoder checks only that the `result` key is there, and it reads
+  # `error: null` with no result as a success. So a peer can put null, a string,
+  # a number, a boolean or a list here.
+  #
+  # Two kinds keep their own answer (MES-18): the caller's tools/list, and the
+  # refresh a -32020 triggers. Every other kind fails its caller at once with
+  # the same tag as tools/list. Handed on, the term raised in the tools/call and
+  # server/discover clauses, which killed this process and every other pending
+  # request with it, and reached the caller of every other kind as `{:ok, term}`.
+  defp finish_result(%Response{result: result} = response, entry, state) when is_map(result),
+    do: finish_response(response, entry.from, entry.kind, state)
+
+  defp finish_result(response, %{kind: {:list_tools, _cursor}} = entry, state),
+    do: finish_response(response, entry.from, entry.kind, state)
+
+  defp finish_result(response, %{kind: {:refresh_for_retry, _, _}} = entry, state),
+    do: finish_response(response, entry.from, entry.kind, state)
+
+  defp finish_result(%Response{result: result}, entry, state) do
+    Logger.warning(
+      "MCP Client: the reply to #{entry.method} carries a non-object result " <>
+        "(#{inspect(result, limit: 5, printable_limit: 120)}); the request fails."
+    )
+
+    GenServer.reply(entry.from, {:error, {:malformed_result, result}})
     {:noreply, state}
   end
 end

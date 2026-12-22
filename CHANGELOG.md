@@ -89,6 +89,19 @@ release — a consumer scans a CHANGELOG for exactly that.
   dropped on account of key style.
 
 ### Fixed
+- **A reply whose `result` is not a JSON object now fails its caller, and no longer kills
+  `MCP.Client`** (MES-221). A 2026-07-28 result is an object, but a peer can send `null`, a
+  string, a number, a boolean or a list, or `"error": null` with no result. On `call_tool/4`
+  and `connect/2` that crashed the client and every other pending request with it. Both now
+  return **`{:error, {:malformed_result, term}}`**, `term` being what arrived, as
+  `list_tools/2` already did, and the client keeps serving. **Nine more functions change
+  what they return for such a reply:** `list_resources/2`, `read_resource/3`,
+  `list_resource_templates/2`, `list_prompts/2`, `get_prompt/4` and `complete/4` returned
+  `{:ok, term}`, and `list_all_resources/2`, `list_all_resource_templates/2` and
+  `list_all_prompts/2` raised in the caller. All nine now return the same error. A 4xx or 5xx
+  counts as such a reply only when its body has `"error": null` and the request's own `id`. One
+  whose `result` is not an object and that has no `error` member still returns
+  `{:error, {:transport_send_failed, reason}}`, as before.
 - **A server no longer advertises `listChanged` capabilities it cannot deliver.** Previously
   `tools`, `resources` and `prompts` were advertised with `listChanged: true` whenever the
   corresponding list callback existed, even though no mechanism to send such a notification had

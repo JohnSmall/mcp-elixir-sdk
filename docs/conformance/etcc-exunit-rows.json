@@ -8,11 +8,11 @@
     ],
     "complete": true,
     "doctest_sources": {
-      "MCP.Conformance.Citations": "/workspace/elixir_code/mcp_ex-MES-247/conformance/lib/mcp/conformance/citations.ex",
-      "MCP.Conformance.Locator": "/workspace/elixir_code/mcp_ex-MES-247/conformance/lib/mcp/conformance/locator.ex",
-      "MCP.Conformance.OriginSync": "/workspace/elixir_code/mcp_ex-MES-247/conformance/lib/mcp/conformance/origin_sync.ex",
-      "MCP.Protocol.Extensions": "/workspace/elixir_code/mcp_ex-MES-247/lib/mcp/protocol/extensions.ex",
-      "MCP.Protocol.HeaderMirror": "/workspace/elixir_code/mcp_ex-MES-247/lib/mcp/protocol/header_mirror.ex"
+      "MCP.Conformance.Citations": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/citations.ex",
+      "MCP.Conformance.Locator": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/locator.ex",
+      "MCP.Conformance.OriginSync": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/origin_sync.ex",
+      "MCP.Protocol.Extensions": "/workspace/elixir_code/mcp_ex-MES-221/lib/mcp/protocol/extensions.ex",
+      "MCP.Protocol.HeaderMirror": "/workspace/elixir_code/mcp_ex-MES-221/lib/mcp/protocol/header_mirror.ex"
     },
     "elixir": "1.19.5",
     "exclude": [],
@@ -20,18 +20,18 @@
     "key_collisions": [],
     "max_failures": ":infinity",
     "module_cross_check": {
-      "compared": 2206,
+      "compared": 2211,
       "disagreements": [],
-      "modules": 94
+      "modules": 95
     },
-    "modules_finished": 94,
-    "modules_started": 94,
+    "modules_finished": 95,
+    "modules_started": 95,
     "only_test_ids": null,
     "otp": "28",
     "row_errors": [],
-    "rows_md5": "30c29dd84d4e4be8d2e856eea703eb31",
+    "rows_md5": "a5baffbfaa1f3bc339296f1117379405",
     "seed": 0,
-    "tip": "4b3bc5ccac5b3d566fa3926e7dadb0e030aa294b",
+    "tip": "91bcc7304a4e5a16dd88861d10fdd096ef9dd2a3",
     "tree_clean": true,
     "tree_dirty": []
   },
@@ -40,18 +40,18 @@
       "excluded": 0,
       "failed": 0,
       "invalid": 0,
-      "passed": 2206,
+      "passed": 2211,
       "skipped": 0
     },
     "by_test_type": {
       "doctest": 24,
-      "test": 2182
+      "test": 2187
     },
     "by_test_type_not_excluded": {
       "doctest": 24,
-      "test": 2182
+      "test": 2187
     },
-    "total": 2206
+    "total": 2211
   },
   "rows": [
     {
@@ -481,6 +481,89 @@
       "tags": {
         "oc": ":none",
         "oc_reason": "no OC check sends the client a refused JSON-RPC reply; read the 7 client-leg scenarios of in-scope-2026-07-28 and grepped the pinned dist (a10085d0)"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/client_non_object_result_test.exs",
+      "key": "MCP.ClientNonObjectResultTest/test a null result fails every other kind of request the same way",
+      "line": 68,
+      "module": "MCP.ClientNonObjectResultTest",
+      "name": "test a null result fails every other kind of request the same way",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client scenario sends a reply whose result is null"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": "a tools/call reply with no object result, while another request is pending",
+      "failure": null,
+      "file": "test/mcp/client_non_object_result_test.exs",
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 200 with error null and no result: the same",
+      "line": 40,
+      "module": "MCP.ClientNonObjectResultTest",
+      "name": "test a tools/call reply with no object result, while another request is pending 200 with error null and no result: the same",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "etcc": true,
+        "oc": ":none",
+        "oc_reason": "no OC client scenario sends a reply whose error is null"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": "a tools/call reply with no object result, while another request is pending",
+      "failure": null,
+      "file": "test/mcp/client_non_object_result_test.exs",
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 200 with result null: the caller fails, the client lives, the other request completes",
+      "line": 33,
+      "module": "MCP.ClientNonObjectResultTest",
+      "name": "test a tools/call reply with no object result, while another request is pending 200 with result null: the caller fails, the client lives, the other request completes",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "etcc": true,
+        "oc": ":none",
+        "oc_reason": "no OC client scenario sends a reply whose result is null"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": "a tools/call reply with no object result, while another request is pending",
+      "failure": null,
+      "file": "test/mcp/client_non_object_result_test.exs",
+      "key": "MCP.ClientNonObjectResultTest/test a tools/call reply with no object result, while another request is pending 400 with error null and the request's own id: the same",
+      "line": 47,
+      "module": "MCP.ClientNonObjectResultTest",
+      "name": "test a tools/call reply with no object result, while another request is pending 400 with error null and the request's own id: the same",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "etcc": true,
+        "oc": ":none",
+        "oc_reason": "no OC client scenario sends a 4xx whose error is null"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/client_non_object_result_test.exs",
+      "key": "MCP.ClientNonObjectResultTest/test every other non-object result fails a tools/call with the term that arrived",
+      "line": 54,
+      "module": "MCP.ClientNonObjectResultTest",
+      "name": "test every other non-object result fails a tools/call with the term that arrived",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client scenario sends a reply whose result is not an object"
       },
       "test_type": "test"
     },
