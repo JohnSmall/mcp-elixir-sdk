@@ -37,6 +37,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 
 | version | ticket | commit | note |
 |---------|--------|--------|------|
+| `2.0.0-dev.133` | MES-221 | `e630e33` | Approved at `475b0ad`; one correction round for a CHANGELOG claim; approved at `bd72b55`. Also closes MES-42 |
 
 ## Findings
 
@@ -54,3 +55,17 @@ SIGTERM exits 0, so the exit code alone does not show that it finished. The deta
 rows: 71,631 pairs now, against the 9,453 in its header. At the rate measured on a 64-pair sample
 (8-way, loaded host) a full run is about 12.7 hours, so the PM stopped it after 88 minutes. MES-259
 decides what a sprint-end sweep runs instead.
+
+**S21-4. MES-42 is closed by MES-221.** MES-42 (raised 2026-08-20, never in a sprint) owned the same
+crash and asked for every response clause to be enumerated. MES-221 did that: 18 calls and 486
+non-object replies, where the client died in 156 cases at `f661ceb` and in none after the fix.
+`connect/2` died too, which neither ticket had named. Replies that are objects but malformed, and an
+`:on_input_required` resolver that raises, still kill the client: MES-263.
+
+**S21-5. Tagging a new ET-CC test turned `bucket_3_6_controls` red.** The script required the tagged tests to
+equal the pinned register, so any ticket that tags a new ET-CC member would break it. No gate runs
+it; CODE_CREATOR found it by running every script that reads the register. MES-221 sets the later
+members aside by name, until MES-244 re-points the script.
+
+**S21-6. Two backlog populations were understated.** MES-243 and MES-244 say 198 members. It was 199 at
+`f661ceb`, by test name, and is 202 at `e630e33`. Both tickets carry a note.
