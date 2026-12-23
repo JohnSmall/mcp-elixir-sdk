@@ -286,21 +286,20 @@ defmodule ETCCRegisterControls do
     IO.puts("  in_scope #{r["totals"]["in_scope"]}   (the enumerated population)")
     IO.puts("  rows     #{length(r["rows"])}")
 
-    IO.puts(
-      "\n  every row has exactly one label: #{Enum.all?(r["rows"], &(&1["label"] in labels))}"
-    )
+    verdicts = [
+      {"every row has exactly one label", Enum.all?(r["rows"], &(&1["label"] in labels))},
+      {"no key appears twice", length(Enum.uniq_by(r["rows"], & &1["key"])) == length(r["rows"])},
+      {"sum == in_scope == rows", sum == r["totals"]["in_scope"] and sum == length(r["rows"])}
+    ]
 
-    IO.puts(
-      "  no key appears twice: #{length(Enum.uniq_by(r["rows"], & &1["key"])) == length(r["rows"])}"
-    )
-
-    IO.puts(
-      "  sum == in_scope == rows: #{sum == r["totals"]["in_scope"] and sum == length(r["rows"])}"
-    )
+    IO.puts("")
+    for {what, held} <- verdicts, do: IO.puts("  #{what}: #{held}")
 
     IO.puts(
       "\n  OUT-OF-SCOPE is held apart (§1) and is NOT in the sum: #{r["totals"]["out_of_scope"]} units"
     )
+
+    unless Enum.all?(verdicts, &elem(&1, 1)), do: System.halt(1)
   end
 
   # --- keysets: both ways, against the artefact ---
@@ -358,16 +357,20 @@ defmodule ETCCRegisterControls do
     header("SPEC FILES — re-md5 a materialised tree at 5f5440bb and diff")
     recorded = read(@paths.register)["provenance"]["spec_files"]
 
-    for {path, expected} <- Enum.sort(recorded) do
-      full = Path.join(dir, path)
+    same =
+      for {path, expected} <- Enum.sort(recorded) do
+        full = Path.join(dir, path)
 
-      actual =
-        if File.exists?(full), do: md5(File.read!(full)), else: "ABSENT"
+        actual =
+          if File.exists?(full), do: md5(File.read!(full)), else: "ABSENT"
 
-      verdict = if actual == expected, do: "ok    ", else: "DIFFER"
-      IO.puts("  #{verdict} #{expected}  #{path}")
-      unless actual == expected, do: IO.puts("         got #{actual}")
-    end
+        verdict = if actual == expected, do: "ok    ", else: "DIFFER"
+        IO.puts("  #{verdict} #{expected}  #{path}")
+        unless actual == expected, do: IO.puts("         got #{actual}")
+        actual == expected
+      end
+
+    unless same != [] and Enum.all?(same), do: System.halt(1)
   end
 
   # --- oracle: delimit and f4's oracle covers the register's rows, all of them (MES-230) ---
@@ -1293,3 +1296,8 @@ defmodule ETCCRegisterControls do
 end
 
 ETCCRegisterControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED etcc_register_controls: ran to its end")

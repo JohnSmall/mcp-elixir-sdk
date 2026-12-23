@@ -95,6 +95,9 @@ defmodule ETCCTagsControls do
     after
       tree_check!(before)
     end
+
+    # Said above, also on the way out of a crash; here it decides the exit status.
+    if tree_state() != before, do: System.halt(1)
   end
 
   defp usage do

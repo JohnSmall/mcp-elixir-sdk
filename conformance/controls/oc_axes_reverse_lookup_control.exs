@@ -40,6 +40,9 @@
 # build would be a green that means nothing — A1 residual R3, one level down.
 defmodule OCAxesReverseLookupControl do
   @axes_path "docs/conformance/oc-axes-2026-07-28.json"
+  # Not the artefact's `provenance.read_from`: that is where the build stood when the axes were
+  # read, and it is gone. The sha256 below is what identifies the build (MES-259).
+  @default_dist "/tmp/conf11/node_modules/@modelcontextprotocol/conformance/dist/index.js"
   @template_prefix "sep-2575-http-server-method-not-found-404-"
   @constant_binding "Za=`sep-2106-no-network-ref-deref`"
   @constant_site_ref "id:Za"
@@ -61,7 +64,7 @@ defmodule OCAxesReverseLookupControl do
 
   defp with_build(fun) do
     axes = @axes_path |> File.read!() |> Jason.decode!()
-    path = axes["provenance"]["read_from"]
+    path = System.get_env("MES_HARNESS_DIST", @default_dist)
     expected = axes["provenance"]["harness_dist_sha256"]
 
     unless File.exists?(path) do

@@ -29,6 +29,7 @@ defmodule CrosswalkDatedControls do
   @view_4a "docs/conformance/buckets/bucket-4a-2026-07-28.json"
   @ledger "test/fixtures/conformance/string-citations-ledger.json"
   @at "bd99a3945f2885a943ac736b8b2d33422c97ccc0"
+  @before_mes234 "7ca2b07cfdd7c2c431008a173f200da77b8a9e6b"
   @absent_at_bd99a39 "listener_port_race_test.exs"
 
   def run(["all"]) do
@@ -164,10 +165,10 @@ defmodule CrosswalkDatedControls do
         [{@crosswalk, &edit_bytes(&1, "At bd99a39, ", "At bd99a39,  ")}]
       ),
       tool(
-        "M8  bucket-4a restored from main: buckets --check goes red",
+        "M8  bucket-4a restored from before MES-234 (7ca2b07): buckets --check goes red",
         ["conformance.buckets", "--check"],
         ["differ from a fresh projection (1)"],
-        [{@view_4a, fn _ -> git!(["show", "main:" <> @view_4a], trim: false) end}]
+        [{@view_4a, fn _ -> git!(["show", @before_mes234 <> ":" <> @view_4a], trim: false) end}]
       ),
       gen_with(
         "M9  main's moduledoc example (client and edges only)",
@@ -285,7 +286,7 @@ defmodule CrosswalkDatedControls do
   defp gen(label, expected, mutations), do: gen_with(label, expected, @all_edges, mutations)
 
   defp gen_with(label, expected, edges, mutations) do
-    with_mutations(mutations, fn ->
+    with_mutations(label, mutations, fn ->
       out = tmp()
       {text, status} = generate(out, edges)
       File.rm(out)
@@ -294,7 +295,7 @@ defmodule CrosswalkDatedControls do
   end
 
   defp tool(label, args, expected, mutations) do
-    with_mutations(mutations, fn ->
+    with_mutations(label, mutations, fn ->
       {text, status} = System.cmd("mix", args, stderr_to_stdout: true)
       refused(label, expected, text, status)
     end)
@@ -314,25 +315,42 @@ defmodule CrosswalkDatedControls do
     )
   end
 
-  defp with_mutations(mutations, fun) do
+  # A plant that changes nothing is not a mutant. M8 expired this way: when its branch merged,
+  # `main:` became the file it was meant to replace (MES-259). Such a case is a FAIL row that
+  # says so, and the tool is not run on it.
+  defp with_mutations(label, mutations, fun) do
     originals = Map.new(mutations, fn {path, _} -> {path, File.read!(path)} end)
 
     try do
-      for {path, mutate} <- mutations do
-        bytes = File.read!(path)
+      unchanged = for {path, mutate} <- mutations, not plant!(path, mutate), do: path
 
-        new =
-          if json?(path) and path not in [@crosswalk, @view_4a, @ledger],
-            do: bytes |> decode() |> mutate.() |> Jason.encode!(pretty: true),
-            else: mutate.(bytes)
-
-        File.write!(path, new)
-      end
-
-      fun.()
+      if unchanged == [],
+        do: fun.(),
+        else:
+          verdict(
+            "#{label}\n        BROKEN CONTROL: the plant leaves #{inspect(unchanged)} unchanged",
+            false
+          )
     after
       Enum.each(originals, fn {path, bytes} -> File.write!(path, bytes) end)
     end
+  end
+
+  # Writes the planted bytes; false when they say what the file already said.
+  defp plant!(path, mutate) do
+    bytes = File.read!(path)
+
+    new =
+      if json?(path) and path not in [@crosswalk, @view_4a, @ledger],
+        do: bytes |> decode() |> mutate.() |> Jason.encode!(pretty: true),
+        else: mutate.(bytes)
+
+    File.write!(path, new)
+    not same?(path, bytes, new)
+  end
+
+  defp same?(path, old, new) do
+    if json?(path), do: Jason.decode!(old) == Jason.decode!(new), else: old == new
   end
 
   defp generate(out, edges) do

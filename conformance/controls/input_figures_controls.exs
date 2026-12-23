@@ -552,3 +552,8 @@ defmodule InputFiguresControls do
 end
 
 InputFiguresControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED input_figures_controls: ran to its end")

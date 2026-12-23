@@ -256,7 +256,7 @@ defmodule A3EscalationRulingsControls do
   # The mutated file takes its slot; the other two are the committed ones.
   defp build(which, fun) do
     {slot, src} = if which == :client, do: {0, @client}, else: {1, @server}
-    mutated = write_tmp(fun.(read(src)))
+    mutated = write_edges(src, fun.(read(src)))
     edges = List.replace_at([@client, @server, @residual], slot, mutated)
     out = tmp()
 
@@ -266,7 +266,7 @@ defmodule A3EscalationRulingsControls do
     rescue
       e in Mix.Error -> {:refused, Exception.message(e)}
     after
-      File.rm(mutated)
+      rm_edges(mutated)
       File.rm(out)
     end
   end
@@ -345,10 +345,23 @@ defmodule A3EscalationRulingsControls do
 
   defp tmp, do: Path.join(System.tmp_dir!(), "mes110-#{System.unique_integer([:positive])}.json")
 
-  defp write_tmp(doc) do
-    path = tmp()
+  # G30's dated limb pins a record by its edges file's BASENAME (MES-234), so a mutated copy
+  # keeps the committed name and is made unique by its DIRECTORY. A renamed copy is refused
+  # `dated_not_pinned` for its name, which is not the defect a case planted (MES-259).
+  defp write_edges(committed_path, doc) do
+    dir = Path.join(System.tmp_dir!(), "mes110-edges-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+    path = Path.join(dir, Path.basename(committed_path))
     File.write!(path, Jason.encode!(doc))
     path
+  end
+
+  # Removes the copy and the directory made for it. A path `write_edges/2` did not make has
+  # no such directory, so only the file goes.
+  defp rm_edges(path) do
+    File.rm(path)
+    dir = Path.dirname(path)
+    if String.starts_with?(Path.basename(dir), "mes110-edges-"), do: File.rmdir(dir)
   end
 
   defp read(path), do: path |> File.read!() |> Jason.decode!()
@@ -360,3 +373,8 @@ defmodule A3EscalationRulingsControls do
 end
 
 A3EscalationRulingsControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED a3_escalation_rulings_controls: ran to its end")

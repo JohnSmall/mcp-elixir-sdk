@@ -14,10 +14,14 @@
 #     mix run conformance/controls/adjudications_controls.exs all
 #     mix run conformance/controls/adjudications_controls.exs swap-audit
 #     mix run conformance/controls/adjudications_controls.exs swap-audit touching <record basename>
+#     mix run conformance/controls/adjudications_controls.exs swap-audit since <full commit sha>
+#     mix run conformance/controls/adjudications_controls.exs since-controls
 #
 # `swap-audit` (MES-138, R3-1) is NOT part of `all`: it exchanges the contents
-# of every pair of committed rows through A.audit (9453 pairs, about 14 minutes
-# at 32-way at MES-138). It is the source of gate 5's @k1r_clean_cliques
+# of every pair of committed rows through A.audit. Its cost is quadratic in the
+# rows: 9453 pairs and about 14 minutes at 32-way at MES-138; 379 rows, 71631
+# pairs and about 4.4 hours at 16-way at 103a0e7 (extrapolated on MES-259 from a
+# random sample of 240 pairs at 4.51 pairs/s). It is the source of gate 5's @k1r_clean_cliques
 # fixture, which is pasted from its printed literal and never from the unit's
 # computed set, and it prints the difference both ways against that fixture.
 # `swap-audit touching <record>` (MES-139) audits only the pairs with at least
@@ -25,7 +29,39 @@
 # touch it. A pair of two OTHER rows is not re-audited: its rows are unchanged,
 # and the guard is too, except S1's counterfactual_missing, a per-row SHAPE
 # check that an exchange carries with the rest of the row. The full audit is
-# quadratic; the touching one is linear in the committed rows. A NO-OP pair
+# quadratic; the touching one is linear in the committed rows.
+# `swap-audit since <sha>` (MES-259) audits only the pairs with at least one row
+# that is new or changed since <sha>, the last commit whose tree was audited in
+# full or by this mode. The pairs it skips rest on that audit, so it REFUSES, and
+# the full audit has to answer, when one of these changed since <sha>:
+#   - the files in @swap_code and @swap_data (the guard's source, the locator), a
+#     file in the views directory, a bound view or a D5 census;
+#   - the parts of THIS script that draw the pairs, exchange the rows and judge
+#     the result: what `swap_audit/1` binds to the names in @swap_names, the
+#     functions in @swap_defs, @k1r_keep, and the alias of the guard. They are
+#     compared as code. A comment may change, and so may another mode or a
+#     message outside these parts. A reworded message INSIDE one of them is
+#     refused too, although it decides nothing;
+#   - the fixture's pairs of unchanged rows.
+# Of the names in @swap_names it compares plain bindings, `name = value`, and no
+# others: `{swap, _} = ...` is not seen. The lists themselves (@swap_names,
+# @swap_defs, @swap_code, @swap_data) are NOT compared, so a name taken out of
+# one is not seen either. An edit to one of them, or to this comparison, needs a
+# full swap-audit or a reviewer who knows that.
+# NOT compared: the source files the rows cite. An exchange moves a citation to
+# another row and leaves its file, lines and bytes alone, so the one question a
+# source answers for a pair is whether the cited window lies in the other
+# member's own test. That is safe while (a) no two rows in different modules
+# share a test name, so a window in one module's test is not in a test of the
+# other's name, and (b) no key is in more than one bound view (the condition
+# CODE_REVIEWER gave on MES-259, by analysis of 379 rows). A later row could
+# break it, so the mode checks both and REFUSES when either fails.
+# It is what the sprint-end sweep runs (docs/procedure/end-of-sprint.md, step 7).
+# `since-controls` shows the refusals for this script's own parts (six edits, not
+# every name in the two lists) and for (a) and (b), and that an unrelated edit to
+# this script passes, on edited copies of it in a temporary directory. It does not
+# show the refusals for the guard's source, the views or the fixture.
+# A NO-OP pair
 # (two rows identical outside member, claim, tag and echo, so the exchange
 # changes nothing) is reported by name and counted CLEAN, never halted on
 # (MES-146 Q12); gate 5 pins which pairs those are.
@@ -240,8 +276,18 @@ defmodule AdjudicationsControls do
   end
 
   def run(["swap-audit", "touching", record]) do
-    swap_audit(record)
+    swap_audit({:touching, record})
     IO.puts("\nPASS swap-audit touching #{record}")
+  end
+
+  def run(["swap-audit", "since", sha]) do
+    swap_audit({:since, sha})
+    IO.puts("\nPASS swap-audit since #{sha}")
+  end
+
+  def run(["since-controls"]) do
+    since_controls()
+    IO.puts("\nPASS since-controls")
   end
 
   def run([mode]) when mode in ~w(positive refusals mutation harness anchors) do
@@ -256,7 +302,8 @@ defmodule AdjudicationsControls do
 
   def run(_) do
     IO.puts(
-      "usage: mix run #{__ENV__.file |> Path.relative_to_cwd()} positive|refusals|mutation|harness|anchors|swap-audit|all"
+      "usage: mix run #{__ENV__.file |> Path.relative_to_cwd()} positive|refusals|mutation|harness|anchors|all" <>
+        "|swap-audit [touching <record>|since <sha>]|since-controls"
     )
 
     System.halt(2)
@@ -286,9 +333,13 @@ defmodule AdjudicationsControls do
 
     %{defects: ds, report: r} = A.audit(base)
 
+    raw = raw_anchored()
+    raw_shas = raw |> Enum.map(& &1.at) |> Enum.uniq() |> Enum.sort()
+
     check(
-      "(positive) the committed tree audits clean with #{r["repo_citations_anchored"]} citations anchored at #{inspect(r["anchored_at"])}",
-      ds == [] and r["repo_citations_anchored"] == 127 and r["anchored_at"] == [@anchor_sha],
+      "(positive) the committed tree audits clean with #{r["repo_citations_anchored"]} citations anchored at #{inspect(r["anchored_at"])}; the raw JSON walk finds #{length(raw)} at #{length(raw_shas)} commits",
+      ds == [] and raw != [] and r["repo_citations_anchored"] == length(raw) and
+        r["anchored_at"] == raw_shas,
       Enum.map(ds, &A.format_defect/1)
     )
 
@@ -313,6 +364,9 @@ defmodule AdjudicationsControls do
       Access.at(0)
     ]
 
+    # The commit THAT row is anchored at, read off the row: a later ticket may re-anchor it
+    # (MES-165 did), and a child of any other commit does not hold the cited bytes (MES-259).
+    row_anchor = hd(row["if_conformance_fixed"])["at"]
     plant_at = fn inputs, fun -> put_record(inputs, @record, &update_in(&1, ifx, fun)) end
 
     expect(
@@ -329,7 +383,7 @@ defmodule AdjudicationsControls do
       plant_at.(base, &Map.put(&1, "at", String.slice(@anchor_sha, 0, 7)))
     )
 
-    {clone, child} = non_ancestor_clone()
+    {clone, child} = non_ancestor_clone(row_anchor)
 
     try do
       expect(
@@ -426,11 +480,15 @@ defmodule AdjudicationsControls do
 
     with_module(at_blind, fn ->
       ds = A.audit(A.load()).defects
-      drifted = Enum.filter(ds, &(&1.kind == :citation_drift and &1.detail =~ "@" <> @anchor_sha))
+
+      drifted =
+        Enum.filter(ds, fn d ->
+          d.kind == :citation_drift and Enum.any?(raw_shas, &(d.detail =~ "@" <> &1))
+        end)
 
       check(
-        "(M1) at-reader cut (anchored citations read at the tip): all 127 anchored citations refused as citation_drift",
-        length(drifted) == 127,
+        "(M1) at-reader cut (anchored citations read at the tip): all #{length(raw)} anchored citations refused as citation_drift",
+        length(drifted) == length(raw),
         [
           "#{length(drifted)} anchored citations drifted; kinds #{inspect(ds |> Enum.map(& &1.kind) |> Enum.frequencies())}"
         ]
@@ -457,7 +515,7 @@ defmodule AdjudicationsControls do
     ancestry = ~s|match?({:error, _}, git(root, ["merge-base", "--is-ancestor", sha, "HEAD"])) ->|
     no_ancestry = String.replace(src, ancestry, "false ->")
     check("(M4) the no-ancestry mutant differs from the source", no_ancestry != src)
-    {clone, child} = non_ancestor_clone()
+    {clone, child} = non_ancestor_clone(row_anchor)
 
     try do
       with_module(no_ancestry, fn ->
@@ -481,11 +539,27 @@ defmodule AdjudicationsControls do
     check("restored: the real guard is back and the tree is clean", ds == [])
   end
 
+  # Every map in the record FILES carrying a 40-hex `at`, by a plain walk of the JSON.
+  # It calls nothing in `A`, so it cannot agree with the guard's walk by sharing it.
+  defp raw_anchored do
+    for path <- Path.wildcard("docs/conformance/adjudications/*.json"),
+        c <- path |> File.read!() |> Jason.decode!() |> at_maps(),
+        do: %{record: Path.basename(path), at: c["at"], cite: c["file"]}
+  end
+
+  defp at_maps(%{} = m) do
+    here = if is_binary(m["at"]) and m["at"] =~ ~r/\A[0-9a-f]{40}\z/, do: [m], else: []
+    here ++ Enum.flat_map(Map.values(m), &at_maps/1)
+  end
+
+  defp at_maps(l) when is_list(l), do: Enum.flat_map(l, &at_maps/1)
+  defp at_maps(_), do: []
+
   # A shared clone of this checkout's HEAD, holding one extra commit: a child of
   # the anchor with the anchor's tree. It holds every anchored file with the
   # anchored bytes, and is NOT an ancestor of HEAD. The clone's objects are its
   # own; nothing is written here.
-  defp non_ancestor_clone do
+  defp non_ancestor_clone(anchor) do
     clone =
       Path.join(System.tmp_dir!(), "mes161-anchor-ctl-#{System.unique_integer([:positive])}")
 
@@ -498,9 +572,9 @@ defmodule AdjudicationsControls do
           "-C",
           clone,
           "commit-tree",
-          @anchor_sha <> "^{tree}",
+          anchor <> "^{tree}",
           "-p",
-          @anchor_sha,
+          anchor,
           "-m",
           "MES-161 control: not an ancestor of HEAD"
         ],
@@ -2174,14 +2248,25 @@ defmodule AdjudicationsControls do
   # difference both ways against the fixture as committed.
   @k1r_test "test/conformance/adjudications_test.exs"
   @k1r_keep ~w(member claim tag echo)
+  # What a pair's verdict depends on besides its rows, and `A.load/1` does not name.
+  @swap_code ~w(conformance/lib/mcp/conformance/adjudications.ex
+                conformance/lib/mcp/conformance/adapters.ex)
+  @swap_data ~w(docs/conformance/oc-emitting-sites-2026-07-28.json
+                docs/conformance/bucket-0-2026-07-28.json)
+  # What `swap_audit/1` binds on the way to a verdict, from the tree to the CLEAN set, and
+  # the functions that choose its rows. A new step must be named here if it can change one.
+  @swap_names ~w(base rows put swap indexed row_in_scope? touches? pairs results clean)a
+  @swap_defs ~w(row_in_scope unchanged)a
+  @this "conformance/controls/adjudications_controls.exs"
 
-  def swap_audit(touching \\ nil) do
+  def swap_audit(scope \\ nil) do
     header(
-      "swap-audit — " <>
-        if(touching,
-          do: "every pair of committed rows touching #{touching}",
-          else: "every pair of committed rows"
-        ) <> ", contents exchanged, through A.audit"
+      "swap-audit — every pair of committed rows" <>
+        case scope do
+          nil -> ""
+          {:touching, record} -> " touching #{record}"
+          {:since, sha} -> " with a row new or changed since #{sha}"
+        end <> ", contents exchanged, through A.audit"
     )
 
     base = A.load()
@@ -2214,20 +2299,14 @@ defmodule AdjudicationsControls do
 
     swap = fn x, y -> Map.merge(y, Map.take(x, @k1r_keep)) end
     indexed = Enum.with_index(rows)
-    touches? = fn {i, j} -> touching in [elem(i, 0), elem(j, 0)] end
-
-    if touching,
-      do:
-        check(
-          "#{touching} has rows among the committed rows",
-          Enum.any?(ids, &(elem(&1, 0) == touching))
-        )
+    row_in_scope? = row_in_scope(scope, base, rows)
+    touches? = fn {i, j} -> row_in_scope?.(i) or row_in_scope?.(j) end
 
     pairs =
       for {x, i} <- indexed,
           {y, j} <- indexed,
           i < j,
-          is_nil(touching) or touches?.({x.id, y.id}),
+          touches?.({x.id, y.id}),
           do: {x, y}
 
     results =
@@ -2269,12 +2348,26 @@ defmodule AdjudicationsControls do
     )
 
     clean = for {i, j, _, true} <- results, into: MapSet.new(), do: MapSet.new([i, j])
-    cliques = cliques(clean)
+    committed = k1r_fixture()
+
+    # The fixture's pairs in scope are the comparand, and the refreshed fixture is
+    # the rest plus the audited set. With no scope every pair is in it.
+    in_scope? = &touches?.(List.to_tuple(Enum.sort(&1)))
+    {touched, kept} = Enum.split_with(committed, in_scope?)
+    fixture = MapSet.new(touched)
+
+    if scope,
+      do:
+        IO.puts("        fixture pairs outside the scope (kept, not re-audited): #{length(kept)}")
+
+    # A clique can hold pairs outside the scope: they are the kept ones, not re-audited.
+    whole = MapSet.union(clean, MapSet.new(kept))
+    cliques = cliques(whole)
 
     check(
       "the CLEAN set is a union of cliques: every pair within each component is CLEAN",
       Enum.all?(cliques, fn c ->
-        for(i <- c, j <- c, i < j, do: MapSet.new([i, j])) |> Enum.all?(&(&1 in clean))
+        for(i <- c, j <- c, i < j, do: MapSet.new([i, j])) |> Enum.all?(&(&1 in whole))
       end)
     )
 
@@ -2282,31 +2375,18 @@ defmodule AdjudicationsControls do
       "        CLEAN pairs: #{MapSet.size(clean)}; cliques by size: #{inspect(Enum.map(cliques, &length/1))}"
     )
 
-    committed = k1r_fixture()
+    with {:since, sha} <- scope do
+      then = sha |> git_show!(@k1r_test) |> k1r_fixture() |> Enum.reject(in_scope?)
 
-    # Touching: the fixture's pairs that touch the record are the comparand, and
-    # the refreshed fixture is the untouched rest plus the audited touching set.
-    {fixture, clean} =
-      if touching do
-        {kept, touched} =
-          Enum.split_with(committed, &(not touches?.(List.to_tuple(Enum.sort(&1)))))
-
-        IO.puts(
-          "        fixture pairs not touching #{touching} (kept, not re-audited): #{length(kept)}"
-        )
-
-        {MapSet.new(touched), clean}
-      else
-        {committed, clean}
-      end
+      check(
+        "the fixture's pairs of unchanged rows are the ones it held at #{sha}",
+        MapSet.new(then) == MapSet.new(kept),
+        ["they differ, so the skipped pairs rest on nothing: run the full swap-audit"]
+      )
+    end
 
     missing = MapSet.difference(clean, fixture)
     extra = MapSet.difference(fixture, clean)
-
-    cliques =
-      if touching,
-        do: cliques(MapSet.union(clean, MapSet.difference(committed, fixture))),
-        else: cliques
 
     IO.puts(
       "        audited − fixture (#{MapSet.size(missing)}): #{inspect(MapSet.to_list(missing), limit: :infinity)}"
@@ -2326,6 +2406,177 @@ defmodule AdjudicationsControls do
       "the committed fixture @k1r_clean_cliques EQUALS the audited set",
       MapSet.size(missing) == 0 and MapSet.size(extra) == 0
     )
+  end
+
+  # Which row ids the audit re-measures.
+  defp row_in_scope(nil, _base, _rows), do: fn _ -> true end
+
+  defp row_in_scope({:touching, record}, _base, rows) do
+    check(
+      "#{record} has rows among the committed rows",
+      Enum.any?(rows, &(elem(&1.id, 0) == record))
+    )
+
+    &(elem(&1, 0) == record)
+  end
+
+  defp row_in_scope({:since, sha}, base, rows) do
+    check("#{inspect(sha)} is a full commit sha", sha =~ ~r/\A[0-9a-f]{40}\z/)
+
+    check(
+      "#{sha} is HEAD or an ancestor of it",
+      match?({_, 0}, git(["merge-base", "--is-ancestor", sha, "HEAD"]))
+    )
+
+    inputs =
+      @swap_code ++
+        @swap_data ++ base.anchor ++ Map.keys(base.views) ++ Map.keys(base.d5.censuses)
+
+    {moved, 0} = git(["diff", "--no-renames", "--name-only", sha, "--" | Enum.uniq(inputs)])
+
+    check(
+      "nothing but the records that a verdict depends on has changed since #{sha}",
+      moved == "",
+      ["changed: #{inspect(String.split(moved))}. Run the full swap-audit"]
+    )
+
+    differ = changed_parts(git_show!(sha, @this), File.read!(__ENV__.file))
+    shared = shared_test_names(rows)
+    twice = keys_in_two_views(base.views)
+
+    check(
+      "this script draws, exchanges and judges pairs as it did at #{sha}",
+      differ == [],
+      ["changed in it: #{Enum.join(differ, ", ")}. Run the full swap-audit"]
+    )
+
+    check(
+      "no two rows in different modules share a test name, so no cited source can decide a skipped pair",
+      shared == [],
+      ["shared: #{inspect(Enum.take(shared, 3))}. Run the full swap-audit"]
+    )
+
+    check(
+      "no key is in more than one bound view",
+      twice == [],
+      ["in two: #{inspect(Enum.take(twice, 3))}. Run the full swap-audit"]
+    )
+
+    same = unchanged(rows, sha)
+    IO.puts("        #{length(rows) - MapSet.size(same)} of #{length(rows)} rows new or changed")
+    &(&1 not in same)
+  end
+
+  # The ids of the rows that are at `sha` what they are now.
+  defp unchanged(rows, sha) do
+    {files, 0} = git(["ls-tree", "--name-only", sha, Path.dirname(@record) <> "/"])
+
+    before =
+      for file <- String.split(files),
+          Path.extname(file) == ".json",
+          s <- sha |> git_show!(file) |> Jason.decode!() |> Map.fetch!("sections"),
+          r <- s["rows"],
+          into: %{},
+          do: {{Path.basename(file), r["member"], r["claim"], r["tag"]}, r}
+
+    # An id only the fixture holds is a row that is gone: in scope, so its pairs are
+    # compared and reported, never kept.
+    for x <- rows, before[x.id] == x.row, into: MapSet.new(), do: x.id
+  end
+
+  defp shared_test_names(rows) do
+    for(%{row: %{"member" => m}} when is_binary(m) <- rows, do: String.split(m, "/", parts: 2))
+    |> Enum.uniq()
+    |> Enum.group_by(&List.last/1, &hd/1)
+    |> Enum.filter(fn {_, modules} -> length(modules) > 1 end)
+  end
+
+  defp keys_in_two_views(views) do
+    for({view, {:ok, doc}} <- views, r <- doc["rows"], do: {A.key(r), view})
+    |> Enum.uniq()
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.filter(fn {_, in_views} -> length(in_views) > 1 end)
+  end
+
+  # The names of the deciding parts that differ between two versions of this script.
+  defp changed_parts(then, now) do
+    [then, now] = Enum.map([then, now], &swap_parts/1)
+
+    # Before MES-259 there was no `since`: an audit recorded at such a commit was a full
+    # one, which chose no rows, so there is no choice to compare. It drew its pairs with
+    # `is_nil(touching) or touches?`. This goes when swap_audit.last_audited_commit does.
+    {then, now} =
+      if Map.has_key?(then, :row_in_scope),
+        do: {then, now},
+        else: {
+          then |> Map.delete(:touches?) |> Map.update!(:pairs, &without_nil_scope/1),
+          Map.drop(now, [:touches?, :row_in_scope?, :row_in_scope, :unchanged])
+        }
+
+    for name <- Enum.uniq(Map.keys(then) ++ Map.keys(now)), then[name] != now[name], do: name
+  end
+
+  defp without_nil_scope(part) do
+    Macro.prewalk(part, fn
+      {:or, _, [{:is_nil, _, [{:touching, _, _}]}, in_scope]} -> in_scope
+      other -> other
+    end)
+  end
+
+  # Name => its code, line numbers and comments gone. Two definitions of one are both kept.
+  defp swap_parts(source) do
+    {_, parts} =
+      source
+      |> Code.string_to_quoted!()
+      |> Macro.prewalk(&Macro.update_meta(&1, fn _ -> [] end))
+      |> Macro.prewalk([], fn
+        {:@, _, [{:k1r_keep, _, [value]}]} = node, acc ->
+          {node, [{:"@k1r_keep", value} | acc]}
+
+        {:alias, _, args} = node, acc ->
+          {node, if(alias_of_guard?(args), do: [{:"alias A", args} | acc], else: acc)}
+
+        {kind, _, [head, body]} = node, acc when kind in [:def, :defp] ->
+          {node, parts_of(def_name(head), head, body) ++ acc}
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    Enum.group_by(parts, &elem(&1, 0), &elem(&1, 1))
+  end
+
+  defp parts_of(:swap_audit, _, body) do
+    {_, bound} =
+      Macro.prewalk(body, [], fn
+        {:=, _, [{name, _, ctx}, value]} = node, acc when name in @swap_names and is_atom(ctx) ->
+          {node, [{name, value} | acc]}
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    bound
+  end
+
+  defp parts_of(name, head, body) when name in @swap_defs, do: [{name, {head, body}}]
+  defp parts_of(_, _, _), do: []
+
+  defp def_name({:when, _, [head, _]}), do: def_name(head)
+  defp def_name({name, _, _}), do: name
+
+  defp alias_of_guard?([{:__aliases__, _, path} | opts]),
+    do:
+      ((List.first(opts) || [])[:as] || {:__aliases__, [], [List.last(path)]}) ==
+        {:__aliases__, [], [:A]}
+
+  defp alias_of_guard?(_), do: false
+
+  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
+
+  defp git_show!(sha, path) do
+    {out, 0} = git(["show", "#{sha}:#{path}"])
+    out
   end
 
   # Connected components of the CLEAN graph, each sorted; sorted by size, then id.
@@ -2360,9 +2611,7 @@ defmodule AdjudicationsControls do
 
   # The fixture as COMMITTED in the gate-5 test, read out of its source: the
   # three attributes it is written with, evaluated, and expanded to pairs.
-  defp k1r_fixture do
-    src = File.read!(@k1r_test)
-
+  defp k1r_fixture(src \\ File.read!(@k1r_test)) do
     attrs =
       for name <- ~w(k1r_stateless k1r_dispatch k1r_clean_cliques) do
         [_, body] = Regex.run(~r/^  @#{name} (.*?)\n(?=  @|\n)/ms, src)
@@ -2371,6 +2620,135 @@ defmodule AdjudicationsControls do
 
     {cliques, _} = Code.eval_string(Enum.join(attrs, "\n") <> "\nk1r_clean_cliques")
     for c <- cliques, i <- c, j <- c, i < j, into: MapSet.new(), do: MapSet.new([i, j])
+  end
+
+  # --- since-controls (MES-259) --------------------------------------------------------
+
+  # {id, what is edited in a copy of this script, [{from, to}], what its refusal must name}.
+  # nil: it must pass. Each copy is run as `swap-audit since HEAD`, where the committed
+  # script is this one, so nothing but the edit differs.
+  defp since_table do
+    [
+      {"SP", "nothing", [], nil},
+      {"SU", "a comment, a message and another mode",
+       [
+         {"  def harness do\n", "  # An unrelated comment.\n  def harness do\n    _ = :edited\n"},
+         {"swap-audit — every pair", "swap-audit, edited — every pair"}
+       ], :unrelated},
+      {"SK", "the keep-list",
+       [{"@k1r_keep ~w(member claim tag echo)", "@k1r_keep ~w(member claim tag)"}],
+       "changed in it: @k1r_keep."},
+      {"SX", "the exchange",
+       [{"Map.merge(y, Map.take(x, @k1r_keep))", "Map.merge(y, Map.take(x, tl(@k1r_keep)))"}],
+       "changed in it: swap."},
+      {"SW", "where an exchanged row is put",
+       [{"Access.at(ri)], new)", "Access.at(ri)], new || %{})"}], "changed in it: put."},
+      {"SD", "which pairs are drawn",
+       [{"          i < j,\n          touches?", "          i + 1 < j,\n          touches?"}],
+       "changed in it: pairs."},
+      {"SV", "the verdict",
+       [{"|> put.(y, ny)).defects == []}", "|> put.(y, ny)).defects != nil}"}],
+       "changed in it: results."},
+      {"SR", "which rows count as unchanged",
+       [{"before[x.id] == x.row, into: MapSet.new()", "before[x.id] != nil, into: MapSet.new()"}],
+       "changed in it: unchanged."},
+      {"SN", "the reading of a test's name, so every row shares one",
+       [{"Enum.group_by(&List.last/1, &hd/1)", "Enum.group_by(fn _ -> 1 end, &hd/1)"}],
+       "shared: "},
+      {"SY", "the reading of a view's key, so every view shares one",
+       [
+         {"do: {A.key(r), view})", "do: {1, view})"}
+       ], "in two: "}
+    ]
+  end
+
+  defp since_controls do
+    header("since-controls: `swap-audit since` on edited copies of this script")
+    base = A.load()
+
+    rows =
+      for {_, {:ok, doc}} <- base.records, s <- doc["sections"], r <- s["rows"], do: %{row: r}
+
+    # The two conditions, on the committed rows and views and on one plant each.
+    check(
+      "C0 the committed rows and views meet both conditions",
+      {shared_test_names(rows), keys_in_two_views(base.views)} == {[], []}
+    )
+
+    %{row: %{"member" => member} = row} = Enum.find(rows, &is_binary(&1.row["member"]))
+    [_, test] = String.split(member, "/", parts: 2)
+    other = %{row: %{row | "member" => "Planted.Module/" <> test}}
+
+    check(
+      "C1 a row in another module with the same test name is found",
+      match?([{^test, [_, _]}], shared_test_names([other | rows]))
+    )
+
+    [{v1, {:ok, %{"rows" => [r | _]}}} | _] =
+      for {_, {:ok, %{"rows" => [_ | _]}}} = v <- base.views, do: v
+
+    v2 = base.views |> Map.keys() |> Enum.find(&(&1 != v1))
+    {:ok, doc} = base.views[v2]
+    key = A.key(r)
+    planted = Map.put(base.views, v2, {:ok, %{doc | "rows" => [r | doc["rows"]]}})
+
+    check(
+      "C2 a key in a second view is found",
+      match?([{^key, [_, _]}], keys_in_two_views(planted))
+    )
+
+    source = File.read!(__ENV__.file)
+    guard = "alias MCP.Conformance.Adjudications, as: A"
+    moved = String.replace(source, guard, "alias MCP.Conformance.Other, as: A")
+    check("C3 the guard's module changed is found", changed_parts(source, moved) == [:"alias A"])
+
+    dir = Path.join(System.tmp_dir!(), "since_controls_#{System.pid()}")
+    File.mkdir_p!(dir)
+
+    results =
+      since_table()
+      |> Task.async_stream(&since_copy(dir, source, &1), max_concurrency: 4, timeout: :infinity)
+      |> Enum.map(fn {:ok, r} -> r end)
+
+    File.rm_rf!(dir)
+
+    for {label, ok?, out} <- results,
+        do: check(label, ok?, out |> String.split("\n") |> Enum.take(-10))
+  end
+
+  defp since_copy(dir, source, {id, what, edits, want}) do
+    copy = Path.join(dir, "#{id}.exs")
+
+    edited =
+      Enum.reduce(edits, source, fn {from, to}, acc ->
+        # The table above holds each text too, so the first is the code only when it is
+        # above the table; both are checked by what the run then says.
+        true = String.contains?(acc, from)
+        String.replace(acc, from, to, global: false)
+      end)
+
+    File.write!(copy, edited)
+    {head, 0} = git(["rev-parse", "HEAD"])
+
+    {out, status} =
+      System.cmd("mix", ["run", copy, "swap-audit", "since", String.trim(head)],
+        stderr_to_stdout: true
+      )
+
+    passed = status == 0 and out =~ "PASS swap-audit since"
+
+    case want do
+      nil ->
+        {"#{id} #{what} edited: passes (exit #{status})", passed, out}
+
+      :unrelated ->
+        {"#{id} #{what} edited: passes (exit #{status})", passed and out =~ "swap-audit, edited",
+         out}
+
+      why ->
+        {"#{id} #{what} edited: refused, #{inspect(why)} (exit #{status})",
+         status == 1 and out =~ why and not passed, out}
+    end
   end
 
   # --- harness -----------------------------------------------------------------------

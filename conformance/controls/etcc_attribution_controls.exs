@@ -792,6 +792,12 @@ defmodule ETCCAttributionControls do
         |> Enum.sum()
 
       IO.puts("    disagreements NOT of the form (proxy abstains, file decides): #{crossing}")
+
+      # The closing note's two claims: STRICT has none of these, LOOSE has some.
+      unless reading == :strict == (crossing == 0) do
+        IO.puts("\n  §1(b) NO LONGER HOLDS: it must be 0 for STRICT, above 0 for LOOSE.")
+        System.halt(1)
+      end
     end
 
     IO.puts("""

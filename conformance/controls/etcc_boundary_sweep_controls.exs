@@ -195,12 +195,11 @@ defmodule ETCCBoundarySweepControls do
     # MUTATION — the predicate must be able to fire on this very population.
     {e, line} = hd(pairs)
     drifted = Map.put(e, "to", e["to"] <> "ZZ")
+    detected = Sweep.render_prose(drifted) != line
 
-    IO.puts(
-      "  mutation control: a drifted TO is detected: #{Sweep.render_prose(drifted) != line}"
-    )
+    IO.puts("  mutation control: a drifted TO is detected: #{detected}")
 
-    if bad != [] do
+    if bad != [] or not detected do
       for {e2, line2} <- Enum.take(bad, 3) do
         IO.puts("    prose    #{inspect(line2)}")
         IO.puts("    rendered #{inspect(Sweep.render_prose(e2))}")
@@ -2523,3 +2522,8 @@ defmodule ETCCBoundarySweepControls do
 end
 
 ETCCBoundarySweepControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED etcc_boundary_sweep_controls: ran to its end")

@@ -913,7 +913,7 @@ defmodule CrosswalkFalsificationControls do
 
     mpath = write_tmp("manifest", patched_manifest)
     dpath = write_tmp("denominator", patched_denominator)
-    paths = Enum.map(docs, fn {n, doc} -> write_tmp(Path.basename(n), doc) end)
+    paths = Enum.map(docs, fn {n, doc} -> write_edges(n, doc) end)
     out = tmp("green-oc")
 
     try do
@@ -930,7 +930,7 @@ defmodule CrosswalkFalsificationControls do
 
       {length(shared), moved}
     after
-      Enum.each([mpath, dpath, out | paths], &File.rm/1)
+      Enum.each([mpath, dpath, out | paths], &rm_edges/1)
     end
   end
 
@@ -1474,10 +1474,10 @@ defmodule CrosswalkFalsificationControls do
           {"G15  the declared counts lie", "G15b —",
            put_in(edges, ["the_population_this_file_declares", "members"], 46)}
         ] do
-      path = write_tmp("edges", doc)
+      path = write_edges(@client_edges, doc)
       o = tmp("exit-mutated")
       {output, c} = os_run(o, ["--edges", path])
-      File.rm(path)
+      rm_edges(path)
 
       cause =
         output
@@ -1602,26 +1602,26 @@ defmodule CrosswalkFalsificationControls do
   # === plumbing =============================================================
 
   defp build(doc, overrides \\ []) do
-    path = write_tmp("edges", doc)
+    path = write_edges(@client_edges, doc)
     out = tmp("mutated")
 
     try do
       crosswalk(out, Keyword.put(overrides, :edges, path))
     after
-      File.rm(path)
+      rm_edges(path)
       File.rm(out)
     end
   end
 
   defp regenerate(docs) when is_map(docs) do
-    paths = Enum.map(docs, fn {name, doc} -> write_tmp(Path.basename(name), doc) end)
+    paths = Enum.map(docs, fn {name, doc} -> write_edges(name, doc) end)
     out = tmp("regenerated")
 
     try do
       crosswalk(out, edges: paths)
       read(out)
     after
-      Enum.each(paths, &File.rm/1)
+      Enum.each(paths, &rm_edges/1)
       File.rm(out)
     end
   end
@@ -1744,6 +1744,25 @@ defmodule CrosswalkFalsificationControls do
     path
   end
 
+  # G30's dated limb pins a record by its edges file's BASENAME (MES-234), so a mutated copy
+  # keeps the committed name and is made unique by its DIRECTORY. A renamed copy is refused
+  # `dated_not_pinned` for its name, which is not the defect a case planted (MES-259).
+  defp write_edges(committed_path, doc) do
+    dir = Path.join(System.tmp_dir!(), "mes99-edges-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+    path = Path.join(dir, Path.basename(committed_path))
+    File.write!(path, Jason.encode!(doc))
+    path
+  end
+
+  # Removes the copy and the directory made for it. A path `write_edges/2` did not make has
+  # no such directory, so only the file goes.
+  defp rm_edges(path) do
+    File.rm(path)
+    dir = Path.dirname(path)
+    if String.starts_with?(Path.basename(dir), "mes99-edges-"), do: File.rmdir(dir)
+  end
+
   defp read(path), do: path |> File.read!() |> Jason.decode!()
   defp sha(bin), do: :crypto.hash(:sha256, bin) |> Base.encode16(case: :lower)
   defp first_line(msg), do: msg |> String.split("\n") |> Enum.reject(&(&1 == "")) |> hd()
@@ -1751,3 +1770,8 @@ defmodule CrosswalkFalsificationControls do
 end
 
 CrosswalkFalsificationControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED crosswalk_falsification_controls: ran to its end")

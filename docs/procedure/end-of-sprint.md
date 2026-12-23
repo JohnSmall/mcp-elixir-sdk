@@ -6,7 +6,7 @@
 > the push rule (D8) is `docs/procedure/publication.md`. **One content change, MES-177 AC7:**
 > step 4's sweep cost ("~22 s per mutation cycle × 50 directions … 25–30 minutes", and "a
 > 25–30 minute gate") is replaced by the figure measured on MES-174. **Step 6 was added by
-> MES-240** after the move; it is not part of the moved text.
+> MES-240** and **step 7 by MES-259** after the move; neither is part of the moved text.
 
 **Runs in the gap between sprints — after the last ticket is Done, before the next
 sprint's first dispatch. PM-owned.** Seats run strict-sequentially, so at a sprint
@@ -227,6 +227,80 @@ moment an advisory can be acted on without disrupting anything.
      link planted during the capture is refused, and a link at the final name is
      replaced, not followed. What is left is a component of that already-resolved real
      directory being replaced by a symlink between the second check and the rename.
+
+7. **Control sweep** (added by MES-259). At the sprint's final tip, run the control scripts
+   in `conformance/controls/`, each mode on the list `controls_sweep.json` there:
+
+   ```bash
+   /usr/bin/env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 /bin/bash --norc --noprofile \
+     -c 'mix conformance.controls_sweep'
+   ```
+
+   No gate runs these scripts. A control that nothing runs goes red and nobody sees it: six
+   were red at `103a0e7`, the first of them since MES-161. The task refuses to start with an
+   `EMFA_*` name set, on a dirty tree, or without `node`, `python3` and the pinned harness
+   build. Add `--cores N` when something else is using the host. How it isolates the runs,
+   and its options, are in `mix help conformance.controls_sweep`.
+
+   **A sweep is clean only with exit 0 and the summary line `controls-sweep: COMPLETE at
+   ...`, both.** Then each run on the list is in one of the first three classes below. Exit 0
+   alone does not say it: Erlang decides what Ctrl-C (SIGINT) does, and a sweep ended that way
+   exits 0 without the line. SIGTERM, SIGHUP and SIGQUIT exit 3 once the task has started. The
+   summary puts each run in one class. What the PM does with each:
+
+   | Class | Meaning | What to do |
+   |---|---|---|
+   | `PASS` | exit 0 and the script's own closing line | nothing |
+   | `EXPECTED NON-ZERO` | a mode whose job is to exit non-zero, and it did | nothing |
+   | `KNOWN RED` | the recorded exit status and failure lines, owned by a ticket | check that the ticket is still open and planned |
+   | `FAIL` | anything else that ran to an end | a **Jira ticket** in the next sprint. Not fixed in place |
+   | `NOT RUN` | killed, stopped, out of time, or never started | `--resume DIR`, and find out why. Never read as a pass |
+
+   - **A run that failed and passed when it was run again still gets a ticket.** After
+     `--resume DIR --only NAME` the sweep can end COMPLETE with exit 0; the summary then
+     prints `run again; before: fail ...` beside that run. Look for it.
+   - **A new `KNOWN RED` entry needs an owning ticket and a mask**, and gate 5 refuses one
+     without either.
+     The entry (`known_red` in `conformance/controls/controls_sweep.json`) records the exit
+     status and the lines that say what failed. A run that differs in either is a `FAIL`; other
+     output is not compared. The script runs a second time with the recorded members masked,
+     and that run must pass. A known red that starts to pass is a `FAIL` too, so the ticket
+     that repairs it also removes the entry.
+   - **`swap-audit` runs `since` the last audited commit**, which is
+     `swap_audit.last_audited_commit` in the same file. After a sweep in which that run
+     passed, set it to the commit the sweep printed. While it is null the run is `NOT RUN`.
+     It refuses, and so is a `FAIL`, when one of the inputs it compares changed since that
+     commit, or when two rows no longer meet its conditions. The script's header names both,
+     and what it does not compare. An edit to the script's `@swap_*` lists or to the comparison
+     is not refused: it needs the full audit too, or a reviewer who knows the comparison. When
+     it refuses, run the full audit: `mix run
+     conformance/controls/adjudications_controls.exs swap-audit`, about 4.4 hours at 16
+     cores (estimated on MES-259 from a sample of 240 of 71,631 pairs).
+   - **Never skipped, and it has no applicability rule.** A control goes stale when what it
+     reads changes, and that can be any file.
+   - **Record it in `docs/sprint_{N}_issues.md`, including a clean one**: the command, the
+     summary's last line, the exit status, and every `KNOWN RED` with its ticket.
+   - **Cost:** 66 minutes at 20 cores, unattended: the first full sweep, 143 runs at
+     `33b0c0f`, measured on MES-259.
+   - **A sweep that is killed or stopped by a signal** takes its scripts down with it and
+     leaves its worktrees. What each signal does is in the task's help. The
+     next sweep names the directory. `--resume DIR` finishes that sweep at the same commit;
+     `--clean DIR` removes its worktrees and keeps its logs. Neither uses `--force`.
+   - **Run no gate 7 on the host while it runs.** `oc_gate_controls` starts the conformance
+     server on port 3001, and so does `mix conformance.oc_gate`: side by side, one can
+     measure the other's server. The sweep does not overlap two runs that name the same
+     `port` in the list, and reports a run `NOT RUN` when something else holds its port at
+     the start. It does not see a gate 7 that starts later.
+   - **Between boundaries no gate runs these scripts.** A break can show up to a sprint late.
+     Gate 5 compares the list with the files in the directory and with the modes it reads from
+     each script's code (`test/conformance/controls_sweep_test.exs`), so a new script that is
+     not on the list is red there. For modes it follows the usual ways to write them, and is
+     red for the other ways it recognises. A way nobody thought of could still leave a mode out
+     unseen: the doc of `ControlsSweep.modes/1` says what it follows. When you add a mode, look
+     for it in the list yourself.
+   - **Controls:** `mix run conformance/controls/controls_sweep_controls.exs all` shows the
+     sweep refusing or going non-zero for the cases in its header, and stops one mid-run with
+     SIGKILL, SIGTERM, SIGHUP, SIGQUIT and SIGINT.
 
 **Relationship to release.** A release only ever follows a completed sprint — never
 mid-sprint. So this sweep is always upstream of any release, and no release can ship

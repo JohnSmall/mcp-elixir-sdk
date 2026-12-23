@@ -582,7 +582,7 @@ defmodule CrosswalkControls do
     halt_unless(length(dropped["rows"]) == length(src["rows"]) - 1)
 
     att_path = write_tmp("attribution-g24-drop", dropped)
-    paths = Enum.map(@all_edges, &write_tmp("edges-g24-drop", retarget(read(&1), att_path)))
+    paths = Enum.map(@all_edges, &write_edges(&1, retarget(read(&1), att_path)))
 
     IO.puts("\n  DISCRIMINATE  the CONVERSE — one ATTRIBUTION row dropped, register untouched:")
     IO.puts("                #{dropped_key}")
@@ -591,7 +591,7 @@ defmodule CrosswalkControls do
       try do
         os_crosswalk(tmp("g24-drop"), attribution: att_path, edges: paths)
       after
-        Enum.each([att_path | paths], &File.rm/1)
+        Enum.each([att_path | paths], &rm_edges/1)
       end
 
     fired =
@@ -2335,12 +2335,12 @@ defmodule CrosswalkControls do
       "G17  the same edges FILE given to --edges twice",
       "the same edges file was given twice",
       fn ->
-        path = write_tmp("same", client)
+        path = write_edges(@client_edges, client)
 
         try do
           run_crosswalk(tmp("same-twice"), edges: [path, path])
         after
-          File.rm(path)
+          rm_edges(path)
         end
       end
     )
@@ -2760,14 +2760,14 @@ defmodule CrosswalkControls do
   # a property about its ABSENCE cannot be produced by editing one file.
   defp run_three_to(client, server, resid, out) do
     paths =
-      Enum.map([{"client", client}, {"server", server}, {"resid", resid}], fn {stem, doc} ->
-        write_tmp(stem, doc)
+      Enum.map([{@client_edges, client}, {@server_edges, server}, {@edges, resid}], fn {slot, doc} ->
+        write_edges(slot, doc)
       end)
 
     try do
       run_crosswalk(out, edges: paths)
     after
-      Enum.each(paths, &File.rm/1)
+      Enum.each(paths, &rm_edges/1)
     end
   end
 
@@ -2823,13 +2823,13 @@ defmodule CrosswalkControls do
   # The mutated CLIENT file plus the untouched SERVER and residual ones — the
   # real three-file shape the committed artefact is built from.
   defp build_edges(doc, overrides \\ []) do
-    path = write_tmp("edges", doc)
+    path = write_edges(@client_edges, doc)
     out = tmp("mutated")
 
     try do
       run_crosswalk(out, Keyword.merge([edges: [path, @server_edges, @edges]], overrides))
     after
-      File.rm(path)
+      rm_edges(path)
       File.rm(out)
     end
   end
@@ -2840,13 +2840,13 @@ defmodule CrosswalkControls do
   # decode; the mutated file takes the server slot and the other two are the
   # committed ones.
   defp build_server_edges(doc) do
-    path = write_tmp("server-edges", doc)
+    path = write_edges(@server_edges, doc)
     out = tmp("mutated-server")
 
     try do
       run_crosswalk(out, edges: [@client_edges, path, @edges])
     after
-      File.rm(path)
+      rm_edges(path)
       File.rm(out)
     end
   end
@@ -2856,13 +2856,13 @@ defmodule CrosswalkControls do
   # beside each other and a positional index at the call site would be something
   # a reader has to decode.
   defp build_base_edges(doc) do
-    path = write_tmp("base-edges", doc)
+    path = write_edges(@edges, doc)
     out = tmp("mutated-base")
 
     try do
       run_crosswalk(out, edges: [@client_edges, @server_edges, path])
     after
-      File.rm(path)
+      rm_edges(path)
       File.rm(out)
     end
   end
@@ -3577,7 +3577,7 @@ defmodule CrosswalkControls do
     # The only semantic difference between this pair and the committed one is
     # the single planted row.
     attr_path = write_tmp("attribution-cg9", mutated)
-    edges_path = write_tmp("edges-cg9", retarget(client, attr_path))
+    edges_path = write_edges(@client_edges, retarget(client, attr_path))
 
     try do
       os_refuses(
@@ -3589,7 +3589,7 @@ defmodule CrosswalkControls do
       )
     after
       File.rm(attr_path)
-      File.rm(edges_path)
+      rm_edges(edges_path)
     end
 
     verdict(
@@ -3682,9 +3682,9 @@ defmodule CrosswalkControls do
     # which is what this control measured on its first run. Retargeting all
     # three makes the probe independent of file order.
     srv_attr_path = write_tmp("attribution-m22", srv_mutated)
-    srv_edges_path = write_tmp("edges-m22", retarget(srv, srv_attr_path))
-    cli_edges_path = write_tmp("client-edges-m22", retarget(client, srv_attr_path))
-    base_edges_path = write_tmp("base-edges-m22", retarget(read(@edges), srv_attr_path))
+    srv_edges_path = write_edges(@server_edges, retarget(srv, srv_attr_path))
+    cli_edges_path = write_edges(@client_edges, retarget(client, srv_attr_path))
+    base_edges_path = write_edges(@edges, retarget(read(@edges), srv_attr_path))
 
     try do
       os_refuses(
@@ -3698,7 +3698,7 @@ defmodule CrosswalkControls do
         end
       )
     after
-      Enum.each([srv_attr_path, srv_edges_path, cli_edges_path, base_edges_path], &File.rm/1)
+      Enum.each([srv_attr_path, srv_edges_path, cli_edges_path, base_edges_path], &rm_edges/1)
     end
 
     verdict(
@@ -3840,9 +3840,9 @@ defmodule CrosswalkControls do
     halt_unless(length(nd_leg_only) == nd_members + 1)
 
     nd_attr_path = write_tmp("attribution-m10", nd_mutated)
-    nd_edges_path = write_tmp("edges-m10", retarget(nd, nd_attr_path))
-    nd_cli_path = write_tmp("client-edges-m10", retarget(client, nd_attr_path))
-    nd_srv_path = write_tmp("server-edges-m10", retarget(srv, nd_attr_path))
+    nd_edges_path = write_edges(@edges, retarget(nd, nd_attr_path))
+    nd_cli_path = write_edges(@client_edges, retarget(client, nd_attr_path))
+    nd_srv_path = write_edges(@server_edges, retarget(srv, nd_attr_path))
 
     try do
       os_refuses(
@@ -3856,7 +3856,7 @@ defmodule CrosswalkControls do
         end
       )
     after
-      Enum.each([nd_attr_path, nd_edges_path, nd_cli_path, nd_srv_path], &File.rm/1)
+      Enum.each([nd_attr_path, nd_edges_path, nd_cli_path, nd_srv_path], &rm_edges/1)
     end
 
     verdict(
@@ -3947,14 +3947,14 @@ defmodule CrosswalkControls do
       |> Map.delete("leg_note")
       |> Map.delete("the_sub_populations_this_file_records")
 
-    stripped_path = write_tmp("base-edges-noleg", stripped)
+    stripped_path = write_edges(@edges, stripped)
     stripped_out = tmp("noleg")
 
     {noleg_text, noleg_status} =
       try do
         os_crosswalk(stripped_out, edges: [@client_edges, @server_edges, stripped_path])
       after
-        File.rm(stripped_path)
+        rm_edges(stripped_path)
       end
 
     IO.puts("\n  NOT ASSERTED  `leg` and its sub-populations stripped from a copy of #{@edges}:")
@@ -4845,6 +4845,25 @@ defmodule CrosswalkControls do
     path
   end
 
+  # G30's dated limb pins a record by its edges file's BASENAME (MES-234), so a mutated copy
+  # keeps the committed name and is made unique by its DIRECTORY. A renamed copy is refused
+  # `dated_not_pinned` for its name, which is not the defect a case planted (MES-259).
+  defp write_edges(committed_path, doc) do
+    dir = Path.join(System.tmp_dir!(), "mes97-edges-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+    path = Path.join(dir, Path.basename(committed_path))
+    File.write!(path, Jason.encode!(doc))
+    path
+  end
+
+  # Removes the copy and the directory made for it. A path `write_edges/2` did not make has
+  # no such directory, so only the file goes.
+  defp rm_edges(path) do
+    File.rm(path)
+    dir = Path.dirname(path)
+    if String.starts_with?(Path.basename(dir), "mes97-edges-"), do: File.rmdir(dir)
+  end
+
   defp read(path), do: path |> File.read!() |> Jason.decode!()
   defp md5(bin), do: :crypto.hash(:md5, bin) |> Base.encode16(case: :lower)
   defp first_line(msg), do: msg |> String.split("\n") |> hd()
@@ -4852,3 +4871,8 @@ defmodule CrosswalkControls do
 end
 
 CrosswalkControls.run(System.argv())
+
+# The sprint-end sweep reads this line as "ran to its end": an exit status of 0 alone does not
+# say that. A mode whose check halts does not reach it. One whose check prints FAIL and goes on
+# does, and the sweep fails it for that FAIL line.
+IO.puts("\nCLOSED crosswalk_controls: ran to its end")

@@ -4,7 +4,7 @@
 #     mix run conformance/controls/exunit_rows_controls.exs states
 #     mix run conformance/controls/exunit_rows_controls.exs flip
 #     mix run conformance/controls/exunit_rows_controls.exs reconcile
-#     mix run conformance/controls/exunit_rows_controls.exs sweep [seeds]
+#     mix run conformance/controls/exunit_rows_controls.exs sweep [seeds [from <seed>]]
 #     mix run conformance/controls/exunit_rows_controls.exs exit
 #     mix run conformance/controls/exunit_rows_controls.exs all
 #
@@ -25,7 +25,11 @@
 #                   the run.
 #   * `reconcile` — AC1. The row count against ExUnit's OWN summary, per test
 #                   type, on the full suite.
-#   * `sweep`     — AC5. Row content across ~20 seeds.
+#   * `sweep`     — AC5. Row content across ~20 seeds. `sweep 5 from 10` runs
+#                   seeds 10-14, so the 20 can be split and run side by side.
+#                   Each part shows ONE md5 for its own seeds only: whoever
+#                   splits it must also compare the parts' md5s with each other,
+#                   as `mix conformance.controls_sweep` does (MES-259).
 #   * `exit`      — MES-228. A test process, and a `setup_all` process, that
 #                   DIE because a linked process crashed: ExUnit's
 #                   `{:EXIT, pid}` failure kind. Before MES-228 that kind
@@ -47,6 +51,7 @@
 # The fixtures are committed files outside `test_paths`. The tree is checked
 # with `git status --porcelain` before and after every subcommand anyway: an
 # assurance that nothing was mutated is worth less than a measurement of it.
+# A tree that changed exits non-zero.
 defmodule ExUnitRowsControls do
   alias MCP.Conformance.ExUnitRows
 
@@ -91,6 +96,7 @@ defmodule ExUnitRowsControls do
         ["reconcile"] -> reconcile()
         ["sweep"] -> sweep(@default_seeds)
         ["sweep", n] -> sweep(String.to_integer(n))
+        ["sweep", n, "from", k] -> sweep(String.to_integer(n), String.to_integer(k))
         ["exit"] -> exit_kind()
         ["all"] -> all()
         _ -> usage()
@@ -98,10 +104,15 @@ defmodule ExUnitRowsControls do
     after
       tree_check!(before)
     end
+
+    # Said above, also on the way out of a crash; here it decides the exit status.
+    if tree_state() != before, do: System.halt(1)
   end
 
   defp usage do
-    IO.puts("usage: mix run #{__ENV__.file} states|flip|reconcile|sweep [seeds]|exit|all")
+    IO.puts(
+      "usage: mix run #{__ENV__.file} states|flip|reconcile|sweep [seeds [from <seed>]]|exit|all"
+    )
   end
 
   defp all do
@@ -257,21 +268,23 @@ defmodule ExUnitRowsControls do
       )
     end
 
-    print_cross_check(artefact)
-    IO.puts("key_collisions: #{inspect(artefact["run"]["key_collisions"])}")
-    IO.puts("complete: #{artefact["run"]["complete"]}")
-
+    run = artefact["run"]
+    IO.puts("\nkey_collisions: #{inspect(run["key_collisions"])}")
+    IO.puts("complete: #{run["complete"]}")
     unless result["ok"], do: halt("reconciliation disagreed")
+    if run["key_collisions"] != [], do: halt("two tests share a key")
+    if run["complete"] != true, do: halt("the capture is not complete")
+    print_cross_check(artefact)
     IO.puts("\nreconciliation: OK")
   end
 
   # --- AC5: row content across seeds ----------------------------------------
 
-  defp sweep(seeds) do
-    section("SWEEP — row CONTENT across #{seeds} seeds (AC5)")
+  defp sweep(seeds, from \\ 0) do
+    section("SWEEP — row CONTENT across #{seeds} seeds from #{from} (AC5)")
 
     results =
-      for seed <- 0..(seeds - 1) do
+      for seed <- from..(from + seeds - 1)//1 do
         {_out, artefact} = capture([], ["--seed", to_string(seed)])
         {seed, ExUnitRows.rows_md5(artefact["rows"]), artefact["run"]}
       end
@@ -398,6 +411,8 @@ defmodule ExUnitRowsControls do
     IO.puts(
       "  re-derived here: #{if derived == t, do: "identical", else: "DIFFERS — #{inspect(derived)}"}"
     )
+
+    if derived != t, do: halt("the artefact's totals are not the totals of its rows")
   end
 
   # The second witness. Its MEMBERSHIP is established here rather than
@@ -424,6 +439,9 @@ defmodule ExUnitRowsControls do
     IO.puts("  rows passed/failed/invalid           #{in_list}")
     IO.puts("  rows excluded/skipped                #{not_in_list}  <- absent from those lists")
     IO.puts("  disagreements                        #{inspect(cc["disagreements"])}")
+
+    if cc["disagreements"] != [],
+      do: halt("the module_finished lists disagree with the rows")
   end
 
   defp summary_line(out) do
