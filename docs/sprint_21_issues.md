@@ -38,6 +38,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 | version | ticket | commit | note |
 |---------|--------|--------|------|
 | `2.0.0-dev.133` | MES-221 | `e630e33` | Approved at `475b0ad`; one correction round for a CHANGELOG claim; approved at `bd72b55`. Also closes MES-42 |
+| `2.0.0-dev.134` | MES-259 | `ea4c4ef` | Approved at `47a4cc0` after five correction rounds, one of them before review. Full control sweep at `17a4d82`: 145 runs, 57 min, 0 fail, 4 known red. MES-264 and MES-265 filed |
 
 ## Findings
 
@@ -54,7 +55,7 @@ SIGTERM exits 0, so the exit code alone does not show that it finished. The deta
 **S21-3. `adjudications_controls swap-audit` has no result at main.** It is quadratic in the committed
 rows: 71,631 pairs now, against the 9,453 in its header. At the rate measured on a 64-pair sample
 (8-way, loaded host) a full run is about 12.7 hours, so the PM stopped it after 88 minutes. MES-259
-decides what a sprint-end sweep runs instead.
+decides what a sprint-end sweep runs instead. **Later result:** a pass at `103a0e7`, see S21-11.
 
 **S21-4. MES-42 is closed by MES-221.** MES-42 (raised 2026-08-20, never in a sprint) owned the same
 crash and asked for every response clause to be enumerated. MES-221 did that: 18 calls and 486
@@ -69,3 +70,35 @@ members aside by name, until MES-244 re-points the script.
 
 **S21-6. Two backlog populations were understated.** MES-243 and MES-244 say 198 members. It was 199 at
 `f661ceb`, by test name, and is 202 at `e630e33`. Both tickets carry a note.
+
+**S21-7. The first red control dates from MES-161, not from MES-234.** CODE_CREATOR bisected each
+script. The three crosswalk scripts went red at `bb68d9f` (MES-161) and stayed red under the dated
+limb of `017fe10` (MES-234). `adjudications` anchors hid a second stale case, M4, behind its first
+(`58cb0c0`, then `810f6c6`). `etcc_tags` has been red since `7ca2b07`. Five are repaired by MES-259;
+`etcc_tags` is a recorded known red until MES-245.
+
+**S21-8. The first runner read every process's environment.** Its search for leftover children opened
+`/proc/*/environ`, against the rule adopted in Sprint 16 (pid and comm only). It printed process ids
+and no value. The PM's dispatch had not repeated the rule. The runner now uses pid, state and parent
+only. CODE_CREATOR also reported three looks by hand outside the rule. The rule now goes in every
+dispatch, not only in review briefs.
+
+**S21-9. A runner that classes failures needs its own review for false passes.** The review of MES-259
+took five correction rounds, all for the runner and its text, none for the repairs. A sweep
+stopped by SIGTERM exited 0. Two control modes printed a false verdict and passed, and a census of
+135 runs found the same in seven more scripts. The sweep already caught four of those by their FAIL
+line (MES-264, backlog); three were fixed. `swap-audit since` did not see a change to its own
+exchange rule. A new mode could be left off the list with gate 5 green.
+
+**S21-10. Suites run side by side need a TMPDIR each.** Some tests name their temporary directory with
+`System.unique_integer/1`, which repeats across VMs. Five suites that shared one TMPDIR gave two
+false failures on each of three seeds. ExUnit's own `tmp_dir` is a fixed path in the checkout, so each suite
+also needs its own checkout. Seed sweeps must do both.
+
+**S21-11. `swap-audit` passes at `103a0e7`, but its full run could not end by itself.** It finished
+71,630 of 71,631 pairs. One `git` child had never reported its exit, and the task stream has no time
+limit, so the run waited, silent and idle, until the PM looked. The PM took the finished results from a
+crash dump, audited the missing pair, and ran the script's own final checks: 585 CLEAN pairs, equal to
+the committed fixture. As a check on the dump, 1,585 pairs were audited again and all agreed. So the
+last audited commit in `controls_sweep.json` rests on a result. MES-265 (backlog) adds a time limit and
+progress output. A long run needs a watcher that checks CPU use, not only the end of its log.
