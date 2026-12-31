@@ -42,6 +42,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 | `2.0.0-dev.134` | MES-259 | `ea4c4ef` | Approved at `47a4cc0` after five correction rounds, one of them before review. Full control sweep at `17a4d82`: 145 runs, 57 min, 0 fail, 4 known red. MES-264 and MES-265 filed |
 | `2.0.0-dev.135` | MES-256 | `cc85905` | Approved at `c9355a3`, no correction round. Gate 5 runs the 5 mutation and 16 guard cases. NB-1 and NB-2 (wording) go to MES-257. MES-266 filed |
 | `2.0.0-dev.136` | MES-257 | `cc10045` | Approved at `f35d8a3`, no correction round. Also fixes a `--keep` crash that was not in the ticket (S21-15). NB-1 to NB-4 go to MES-260 |
+| `2.0.0-dev.137` | MES-260 | `d00ac8d` | Approved at `ce0b38f`, no correction round. Takes in the four MES-257 review notes and the signal fix (S21-17). MES-267 filed; F1 to F3 go to it |
 
 ## Findings
 
@@ -131,3 +132,19 @@ CODE_CREATOR met it while listing the exits for the `/tmp` leak. MES-257 makes i
 bytes FF FE, and `Mix.shell/0` raises on bytes that are not UTF-8. The fake transcripts in the new
 controls were clean text, so only the real capture in the `live` mode showed the crash, before
 anything was committed. The fakes now carry those bytes.
+
+**S21-17. Stopping a drift task looked like success.** At `a2f6439`, SIGTERM or SIGQUIT to either drift
+task gave exit 0 and no verdict line. The MES-257 review saw it for SIGTERM, and MES-259 had fixed the same
+fault in the control sweep. MES-260 makes both, and SIGHUP, exit 3 with a STOPPED line. Ctrl-C can
+still exit 0, because Erlang does not let a program trap it. The `mix test` that the task started
+runs on for about two to three minutes after a stop.
+
+**S21-18. Most control scripts can share a temporary path with another run.** `System.unique_integer/1`
+repeats across VMs: six fresh VMs gave 2562 four times. MES-260 reproduced the collision in both
+drift scripts and moved them to one shared module. By reading, 18 more scripts have the pattern:
+MES-267 (backlog). The control sweep gives each run its own TMPDIR, so runs started by hand are
+the ones at risk.
+
+**S21-19. A control can test the parts and miss the function that callers use.** The new controls for
+the shared module call its two helpers and not `dir!/1`. The reviewer put the old defect back in
+`dir!/1` and all 14 cases passed. MES-267 closes this before other scripts move to the module.
