@@ -41,6 +41,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 | `2.0.0-dev.133` | MES-221 | `e630e33` | Approved at `475b0ad`; one correction round for a CHANGELOG claim; approved at `bd72b55`. Also closes MES-42 |
 | `2.0.0-dev.134` | MES-259 | `ea4c4ef` | Approved at `47a4cc0` after five correction rounds, one of them before review. Full control sweep at `17a4d82`: 145 runs, 57 min, 0 fail, 4 known red. MES-264 and MES-265 filed |
 | `2.0.0-dev.135` | MES-256 | `cc85905` | Approved at `c9355a3`, no correction round. Gate 5 runs the 5 mutation and 16 guard cases. NB-1 and NB-2 (wording) go to MES-257. MES-266 filed |
+| `2.0.0-dev.136` | MES-257 | `cc10045` | Approved at `f35d8a3`, no correction round. Also fixes a `--keep` crash that was not in the ticket (S21-15). NB-1 to NB-4 go to MES-260 |
 
 ## Findings
 
@@ -118,5 +119,15 @@ reports 16 other exceptions and exits 1.
 
 **S21-14. A container rebuild removes tools the gates need.** The rebuild before 2026-12-31 put hex back to
 2.5.0, below gate 6's floor, and removed the pinned harness gate 7 needs from `/tmp/conf11`. The PM
-restored both; the harness `dist/index.js` has the pinned sha256. The PO will pin hex 2.5.1 in
-the image. Check both after every rebuild.
+restored both; the harness `dist/index.js` has the pinned sha256. The PO pinned hex 2.5.1 in
+the image the same day: after that rebuild hex was 2.5.1, and only the harness had to be installed
+again. Check both after every rebuild.
+
+**S21-15. `--keep` reported a missing capture as drift.** When the suite wrote no rows file, both drift
+tasks raised while copying it and exited 1, the status that means drift. Nothing covered the case.
+CODE_CREATOR met it while listing the exits for the `/tmp` leak. MES-257 makes it a refusal, exit 2.
+
+**S21-16. Printing the suite's own output can crash the task that prints it.** The suite writes the
+bytes FF FE, and `Mix.shell/0` raises on bytes that are not UTF-8. The fake transcripts in the new
+controls were clean text, so only the real capture in the `live` mode showed the crash, before
+anything was committed. The fakes now carry those bytes.
