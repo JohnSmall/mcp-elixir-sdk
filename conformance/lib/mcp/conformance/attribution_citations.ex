@@ -3,7 +3,8 @@ defmodule MCP.Conformance.AttributionCitations do
   The per-item enumeration predicate for `docs/conformance/etcc-attribution.md`
   (B2b's prose), shared by `conformance/controls/etcc_attribution_controls.exs`
   and by `test/conformance/etcc_attribution_test.exs` so the gate and the control
-  drive **one** implementation.
+  drive **one** implementation. `test/conformance/etcc_attribution_controls_test.exs`
+  runs the control's mutation cases over it in gate 5 (MES-256).
 
   ## What it is for
 

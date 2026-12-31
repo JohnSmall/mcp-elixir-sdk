@@ -3,7 +3,8 @@ defmodule MCP.Conformance.ControlsSweep do
   The decisions of `mix conformance.controls_sweep` (MES-259), apart from the running.
 
   No gate runs the control scripts in `conformance/controls/`, and six of them went red
-  without anybody seeing it. The sweep runs the modes the list names at sprint end
+  without anybody seeing it. (Since MES-256 gate 5 runs one part of one: the mutation and
+  guard cases of `etcc_attribution_controls.exs`.) The sweep runs the modes the list names at sprint end
   (`docs/procedure/end-of-sprint.md` step 7); the list says why it leaves a mode out. This
   module answers three questions for it:
 

@@ -236,7 +236,9 @@ moment an advisory can be acted on without disrupting anything.
      -c 'mix conformance.controls_sweep'
    ```
 
-   No gate runs these scripts. A control that nothing runs goes red and nobody sees it: six
+   No gate runs these scripts, with one exception: gate 5 runs the mutation and guard cases
+   of `etcc_attribution_controls.exs` (MES-256), and this step still runs all its modes.
+   A control that nothing runs goes red and nobody sees it: six
    were red at `103a0e7`, the first of them since MES-161. The task refuses to start with an
    `EMFA_*` name set, on a dirty tree, or without `node`, `python3` and the pinned harness
    build. Add `--cores N` when something else is using the host. How it isolates the runs,
@@ -291,7 +293,8 @@ moment an advisory can be acted on without disrupting anything.
      measure the other's server. The sweep does not overlap two runs that name the same
      `port` in the list, and reports a run `NOT RUN` when something else holds its port at
      the start. It does not see a gate 7 that starts later.
-   - **Between boundaries no gate runs these scripts.** A break can show up to a sprint late.
+   - **Between boundaries no gate runs these scripts**, except the mutation and guard
+     cases of `etcc_attribution_controls.exs`, in gate 5. A break can show up to a sprint late.
      Gate 5 compares the list with the files in the directory and with the modes it reads from
      each script's code (`test/conformance/controls_sweep_test.exs`), so a new script that is
      not on the list is red there. For modes it follows the usual ways to write them, and is

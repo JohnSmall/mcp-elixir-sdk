@@ -39,7 +39,7 @@ is strengthened in the same ticket — §7(7).
 | `conformance/lib/mcp/conformance/attribution_citations.ex` | MES-113's enumeration predicate over THIS file's prose — shared by the control and gate 5 |
 | `docs/conformance/etcc-attribution.json` | the derived enriched register |
 | `conformance/controls/etcc_attribution_controls.exs` | 16 guards each seen to refuse, plus `strip-boundary`, `sweep`, `reproduce`, `proxy`, `figures`, `mutation` |
-| `test/conformance/etcc_attribution_test.exs` | AC5's cross-file test **and MES-113's prose enumeration**, in gate 5 |
+| `test/conformance/etcc_attribution_test.exs` | AC5's cross-file test **and MES-113's prose enumeration**, in gate 5. `etcc_attribution_controls_test.exs` beside it runs the script's `mutation` and `guards` cases there (MES-256) |
 
 ---
 
@@ -896,15 +896,15 @@ row by name, so the one row most likely to be lost cannot be lost silently.
    membership found it and passed. It is now **section-scoped** and a **set
    equality**,
    and `etcc_attribution_controls.exs mutation` shows each strengthening against
-   the predicate it replaced, on the same fixture. It also runs in **gate 5**
-   (`test/conformance/etcc_attribution_test.exs`): the control was a `mix run`
+   the predicate it replaced, on the same fixture. The check also runs in **gate 5**
+   (`test/conformance/etcc_attribution_test.exs`; those mutation cases too, since MES-256): the control was a `mix run`
    script no gate and no end-of-sprint sweep reached, so its red sat unseen from
    2026-08-24 to 2026-09-24.
 
 8. **This file adds tests under `test/conformance/`.** They are out of scope by
    gate 1, so the next regeneration of `docs/conformance/etcc-exunit-rows.json`
    will see 992 + the tests in
-   `test/conformance/etcc_attribution_test.exs`, all out-of-scope. Nothing in this
+   `test/conformance/etcc_attribution_test.exs`, all out-of-scope (and MES-256's, beside it). Nothing in this
    ticket regenerates it, so the committed 992 and B2a's 579/413 split are
    unmoved — stated so a reader can tell expected movement from a finding
    (`etcc-row-key.md` §5.1).

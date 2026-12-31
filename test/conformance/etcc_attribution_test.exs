@@ -14,9 +14,10 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   992 + the tests in this file, all of them out-of-scope. Recorded because
   `etcc-row-key.md` §5.1 asks a reader to tell expected movement from a finding.
 
-  Every other instrument for this register is a control script for exactly this
-  reason (`conformance/controls/etcc_attribution_controls.exs`). AC5 asks for a
-  test in gate 5, so this one file is the deliberate exception.
+  The other instruments for this register are the modes of a control script, for
+  exactly this reason (`conformance/controls/etcc_attribution_controls.exs`). AC5
+  asks for a test in gate 5, so this file is a deliberate exception. The second is
+  `etcc_attribution_controls_test.exs` (MES-256, below).
 
   ## MES-113 — the PROSE joins the exception, and why it had to
 
@@ -43,9 +44,11 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   retirement — guard 29's row-key scheme, extended to this document — is
   MES-125, not this file.
 
-  The control keeps the fixtures and the mutation mode
-  (`etcc_attribution_controls.exs mutation`), which is the ratified split:
-  control script for fixtures and mutation, gate-5 test for decision logic.
+  The control keeps the fixtures and the mutation and guard cases. MES-113 ratified
+  a split: control script for fixtures and mutation, gate-5 test for decision logic.
+  The PO changed it twice (MES-256): gate 5 now also runs the script's mutation cases
+  (ruling of 2026-12-22) and its guard cases (ruling of 2026-12-31), from
+  `test/conformance/etcc_attribution_controls_test.exs`.
   """
   use ExUnit.Case, async: true
 
@@ -85,6 +88,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       """
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the enriched rows carry NO field the register already carries", ctx do
       register_fields = ctx.register["rows"] |> Enum.flat_map(&Map.keys/1) |> MapSet.new()
       enriched_fields = ctx.enriched["rows"] |> Enum.flat_map(&Map.keys/1) |> MapSet.new()
@@ -98,6 +104,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
              "duplicated field(s): #{overlap |> Enum.sort() |> inspect()} — a fact with two homes diverges (S5-31)"
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the join key is the row key VERBATIM — nothing normalised", ctx do
       # etcc-row-key.md §1: `name` carries the test-type prefix AND the describe
       # prefix, and neither is stripped. If either side had normalised, the sets
@@ -119,6 +128,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   end
 
   describe "AC1/AC2 — completeness, with the zeros reported" do
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every member carries a leg from the vocabulary, and a reason", ctx do
       for row <- ctx.enriched["rows"] do
         assert row["leg"] in ETCCAttribution.legs(), "#{row["key"]}: leg #{inspect(row["leg"])}"
@@ -128,6 +140,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every member carries a CG correspondence or an explicit none, with a basis", ctx do
       for row <- ctx.enriched["rows"] do
         assert is_nil(row["cg"]) or row["cg"] in ~w(CG1 CG2 CG3 CG4 CG5 CG6 CG7)
@@ -135,6 +150,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "by_leg and by_cg carry EVERY key, including the zeros", ctx do
       totals = ctx.enriched["totals"]
 
@@ -156,10 +174,16 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   end
 
   describe "totals are DERIVED from rows" do
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the committed totals re-derive from the committed rows", ctx do
       assert ETCCAttribution.derive_totals(ctx.enriched["rows"]) == ctx.enriched["totals"]
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the leg populations partition the member set", ctx do
       totals = ctx.enriched["totals"]
       by_leg = totals["by_leg"]
@@ -172,10 +196,16 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   end
 
   describe "the artefact is what the authored source builds" do
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "rebuilding reproduces the committed bytes", ctx do
       assert ETCCAttribution.build() == ctx.enriched
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the authored source carries only the six attributes B2b establishes", ctx do
       fields = ctx.authored |> Enum.flat_map(&Map.keys/1) |> MapSet.new()
 
@@ -187,12 +217,18 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   end
 
   describe "tokens are addresses under match-relation.md" do
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every oc:none/ token is state 3 — three parts, and no `/` in the native id", ctx do
       for row <- ctx.enriched["rows"], token <- row["tokens"], none_token?(token) do
         assert ["oc:none", _reason, _native] = String.split(token, "/")
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every state-1 token addresses a check in A1's frozen manifest", ctx do
       keys = manifest_keys()
 
@@ -202,6 +238,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "no oc:none/ token resolves as an OC key — the state-3 assertion", ctx do
       keys = manifest_keys()
 
@@ -212,6 +251,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   end
 
   describe "a contradiction names what it contradicts" do
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every contradicts_oc addresses a check in A1's manifest", ctx do
       keys = manifest_keys()
 
@@ -223,6 +265,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "HAZARD 3's worked case survives the join intact", ctx do
       # A member that asserts wire behaviour and DISAGREES with the official
       # suite is still a member. Excluding it would empty bucket 4a by
@@ -244,6 +289,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       %{prose: File.read!(ETCCAttribution.paths().prose)}
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every counted member is cited at its own address in its own section", ctx do
       report = AttributionCitations.audit(ctx.prose, ctx.register, ctx.enriched)
 
@@ -257,6 +305,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       """
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "an enumerating section cites NOTHING but its own members", ctx do
       report = AttributionCitations.audit(ctx.prose, ctx.register, ctx.enriched)
 
@@ -272,6 +323,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       """
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "the unresolvable bare `:NN` residual has not grown", ctx do
       report = AttributionCitations.audit(ctx.prose, ctx.register, ctx.enriched)
 
@@ -284,6 +338,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       """
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "a `:NN` after a non-`.exs` filename is that file's, and binds nothing" do
       # The superseded reader recognised only `.exs` names, so `connection.ex:3`
       # became a bare `:3` bound to the paragraph's `stdio_test.exs` — crediting
@@ -297,6 +354,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       refute Enum.any?(tokens, &(&1.kind == :exs and &1.line == 3))
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "a comma-run continuation still belongs to its paragraph's file" do
       # The narrow refusal above must not take the form §2.4 and §3.3 are
       # written in with it — refusing that would red the document rather than
@@ -310,12 +370,18 @@ defmodule MCP.Conformance.ETCCAttributionTest do
              ]
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "a bare run reaches no further than its own paragraph" do
       tokens = AttributionCitations.tokens("`header_mirror_test.exs:31`\n\n`:133`\n")
 
       assert Enum.map(tokens, &{&1.kind, &1.line}) == [{:exs, 31}, {:unresolvable, 133}]
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "every non-member citation carries a section and a reason" do
       for {{section, {file, line}}, reason} <- AttributionCitations.non_member_citations() do
         assert section =~ ~r/\A§\d/, "#{inspect(section)} is not a section anchor"
@@ -325,6 +391,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
       end
     end
 
+    @tag oc: :none
+    @tag oc_reason:
+           "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
     test "an allowed address is allowed in ITS section only — the key is the occurrence", ctx do
       # MES-94's review falsified the first cut of guard 29's limb B by keying
       # on citation text alone: a live citation appended anywhere returned ok,

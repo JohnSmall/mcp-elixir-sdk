@@ -12,9 +12,14 @@
 # under `test/mcp/` would add members to the population this register attributes,
 # and one under `test/conformance/` would move MES-83's 992-row artefact. An
 # instrument that changes its own denominator by existing is a perturbation.
-# (`test/conformance/etcc_attribution_test.exs` is the deliberate exception: AC5
-# asks for a cross-file test IN gate 5, and its cost to the denominator is stated
-# there rather than hidden.)
+# (Two files under `test/conformance/` are deliberate exceptions.
+# `etcc_attribution_test.exs`: AC5 asks for a cross-file test IN gate 5, and its
+# cost to the denominator is stated there rather than hidden.
+# `etcc_attribution_controls_test.exs`: gate 5 runs the cases of `mutation` and
+# `guards` below, by two PO rulings (MES-256). 2026-12-22, `mutation`: the mode was
+# broken from MES-229 to MES-246 and no gate showed it. 2026-12-31, `guards`: with
+# every refusal taken out of the builder, `test/conformance` stayed green. No gate
+# runs the other five modes; the end-of-sprint control sweep runs all seven.)
 #
 # `guards` is what makes the rest mean anything: it mutates a copy of the authored
 # source once per fail-closed condition and shows the builder REFUSING. A guard
@@ -50,82 +55,133 @@ defmodule ETCCAttributionControls do
 
   defp guards do
     header("GUARDS — each fail-closed condition, mutated and shown to refuse")
+    results = guard_cases()
 
+    for r <- results do
+      Enum.each(r.lines, &IO.puts/1)
+      if r.broken, do: IO.puts("  DID NOT REFUSE AS RECORDED  #{r.id} — #{r.broken}")
+    end
+
+    refused = Enum.count(results, &is_nil(&1.broken))
+    if refused != length(results), do: System.halt(1)
+    IO.puts("\n  #{refused} of #{length(results)} fail-closed conditions were seen to refuse.")
+  end
+
+  # The cases as data, for the mode above and for gate 5
+  # (`test/conformance/etcc_attribution_controls_test.exs`, MES-256), in the form
+  # `mutation_cases/3` returns. Each case names words its own refusal carries.
+  # Until MES-256 any exception counted, so with git failing the mode printed 16
+  # of 16 when all 16 were the pinned register's refusal to load.
+  def guard_cases do
     authored = read(@paths.authored)
     first = hd(authored)
     with_cg = Enum.find(authored, &(not is_nil(&1["cg"])))
     with_tok = Enum.find(authored, &(&1["tokens"] != []))
     with_contra = Enum.find(authored, &(not is_nil(&1["contradicts_oc"])))
 
-    refuses("1  field disjointness — an authored row also carrying `label`", fn ->
-      build_with(replace(authored, first, Map.put(first, "label", "ET-CC")))
-    end)
+    [
+      refuses(
+        "1  field disjointness — an authored row also carrying `label`",
+        "duplicates register field(s): label.",
+        fn ->
+          build_with(replace(authored, first, Map.put(first, "label", "ET-CC")))
+        end
+      ),
+      refuses(
+        "2  field disjointness — an authored row also carrying `line`",
+        "duplicates register field(s): line.",
+        fn ->
+          build_with(replace(authored, first, Map.put(first, "line", 1)))
+        end
+      ),
+      refuses("3  unknown authored field", "unknown field(s): verdict", fn ->
+        build_with(replace(authored, first, Map.put(first, "verdict", "green")))
+      end),
+      refuses(
+        "4  key-set: a member with NO attribution",
+        "1 ET-CC member(s) carry no attribution",
+        fn ->
+          build_with(List.delete(authored, first))
+        end
+      ),
+      refuses(
+        "5  key-set: an attribution naming a NON-member",
+        "1 attribution(s) name a key that is not",
+        fn ->
+          build_with(authored ++ [Map.put(first, "key", "MCP.NoSuchTest/test nope")])
+        end
+      ),
+      refuses(
+        "6  key VERBATIM — one character changed in an authored key",
+        "1 member(s) unattributed AND 1 attribution(s)",
+        fn ->
+          build_with(
+            replace(authored, first, Map.put(first, "key", mutate_one_char(first["key"])))
+          )
+        end
+      ),
+      refuses(
+        "7  key VERBATIM — the test-type prefix stripped (a normalisation)",
+        "1 member(s) unattributed AND 1 attribution(s)",
+        fn ->
+          stripped = String.replace(first["key"], "/test ", "/", global: false)
+          build_with(replace(authored, first, Map.put(first, "key", stripped)))
+        end
+      ),
+      refuses("8  leg outside the vocabulary", "leg \"both\" is not one of", fn ->
+        build_with(replace(authored, first, Map.put(first, "leg", "both")))
+      end),
+      refuses("9  leg with no reason", "every leg attribution needs a reason", fn ->
+        build_with(replace(authored, first, Map.put(first, "leg_reason", "")))
+      end),
+      refuses("10 cg_basis absent — silence encoding a decision", "cg_basis is missing", fn ->
+        build_with(replace(authored, first, Map.delete(first, "cg_basis")))
+      end),
+      refuses("11 cg outside CG1..CG7", "cg \"CG9\" is not one of", fn ->
+        build_with(replace(authored, with_cg, Map.put(with_cg, "cg", "CG9")))
+      end),
+      refuses(
+        "12 contradicts_oc as a bare flag, naming nothing",
+        "contradicts_oc must name the check",
+        fn ->
+          build_with(replace(authored, with_contra, Map.put(with_contra, "contradicts_oc", true)))
+        end
+      ),
+      refuses(
+        "13 contradicts_oc naming something that is not an OC token",
+        "is not an OC token",
+        fn ->
+          broken = %{"check" => "the initialize one", "note" => "n"}
 
-    refuses("2  field disjointness — an authored row also carrying `line`", fn ->
-      build_with(replace(authored, first, Map.put(first, "line", 1)))
-    end)
-
-    refuses("3  unknown authored field", fn ->
-      build_with(replace(authored, first, Map.put(first, "verdict", "green")))
-    end)
-
-    refuses("4  key-set: a member with NO attribution", fn ->
-      build_with(List.delete(authored, first))
-    end)
-
-    refuses("5  key-set: an attribution naming a NON-member", fn ->
-      build_with(authored ++ [Map.put(first, "key", "MCP.NoSuchTest/test nope")])
-    end)
-
-    refuses("6  key VERBATIM — one character changed in an authored key", fn ->
-      build_with(replace(authored, first, Map.put(first, "key", mutate_one_char(first["key"]))))
-    end)
-
-    refuses("7  key VERBATIM — the test-type prefix stripped (a normalisation)", fn ->
-      stripped = String.replace(first["key"], "/test ", "/", global: false)
-      build_with(replace(authored, first, Map.put(first, "key", stripped)))
-    end)
-
-    refuses("8  leg outside the vocabulary", fn ->
-      build_with(replace(authored, first, Map.put(first, "leg", "both")))
-    end)
-
-    refuses("9  leg with no reason", fn ->
-      build_with(replace(authored, first, Map.put(first, "leg_reason", "")))
-    end)
-
-    refuses("10 cg_basis absent — silence encoding a decision", fn ->
-      build_with(replace(authored, first, Map.delete(first, "cg_basis")))
-    end)
-
-    refuses("11 cg outside CG1..CG7", fn ->
-      build_with(replace(authored, with_cg, Map.put(with_cg, "cg", "CG9")))
-    end)
-
-    refuses("12 contradicts_oc as a bare flag, naming nothing", fn ->
-      build_with(replace(authored, with_contra, Map.put(with_contra, "contradicts_oc", true)))
-    end)
-
-    refuses("13 contradicts_oc naming something that is not an OC token", fn ->
-      broken = %{"check" => "the initialize one", "note" => "n"}
-      build_with(replace(authored, with_contra, Map.put(with_contra, "contradicts_oc", broken)))
-    end)
-
-    refuses("14 a token that is neither an oc: nor an oc:none/ address", fn ->
-      build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", ["CG7"])))
-    end)
-
-    refuses("15 an oc:none/ token whose native id carries a `/` (match-relation §6)", fn ->
-      bad = ["oc:none/no-oc-scenario/CG2/inbound-parse"]
-      build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", bad)))
-    end)
-
-    refuses("16 a token part outside the measured [A-Za-z0-9_-] charset", fn ->
-      bad = ["oc:none/no-oc-scenario/CG2 inbound parse"]
-      build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", bad)))
-    end)
-
-    IO.puts("\n  16 of 16 fail-closed conditions were seen to refuse.")
+          build_with(
+            replace(authored, with_contra, Map.put(with_contra, "contradicts_oc", broken))
+          )
+        end
+      ),
+      refuses(
+        "14 a token that is neither an oc: nor an oc:none/ address",
+        "token \"CG7\" is neither",
+        fn ->
+          build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", ["CG7"])))
+        end
+      ),
+      refuses(
+        "15 an oc:none/ token whose native id carries a `/` (match-relation §6)",
+        "inbound-parse\" is neither",
+        fn ->
+          bad = ["oc:none/no-oc-scenario/CG2/inbound-parse"]
+          build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", bad)))
+        end
+      ),
+      refuses(
+        "16 a token part outside the measured [A-Za-z0-9_-] charset",
+        "has a part outside",
+        fn ->
+          bad = ["oc:none/no-oc-scenario/CG2 inbound parse"]
+          build_with(replace(authored, with_tok, Map.put(with_tok, "tokens", bad)))
+        end
+      )
+    ]
   end
 
   # --- the strip-boundary control -------------------------------------------
@@ -445,8 +501,8 @@ defmodule ETCCAttributionControls do
   #
   #   P  — the delivered tip is GREEN. Without it a check red on everything
   #        would "catch" every mutation below vacuously.
-  #   M1 — a member's address moved in a register copy: that member is then
-  #        cited nowhere, and the enumeration limb must still fire.
+  #   M1 — one more member counted in CG7, in a copy of the artefact: it is
+  #        cited nowhere in §3.3, and the enumeration limb must fire.
   #   M2 — the ONE-DIRECTIONAL hole: a DEAD address added to §3.3. Red under
   #        equality; GREEN under the superseded `members ⊆ cited`.
   #   M3 — the WHOLE-FILE MASK: §3.3's citation of a member that §5 also cites,
@@ -456,42 +512,74 @@ defmodule ETCCAttributionControls do
   #        now; the superseded reader credits it as a §3.3 citation of the
   #        paragraph's `.exs` — which is how `stdio_test.exs:3`, a citation
   #        nobody wrote, entered the population the check reported on.
+  @m4_file "routing_headers_test.exs"
+  @m4_span ~r/`routing_headers_test\.exs:(\d+(?:\s*,\s*\d+)*)`/
+
   defp mutation do
     header("MUTATION — the enumeration check, shown able to fail, and the delta it buys")
 
-    # Pinned (MES-231): B2b is measured over the 281-member register. Removed by MES-243.
-    register = PinnedRegister.decode!()
-    enriched = read(@paths.enriched)
-    prose = File.read!(@paths.prose)
+    results =
+      mutation_cases(File.read!(@paths.prose), read(@paths.register), read(@paths.enriched))
 
-    green?(
+    for r <- results do
+      Enum.each(r.lines, &IO.puts/1)
+      if r.broken, do: IO.puts("  BROKEN CONTROL: #{r.id} — #{r.broken}")
+    end
+
+    behaved = Enum.count(results, &is_nil(&1.broken))
+    if behaved != length(results), do: System.halt(1)
+    IO.puts("\n  #{behaved} of #{length(results)} mutation cases behaved as recorded.")
+  end
+
+  # The cases as data, for the mode above and for gate 5
+  # (`test/conformance/etcc_attribution_controls_test.exs`, MES-256). A case that
+  # does not behave as recorded throws `{:broken, why}` and is reported in
+  # `broken`; the cases after it still run. Nothing here halts, because in gate 5
+  # that would end the test VM.
+  #
+  # Both callers pass the LIVE register. The audit takes a member's file and line
+  # from it, and gate 5's own prose tests read the live file, so a member that
+  # moves is re-addressed in the prose to its live line. Over the pinned register
+  # P would then be red.
+  def mutation_cases(prose, register, enriched) do
+    for {id, run} <- [{"P", &p/3}, {"M1", &m1/3}, {"M2", &m2/3}, {"M3", &m3/3}, {"M4", &m4/3}] do
+      try do
+        %{id: id, lines: run.(prose, register, enriched), broken: nil}
+      catch
+        {:broken, why} -> %{id: id, lines: [], broken: why}
+      end
+    end
+  end
+
+  defp p(prose, register, enriched) do
+    green!(
       "P  positive control — the delivered document and artefacts",
       AttributionCitations.audit(prose, register, enriched)
     )
+  end
 
-    # M1 — admit one more member to CG7 in a copy of the enriched artefact. Its
-    # address is then counted and cited nowhere, which is the defect the
-    # enumeration limb exists for, and NOTHING else changes: the row leaves
-    # `cg: none`, which no section enumerates.
-    recruit = hd(Enum.filter(Map.fetch!(enriched, "rows"), &is_nil(&1["cg"])))
+  # M1 — admit one more member to CG7 in a copy of the enriched artefact. Its
+  # address is then counted and cited nowhere, which is the defect the
+  # enumeration limb exists for, and NOTHING else changes: the row leaves
+  # `cg: none`, which no section enumerates.
+  defp m1(prose, register, enriched) do
+    recruit = Enum.find(Map.fetch!(enriched, "rows"), &is_nil(&1["cg"]))
 
     grown =
-      Map.put(
-        enriched,
-        "rows",
-        Enum.map(Map.fetch!(enriched, "rows"), fn r ->
-          if r["key"] == recruit["key"], do: Map.put(r, "cg", "CG7"), else: r
-        end)
-      )
+      Map.update!(enriched, "rows", fn rows ->
+        Enum.map(rows, &if(&1["key"] == recruit["key"], do: Map.put(&1, "cg", "CG7"), else: &1))
+      end)
 
-    red?(
+    red!(
       "M1 one more member counted in CG7 — it is cited nowhere in §3.3",
       AttributionCitations.audit(prose, register, grown),
       :missing
     )
+  end
 
-    # M2 — the one-directional hole. `:399` is where MES-82 addressed the row
-    # that now lives at `:410`; re-adding it leaves every member still cited.
+  # M2 — the one-directional hole. `:399` is where MES-82 addressed the row
+  # that now lives at `:410`; re-adding it leaves every member still cited.
+  defp m2(prose, register, enriched) do
     m2 =
       replace_once(
         prose,
@@ -499,72 +587,72 @@ defmodule ETCCAttributionControls do
         "`:134,207,330,336,345,354,382,389,399,402,410,"
       )
 
-    red?(
+    red!(
       "M2 a DEAD address restored in §3.3 — equality reports it",
       AttributionCitations.audit(m2, register, enriched),
       :extra
-    )
+    ) ++ superseded(m2, register, enriched)
+  end
 
-    superseded("M2", m2, register, enriched)
-
-    # M3 — the whole-file mask. `header_mirror_test.exs:134` is cited in §3.3
-    # AND in §5.1's token table, so breaking §3.3's copy alone is exactly the
-    # shape that hid five of the nine CG7 defects.
+  # M3 — the whole-file mask. `header_mirror_test.exs:134` is cited in §3.3
+  # AND in §5.1's token table, so breaking §3.3's copy alone is exactly the
+  # shape that hid five of the nine CG7 defects.
+  defp m3(prose, register, enriched) do
     m3 = replace_once(prose, "`:134,207,330,", "`:1134,207,330,")
 
-    red?(
+    red!(
       "M3 §3.3's copy of a member §5.1 also cites, broken",
       AttributionCitations.audit(m3, register, enriched),
       :both
-    )
+    ) ++ superseded(m3, register, enriched)
+  end
 
-    superseded("M3", m3, register, enriched)
-
-    # M4 — the cross-file bind. The anchor is DERIVED, not written down
-    # (MES-246): it was hard-coded here as `routing_headers_test.exs:318,354,372`,
-    # MES-229 re-addressed those rows in the prose, and the case sat BROKEN from
-    # then on with nothing to say so. It is now §3.3's one citation of exactly
-    # the CG7 members of `routing_headers_test.exs`, read from the same register
-    # and artefact P was just green on.
-    m4_anchor = m4_anchor!(prose, register, enriched)
+  # M4 — the cross-file bind. The anchor is DERIVED, not written down
+  # (MES-246): it was hard-coded here as `routing_headers_test.exs:318,354,372`,
+  # MES-229 re-addressed those rows in the prose, and the case sat BROKEN from
+  # then on with nothing to say so. It is now §3.3's one citation of exactly
+  # the CG7 members of `routing_headers_test.exs`, read from the same register
+  # and artefact as P.
+  #
+  # It is looked for in §3.3, not in the CG7 paragraph, and that is left so on
+  # purpose (MES-256, MES-246's review NB-1). Measured with the CG7 paragraph
+  # citing the three lines in two spans and the exact span placed in another
+  # §3.3 paragraph: the anchor moved from line 504 to line 516 and M4 gave the
+  # same two results. The span names its own file, so the `.ex:12` after it
+  # meets the same current `.exs` in either paragraph.
+  defp m4(prose, register, enriched) do
+    {n, anchor} = m4_anchor!(prose, register, enriched)
     bind_free!(prose)
-    m4 = replace_once(prose, m4_anchor, m4_anchor <> " (`header_mirror.ex:12`)")
+    m4 = replace_once(prose, anchor, anchor <> " (`header_mirror.ex:12`)")
 
-    green?(
-      "M4 a `.ex` address inside §3.3 — refused, so it credits nothing",
-      AttributionCitations.audit(m4, register, enriched)
-    )
+    green =
+      green!(
+        "M4 a `.ex` address inside §3.3 — refused, so it credits nothing",
+        AttributionCitations.audit(m4, register, enriched)
+      )
 
     # The superseded reader binds the bare `:12` to the paragraph's current
     # `.exs`, so bytes reading `header_mirror.ex:12` are credited as a §3.3
     # citation of `routing_headers_test.exs` — the `stdio_test.exs:3` shape
     # exactly, manufactured from `connection.ex:3`.
-    old = superseded_cited(m4)
-    credited? = MapSet.member?(old, {"routing_headers_test.exs", 12})
+    unless MapSet.member?(superseded_cited(m4), {@m4_file, 12}),
+      do: throw({:broken, "M4 does not exhibit the bind it exists to show"})
 
-    IO.puts(
-      "          superseded reader credits routing_headers_test.exs:12 from bytes " <>
-        "reading `header_mirror.ex:12`: #{credited?}"
-    )
-
-    unless credited? do
-      IO.puts("          BROKEN CONTROL: M4 does not exhibit the bind it exists to show.")
-      System.halt(1)
-    end
-
-    IO.puts("\n  5 of 5 mutation cases behaved as recorded.")
+    ["          M4 anchor derived: etcc-attribution.md:#{n} #{anchor}"] ++
+      green ++
+      [
+        "          superseded reader credits #{@m4_file}:12 from bytes " <>
+          "reading `header_mirror.ex:12`: true"
+      ]
   end
 
-  defp green?(label, report) do
-    if report.ok? do
-      IO.puts("  ok      #{label}")
-    else
-      IO.puts("  RED     #{label}\n          #{inspect(failures(report))}")
-      System.halt(1)
-    end
+  defp green!(label, report) do
+    if report.ok?,
+      do: ["  ok      #{label}"],
+      else: throw({:broken, "expected green, got #{inspect(failures(report))} — #{label}"})
   end
 
-  defp red?(label, report, expect) do
+  defp red!(label, report, expect) do
     missing? = Enum.any?(report.populations, &(&1.missing != []))
     extra? = Enum.any?(report.sections, &(&1.extra != []))
 
@@ -576,17 +664,14 @@ defmodule ETCCAttributionControls do
         true -> :green
       end
 
-    if got == expect do
-      IO.puts("  red     #{label}\n          #{inspect(failures(report))}")
-    else
-      IO.puts("  DID NOT REFUSE AS RECORDED  #{label} — expected #{expect}, got #{got}")
-      System.halt(1)
-    end
+    if got == expect,
+      do: ["  red     #{label}\n          #{inspect(failures(report))}"],
+      else: throw({:broken, "expected #{expect}, got #{got} — #{label}"})
   end
 
   # The two predicates MES-113 superseded, run for comparison ONLY, so the
   # strengthening is a measured delta and not an assertion about itself.
-  defp superseded(label, prose, register, enriched) do
+  defp superseded(prose, register, enriched) do
     by_key = Map.new(Map.fetch!(register, "rows"), &{&1["key"], &1})
     cited = superseded_cited(prose)
 
@@ -596,14 +681,11 @@ defmodule ETCCAttributionControls do
           not MapSet.member?(cited, addr),
           do: {p.label, addr}
 
-    verdict = if absent == [], do: "GREEN", else: "red (#{length(absent)} uncited)"
-    IO.puts("          superseded `members ⊆ cited(WHOLE FILE)` on the same fixture: #{verdict}")
+    # Red there too, and the case measures no delta.
+    if absent != [],
+      do: throw({:broken, "the superseded check fails here too: #{inspect(absent)} uncited"})
 
-    if absent != [] do
-      IO.puts("          #{label}: the superseded check ALSO fails here, so this case")
-      IO.puts("          measures no delta. Re-read it before trusting the pair.")
-      System.halt(1)
-    end
+    ["          superseded `members ⊆ cited(WHOLE FILE)` on the same fixture: GREEN"]
   end
 
   # The pre-MES-113 reader, verbatim in behaviour: only `.exs` filenames are
@@ -649,20 +731,9 @@ defmodule ETCCAttributionControls do
   # need not be the copy the case is about.
   defp replace_once(text, from, to) do
     case length(:binary.matches(text, from)) do
-      1 ->
-        String.replace(text, from, to, global: false)
-
-      0 ->
-        IO.puts("  BROKEN CONTROL: the fixture anchor #{inspect(from)} is not in the prose.")
-        System.halt(1)
-
-      n ->
-        IO.puts(
-          "  BROKEN CONTROL: the fixture anchor #{inspect(from)} is in the prose #{n} times, " <>
-            "so which copy a case mutates is not determined."
-        )
-
-        System.halt(1)
+      1 -> String.replace(text, from, to, global: false)
+      0 -> throw({:broken, "the fixture anchor #{inspect(from)} is not in the prose"})
+      n -> throw({:broken, "the fixture anchor #{inspect(from)} is in the prose #{n} times"})
     end
   end
 
@@ -672,9 +743,6 @@ defmodule ETCCAttributionControls do
   # means what it means to P. Fails closed on 0 candidates (the prose moved and
   # this case would mutate nothing) and on more than 1 (which one is not
   # determined).
-  @m4_file "routing_headers_test.exs"
-  @m4_span ~r/`routing_headers_test\.exs:(\d+(?:\s*,\s*\d+)*)`/
-
   defp m4_anchor!(prose, register, enriched) do
     by_key = Map.new(Map.fetch!(register, "rows"), &{&1["key"], &1})
     cg7 = Enum.find(AttributionCitations.populations(), &(&1.value == "CG7"))
@@ -684,10 +752,8 @@ defmodule ETCCAttributionControls do
           into: MapSet.new(),
           do: line
 
-    if MapSet.size(lines) == 0 do
-      IO.puts("  BROKEN CONTROL: M4 derivation — CG7 has no member in #{@m4_file}.")
-      System.halt(1)
-    end
+    if MapSet.size(lines) == 0,
+      do: throw({:broken, "M4 derivation — CG7 has no member in #{@m4_file}"})
 
     candidates =
       prose
@@ -702,18 +768,15 @@ defmodule ETCCAttributionControls do
       end)
 
     case candidates do
-      [{n, span}] ->
-        IO.puts("          M4 anchor derived: etcc-attribution.md:#{n} #{span}")
-        span
+      [one] ->
+        one
 
       found ->
-        IO.puts(
-          "  BROKEN CONTROL: M4 derivation — #{length(found)} §3.3 spans cite " <>
-            "#{@m4_file} at exactly its CG7 lines #{inspect(Enum.sort(lines))}; " <>
-            "expected 1. Found: #{inspect(found)}"
+        throw(
+          {:broken,
+           "M4 derivation — #{length(found)} §3.3 spans cite #{@m4_file} at exactly its CG7 " <>
+             "lines #{inspect(Enum.sort(lines))}; expected 1. Found: #{inspect(found)}"}
         )
-
-        System.halt(1)
     end
   end
 
@@ -725,14 +788,9 @@ defmodule ETCCAttributionControls do
   # bytes that read `header_mirror.ex:12`. That is only shown if the unmutated
   # prose does not already credit it; otherwise the case passes on nothing.
   defp bind_free!(prose) do
-    if MapSet.member?(superseded_cited(prose), {@m4_file, 12}) do
-      IO.puts(
-        "  BROKEN CONTROL: the superseded reader credits #{@m4_file}:12 from the " <>
-          "UNMUTATED prose, so M4's bind would be measured against nothing."
-      )
-
-      System.halt(1)
-    end
+    if MapSet.member?(superseded_cited(prose), {@m4_file, 12}),
+      do:
+        throw({:broken, "the superseded reader credits #{@m4_file}:12 from the UNMUTATED prose"})
   end
 
   # --- the boundary proxy, IMPLEMENTED rather than asserted ------------------
@@ -861,12 +919,21 @@ defmodule ETCCAttributionControls do
     end
   end
 
-  defp refuses(label, fun) do
-    fun.()
-    IO.puts("  DID NOT REFUSE  #{label}")
-    System.halt(1)
-  rescue
-    e -> IO.puts("  refused  #{label}\n           #{first_line(Exception.message(e))}")
+  defp refuses(label, words, fun) do
+    id = label |> String.split() |> hd()
+
+    try do
+      fun.()
+      %{id: id, lines: [], broken: "nothing was raised — #{label}"}
+    rescue
+      e ->
+        said = Exception.message(e)
+        lines = ["  refused  #{label}\n           #{first_line(said)}"]
+
+        if said =~ words,
+          do: %{id: id, lines: lines, broken: nil},
+          else: %{id: id, lines: [], broken: "another exception: #{first_line(said)} — #{label}"}
+    end
   end
 
   defp replace(list, old, new), do: Enum.map(list, &if(&1 == old, do: new, else: &1))
@@ -880,9 +947,13 @@ defmodule ETCCAttributionControls do
 
   defp read(path), do: path |> File.read!() |> Jason.decode!()
 
+  # `System.unique_integer/1` repeats across VMs, so two runs with one TMPDIR
+  # could write and remove each other's file (measured on MES-256). The pid tells
+  # them apart, and `:exclusive` refuses a name that is taken.
   defp write_tmp(stem, doc) do
-    path = Path.join(System.tmp_dir!(), "#{stem}-#{System.unique_integer([:positive])}.json")
-    File.write!(path, Jason.encode!(doc))
+    name = "#{stem}-#{System.pid()}-#{System.unique_integer([:positive])}.json"
+    path = Path.join(System.tmp_dir!(), name)
+    File.write!(path, Jason.encode!(doc), [:exclusive])
     path
   end
 
