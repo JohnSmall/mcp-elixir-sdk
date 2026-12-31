@@ -8,7 +8,8 @@ session (Q1–Q4, all YES):
   with MES-258 as the stretch item. MES-221 is in epic MES-201, MES-255 in MES-209 and the rest in
   MES-118.
 - Q3: gate 5 may run the mutation cases of `etcc_attribution_controls.exs` (MES-256). This changes
-  the split ratified in MES-113.
+  the split ratified in MES-113. On 2026-12-31 the PO also allowed the 16 guard cases of the same
+  script (MES-256, comment 38492).
 - Q4: MES-261 stays limited to its 14 rows. The wider population is MES-262, in the backlog.
 
 Blocks links: MES-259 → MES-256, MES-257 → MES-260, MES-261 → MES-262. MES-259 relates to MES-245.
@@ -39,6 +40,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 |---------|--------|--------|------|
 | `2.0.0-dev.133` | MES-221 | `e630e33` | Approved at `475b0ad`; one correction round for a CHANGELOG claim; approved at `bd72b55`. Also closes MES-42 |
 | `2.0.0-dev.134` | MES-259 | `ea4c4ef` | Approved at `47a4cc0` after five correction rounds, one of them before review. Full control sweep at `17a4d82`: 145 runs, 57 min, 0 fail, 4 known red. MES-264 and MES-265 filed |
+| `2.0.0-dev.135` | MES-256 | `cc85905` | Approved at `c9355a3`, no correction round. Gate 5 runs the 5 mutation and 16 guard cases. NB-1 and NB-2 (wording) go to MES-257. MES-266 filed |
 
 ## Findings
 
@@ -102,3 +104,19 @@ crash dump, audited the missing pair, and ran the script's own final checks: 585
 the committed fixture. As a check on the dump, 1,585 pairs were audited again and all agreed. So the
 last audited commit in `controls_sweep.json` rests on a result. MES-265 (backlog) adds a time limit and
 progress output. A long run needs a watcher that checks CPU use, not only the end of its log.
+
+**S21-12. One slow test can turn gate 5 red on any branch when the host is loaded.** In MES-256's first
+seed round, 3 of 22 seeds failed on the K1-R/K1-R2 figures test in `adjudications_test.exs`, which
+passed ExUnit's 60 s limit. MES-256 does not change that file, and host load was 47 to 61. The seeds
+passed when run again, and first time in the review. The test took 27 s and 30 s in side-by-side
+suites. MES-266 (backlog) gives it its own limit.
+
+**S21-13. The guards mode counted any exception as a refusal.** With a `git` that always fails, the
+script at `5125449` printed 16 of 16 and exited 0, because every case stopped on the pinned register
+and not on its own guard. MES-256 makes each case name words of its own refusal; the same run now
+reports 16 other exceptions and exits 1.
+
+**S21-14. A container rebuild removes tools the gates need.** The rebuild before 2026-12-31 put hex back to
+2.5.0, below gate 6's floor, and removed the pinned harness gate 7 needs from `/tmp/conf11`. The PM
+restored both; the harness `dist/index.js` has the pinned sha256. The PO will pin hex 2.5.1 in
+the image. Check both after every rebuild.
