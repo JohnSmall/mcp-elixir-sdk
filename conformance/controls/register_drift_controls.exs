@@ -3,6 +3,7 @@
 #     mix run conformance/controls/register_drift_controls.exs plants
 #     mix run conformance/controls/register_drift_controls.exs guards
 #     mix run conformance/controls/register_drift_controls.exs neverwrite
+#     mix run conformance/controls/register_drift_controls.exs leftover
 #     mix run conformance/controls/register_drift_controls.exs mutation
 #     mix run conformance/controls/register_drift_controls.exs live
 #     mix run conformance/controls/register_drift_controls.exs livedoc
@@ -36,6 +37,14 @@
 #              call `RowsDrift.write_output!/3` with the gate's protected list at a path that
 #              already IS a link to either file (the at-write re-check): refused, bytes
 #              unchanged.
+# leftover   — the capture's private directory (MES-257). The real task, each case with its own
+#              TMPDIR and a `mix` for the capture's child that writes down the directory it was
+#              given: made under that TMPDIR, and gone. LO1 clean, LO3 a suite that exited 2, LO4
+#              --keep with no rows file, LO6 a refused --keep write, LO7 an exception. The ids
+#              are rows_drift_controls.exs's, which also has LO2 and LO5 and the mutants of
+#              `RowsDrift.capture!/1`: the removal is shared, and --keep and the transcript are
+#              called from each task's own code. Not covered: a signal to the task's VM, which
+#              leaves the directory.
 # mutation   — compiled copies of `MCP.Conformance.RegisterDrift`, each with one change. Each
 #              must turn red the cases it names, and the unmutated module must satisfy those
 #              cases first. ML: the mutants run must equal the advertised list, and every
@@ -62,7 +71,7 @@ defmodule RegisterDriftControls do
 
   @project File.cwd!()
   @source "conformance/lib/mcp/conformance/register_drift.ex"
-  @modes ~w(plants guards neverwrite mutation live livedoc)
+  @modes ~w(plants guards neverwrite leftover mutation live livedoc)
   @rows "docs/conformance/etcc-exunit-rows.json"
   @register "docs/conformance/etcc-register.json"
   @sse "test/mcp/transport/sse_dispatch_test.exs"
@@ -73,7 +82,7 @@ defmodule RegisterDriftControls do
 
   # Mutants that are run, and mutants that are NOT, each with the reason. Both lists are
   # checked against what `mutation` actually does (ML).
-  @advertised_mutants ~w(M1 M2 M4 M6a M6b M7 MP MT1 MT2 MT3 MK MR4 MR4f MR4s MT5 MT5n MR4n)
+  @advertised_mutants ~w(M1 M2 M4 M6a M6b M7 MP MT1 MT2 MT3 MK MR4 MR4f MR4s MT5 MT5n MR4n MA)
   @equivalent_mutants %{
     "M3" =>
       "skip keysets: equivalent in verdict (measured as M3e). keysets can be red only when reproduce is red, " <>
@@ -89,13 +98,14 @@ defmodule RegisterDriftControls do
   def run(["plants"]), do: in_clone(&plants/1)
   def run(["guards"]), do: in_clone(&guards/1)
   def run(["neverwrite"]), do: in_clone(&neverwrite/1)
+  def run(["leftover"]), do: in_clone(&leftover/1)
   def run(["mutation"]), do: in_clone(&mutation/1)
   def run(["live"]), do: in_clone(&live/1)
   def run(["livedoc"]), do: in_clone(&livedoc/1)
   def run(["all"]), do: all()
 
   def run(_) do
-    IO.puts("usage: plants | guards | neverwrite | mutation | live | livedoc | all")
+    IO.puts("usage: plants | guards | neverwrite | leftover | mutation | live | livedoc | all")
     System.halt(2)
   end
 
@@ -896,6 +906,74 @@ defmodule RegisterDriftControls do
 
   defp protected_md5s(fx), do: Enum.map([@rows, @register], &md5(File.read!(Path.join(fx, &1))))
 
+  # --- leftover: the capture's private directory (MES-257) ---------------------------------
+
+  # {id, what, the child's rows file (nil: none), its exit, --keep?, the task's exit, what its
+  #  last line holds, transcript shown?}
+  defp leftover(fx) do
+    header("LEFTOVER — the capture's private directory is gone at each exit below")
+    head = git!(fx, ["rev-parse", "HEAD"])
+    rows = ExUnitRows.encode(provenance(committed_rows(fx), head, head, %{rc: nil}, fx))
+
+    [
+      {"LO1", "clean", rows, 0, nil, 0, "register-drift: CLEAN", false},
+      {"LO3", "refused, the suite exited 2", rows, 2, nil, 2, "REFUSED - RD7 (", true},
+      {"LO4", "--keep, but the suite wrote no rows file", nil, 1, :plain, 2, "REFUSED - RD1 (",
+       true},
+      {"LO6", "--keep became the rows file during the capture", rows, 0, :link, 64,
+       "Nothing was written.", false},
+      {"LO7", "an exception: --keep under a path that is a regular file", rows, 0, :under_file, 1,
+       "", false}
+    ]
+    |> Enum.map(&leftover_case(fx, &1))
+  end
+
+  defp leftover_case(fx, {id, what, rows, rc, keep, want, ends, shown}) do
+    dir = scratch("register_drift_leftover")
+    [bin, tmp] = for d <- ~w(bin tmp), do: Path.join(dir, d)
+    Enum.each([bin, tmp], &File.mkdir_p!/1)
+    src = Path.join(dir, "child-rows.json")
+    saw = Path.join(dir, "saw")
+    File.write!(src, rows || "")
+    out = if keep == :under_file, do: Path.join(src, "kept"), else: Path.join(dir, "kept")
+    before = protected_md5s(fx)
+    fake = Path.join(bin, "mix")
+
+    # The transcript holds the bytes FF FE, as the suite's does.
+    File.write!(fake, """
+    #!/bin/sh
+    dirname "$MCP_ETCC_ROWS" > "#{saw}"
+    printf 'LEFTOVER-TRANSCRIPT \\377\\376\\n'
+    #{if rows, do: ~s(cp "#{src}" "$MCP_ETCC_ROWS")}
+    #{if keep == :link, do: ~s(ln -s "#{Path.join(fx, @rows)}" "#{out}")}
+    exit #{rc}
+    """)
+
+    File.chmod!(fake, 0o755)
+    args = if keep, do: ["--keep", out], else: []
+
+    {text, status} =
+      System.cmd("mix", ["conformance.register_drift" | args],
+        cd: fx,
+        stderr_to_stdout: true,
+        env: [{"PATH", bin <> ":" <> System.get_env("PATH", "")}, {"TMPDIR", tmp}]
+      )
+
+    made = if File.exists?(saw), do: saw |> File.read!() |> String.trim(), else: ""
+    gone = String.starts_with?(made, tmp <> "/") and not File.exists?(made)
+    said = String.contains?(text, "LEFTOVER-TRANSCRIPT")
+    unchanged = protected_md5s(fx) == before
+    File.rm_rf!(dir)
+    last = text |> String.trim_trailing() |> String.split("\n") |> List.last()
+
+    check(
+      id,
+      "#{what} -> exit #{status}; directory made and gone: #{gone}; transcript shown: #{said}; " <>
+        "protected bytes unchanged: #{unchanged}\n        #{last}",
+      status == want and gone and said == shown and unchanged and String.contains?(last, ends)
+    )
+  end
+
   # --- mutation -------------------------------------------------------------------------
 
   defp mutants do
@@ -948,7 +1026,12 @@ defmodule RegisterDriftControls do
        ~w(RT5s RT5o)},
       {"MR4n", "a missing cited test source read as an instrument error, not drift",
        "%File.Error{reason: :enoent, path: path} -> MapSet.member?(cited, relative(path))",
-       "%File.Error{reason: :enoent, path: _} -> false", ~w(P11)}
+       "%File.Error{reason: :enoent, path: _} -> false", ~w(P11)},
+      # MES-257. RD1m killed this before the mutant was listed: `:missing` has no tip, no
+      # suite_rc and no rows, so RT1, RT3 and RT5 fire on it. RD1m runs on a clean tree, so it
+      # shows nothing about RT2. The RD1 plant alone would not kill it.
+      {"MA", "RT1-RT3 and RT5 checked after an RD1 refusal too",
+       ~s|if Enum.any?(rows, &(&1["guard"] == "RD1")) do|, "if false do", ~w(RD1m)}
     ]
   end
 

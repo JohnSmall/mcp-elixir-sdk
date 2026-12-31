@@ -3,6 +3,7 @@
 #     mix run conformance/controls/rows_drift_controls.exs plants
 #     mix run conformance/controls/rows_drift_controls.exs guards
 #     mix run conformance/controls/rows_drift_controls.exs neverwrite
+#     mix run conformance/controls/rows_drift_controls.exs leftover
 #     mix run conformance/controls/rows_drift_controls.exs mutation
 #     mix run conformance/controls/rows_drift_controls.exs live
 #     mix run conformance/controls/rows_drift_controls.exs all
@@ -39,7 +40,8 @@
 #              other side. Then the provenance cases (MES-249), fresh side only: RP0 the matching
 #              positive (exit 0), RT1 a stale-tip replay (the tip is HEAD's parent: kept at A,
 #              replayed at B), RT1m no tip, RT2 a dirty replay (an untracked file), RT2m a
-#              modified tracked file, RT3 a stripped suite_rc. K1: `--keep`'s bytes carry
+#              modified tracked file, RT3 a stripped suite_rc. RD1n (MES-257): a capture that
+#              RD1, RT1, RT2 and RT3 would each refuse, refused by RD1 alone. K1: `--keep`'s bytes carry
 #              suite_rc; K2: they equal gate 9's `RegisterDrift.keep_bytes/2` on the same input.
 # neverwrite — F1, the real task in a DECOY directory under the system tmp dir, never the real
 #              committed file. decoy/committed.json is the protected file (--committed);
@@ -53,6 +55,15 @@
 #              symlink to an UNRELATED file must succeed with the link REPLACED by a regular file
 #              holding the output, its target and the protected file byte-unchanged. That case
 #              is what tells the rename apart from a direct write, deterministically.
+# leftover   — the capture's private directory (MES-257). The real task, each case with its own
+#              TMPDIR and a `mix` for the capture's child that writes down the directory it was
+#              given. That directory must have been made under the case's TMPDIR and must no
+#              longer exist, so another run on the host cannot turn a case red or green. LO1
+#              clean, LO2 drift, LO3 a suite that exited 2, LO4 --keep with no rows file, LO5
+#              --keep of a rows file that cannot be decoded, LO6 a refused --keep write, LO7 an
+#              exception. Each also checks the exit status, whether the transcript is shown and
+#              what was kept. The child's transcript holds the bytes FF FE, as the suite's does.
+#              Not covered: a signal to the task's VM, which leaves the directory.
 # mutation   — compiled copies of `MCP.Conformance.RowsDrift`, each with ONE change. Whole-function
 #              stubs (M1 diff empty, M3 all refusals off, each class, each guard), one-SIDE
 #              bypasses (each guard skipped on the committed side only, then on the fresh side
@@ -62,18 +73,24 @@
 #              the rename removed with the re-check kept (M-R1-1w, killed by WB3), and the
 #              MES-249 mutants: each provenance guard stubbed (MT1-MT3), adjudicate/2 reduced to
 #              check/2 (MP), RD7's rc limb removed (MRc), `--keep` back to the raw bytes (MK) and
-#              RT3 dropped from the advertised list (M-GLp). Cases are judged through
+#              RT3 dropped from the advertised list (M-GLp); and the MES-257 mutants: RT1-RT3
+#              all checked after a fresh RD1 refusal (MA), RT2 alone checked after it (MA2, which
+#              only RD1n's untracked file shows), the directory never removed (MD1) or removed on
+#              a normal return only (MD2), the transcript never shown (MD3) or shown with its
+#              invalid bytes (MD4). Cases are judged through
 #              `adjudicate/2`, the task's own entry point. Each mutant must turn red the cases it
 #              names, and the unmutated module must satisfy those cases first (the control on the
 #              control). A mutant whose target text is gone raises CANNOT MUTATE rather than
 #              passing. Scope: each mutant is checked against its NAMED cases only.
 # live       — two real captures of the clone (MES-249). L1 a capture with --keep: not refused,
 #              and the kept file has tip HEAD and suite_rc 0. L2 the kept file is the formatter's
-#              own file plus suite_rc and nothing else. L3 the kept file replayed with --fresh
+#              own file plus suite_rc and nothing else (the capture's child runs the real `mix`
+#              and then copies that file out, because the task removes it). L3 the kept file replayed with --fresh
 #              gives the same --json report as L1; L3b --committed KEPT --fresh KEPT is CLEAN.
 #              L4 after a commit: RT1 alone. L5 over an untracked file: RT2 alone. L6 suite_rc
 #              stripped: RT3 alone. L7 suite_rc 7: RD7 alone. L8 a second capture over a dirty
 #              tree: refused RD6 and RT2, so the live path applies the provenance guards too.
+#              L9 the directories of both captures were made in this run's TMPDIR and are gone.
 #              About six minutes.
 #
 # WHY A SCRIPT AND NOT AN ExUnit TEST: a test would join the very population the rows file
@@ -85,7 +102,7 @@ defmodule RowsDriftControls do
 
   @fixture "conformance/controls/rows_drift_fixture.json"
   @source "conformance/lib/mcp/conformance/rows_drift.ex"
-  @modes ~w(plants guards neverwrite mutation live)
+  @modes ~w(plants guards neverwrite leftover mutation live)
   @project File.cwd!()
 
   # {guard, the call `refusals/2` makes for it}. The side mutants rewrite exactly that call.
@@ -104,12 +121,13 @@ defmodule RowsDriftControls do
   def run(["plants"]), do: in_clone(&plants/0)
   def run(["guards"]), do: in_clone(&guards/0)
   def run(["neverwrite"]), do: in_clone(&neverwrite/0)
+  def run(["leftover"]), do: in_clone(&leftover/0)
   def run(["mutation"]), do: in_clone(&mutation/0)
   def run(["live"]), do: in_clone(&live/0)
   def run(["all"]), do: all()
 
   def run(_) do
-    IO.puts("usage: plants | guards | neverwrite | mutation | live | all")
+    IO.puts("usage: plants | guards | neverwrite | leftover | mutation | live | all")
     System.halt(2)
   end
 
@@ -261,7 +279,11 @@ defmodule RowsDriftControls do
       {"RT2m", "a dirty replay: a modified tracked file", fx, fs, {:refused, "RT2", "fresh"},
        :modified},
       {"RT3", "a replay with suite_rc stripped", fx,
-       %{fs | "run" => Map.delete(fs["run"], "suite_rc")}, {:refused, "RT3", "fresh"}, nil}
+       %{fs | "run" => Map.delete(fs["run"], "suite_rc")}, {:refused, "RT3", "fresh"}, nil},
+      # MES-257: RT1, RT2 and RT3 would each refuse this capture too, so it shows the skip.
+      {"RD1n", "the wrong schema, no tip, no suite_rc, over an untracked file: RD1 alone", fx,
+       %{fs | "schema" => "etcc-exunit-rows/0", "run" => Map.drop(fs["run"], ~w(tip suite_rc))},
+       {:refused, "RD1", "fresh"}, :untracked}
     ]
   end
 
@@ -712,6 +734,110 @@ defmodule RowsDriftControls do
     {dir, protected, alias_dir, hard}
   end
 
+  # --- leftover: the capture's private directory (MES-257) ---------------------------------
+
+  # {id, what, the child's rows file (nil: none), its exit, --keep?, the task's exit, what its
+  #  last line holds, transcript shown?, what the --keep path holds after (nil: no such file)}
+  defp leftover do
+    header("LEFTOVER — the capture's private directory is gone at each exit below")
+    fx = fixture()
+    fs = stamp(fx)
+    rows = ExUnitRows.encode(fs)
+    drifted = update_row(fs, hd(fx["rows"])["key"], &%{&1 | "line" => &1["line"] + 3})
+
+    [
+      {"LO1", "clean", rows, 0, nil, 0, "rows-drift: CLEAN", false, nil},
+      {"LO2", "drift", ExUnitRows.encode(drifted), 0, nil, 1, "rows-drift: DRIFT", false, nil},
+      {"LO3", "refused, the suite exited 2", rows, 2, nil, 2, "REFUSED - RD7 (", true, nil},
+      {"LO4", "--keep, but the suite wrote no rows file", nil, 1, :plain, 2, "REFUSED - RD1 (",
+       true, nil},
+      {"LO5", "--keep of a rows file that cannot be decoded", "garbage", 1, :plain, 2,
+       "REFUSED - RD1 (", true, "garbage"},
+      {"LO6", "--keep became the protected file during the capture", rows, 0, :link, 64,
+       "Nothing was written.", false, File.read!(@fixture)},
+      {"LO7", "an exception: --keep under a path that is a regular file", rows, 0, :under_file, 1,
+       "", false, nil}
+    ]
+    |> Enum.map(&leftover_case/1)
+  end
+
+  defp leftover_case({id, what, rows, rc, keep, want, ends, shown, holds}) do
+    dir = scratch_dir("rows_drift_leftover")
+    protected = Path.join(dir, "committed.json")
+    File.cp!(@fixture, protected)
+    src = Path.join(dir, "child-rows.json")
+    if rows, do: File.write!(src, rows)
+    {env, saw} = leftover_env(dir, rows && src, rc)
+    out = if keep == :under_file, do: Path.join(protected, "kept"), else: Path.join(dir, "kept")
+
+    env =
+      if keep == :link,
+        do: env ++ [{"RD_LEFT_LINK", out}, {"RD_LEFT_TARGET", protected}],
+        else: env
+
+    args = if keep, do: ["--keep", out], else: []
+    {text, status} = task(["--committed", protected | args], env)
+    gone = made_and_gone?(saw, dir)
+    said = String.contains?(text, "LEFTOVER-TRANSCRIPT")
+
+    kept =
+      case File.read(out) do
+        {:ok, bytes} -> bytes
+        _ -> nil
+      end
+
+    File.rm_rf!(dir)
+
+    check(
+      id,
+      "#{what} -> exit #{status}; directory made and gone: #{gone}; transcript shown: #{said}; " <>
+        "kept as expected: #{kept == holds}\n        #{last(text)}",
+      status == want and gone and said == shown and kept == holds and
+        String.contains?(last(text), ends)
+    )
+  end
+
+  # A private TMPDIR, and a `mix` for the capture's child only. It writes the directory of
+  # MCP_ETCC_ROWS to `saw`, copies `rows` there when given, and exits `rc`.
+  defp leftover_env(dir, rows, rc) do
+    bin = Path.join(dir, "bin")
+    tmp = Path.join(dir, "tmp")
+    saw = Path.join(dir, "saw")
+    Enum.each([bin, tmp], &File.mkdir_p!/1)
+    fake = Path.join(bin, "mix")
+
+    File.write!(fake, """
+    #!/bin/sh
+    dirname "$MCP_ETCC_ROWS" > "$RD_LEFT_SAW"
+    printf 'LEFTOVER-TRANSCRIPT \\377\\376\\n'
+    if [ -n "$RD_LEFT_ROWS" ]; then cp "$RD_LEFT_ROWS" "$MCP_ETCC_ROWS"; fi
+    if [ -n "$RD_LEFT_LINK" ]; then ln -s "$RD_LEFT_TARGET" "$RD_LEFT_LINK"; fi
+    exit "$RD_LEFT_RC"
+    """)
+
+    File.chmod!(fake, 0o755)
+
+    {[
+       {"PATH", bin <> ":" <> System.get_env("PATH", "")},
+       {"TMPDIR", tmp},
+       {"RD_LEFT_SAW", saw},
+       {"RD_LEFT_ROWS", rows || ""},
+       {"RD_LEFT_RC", to_string(rc)}
+     ], saw}
+  end
+
+  # The directory the child wrote down was made under this case's TMPDIR, and is gone.
+  defp made_and_gone?(saw, dir) do
+    case File.read(saw) do
+      {:ok, line} ->
+        made = String.trim(line)
+        String.starts_with?(made, Path.join(dir, "tmp") <> "/") and not File.exists?(made)
+
+      _ ->
+        false
+    end
+  end
+
   # --- mutation -------------------------------------------------------------------------
 
   defp mutants do
@@ -799,12 +925,32 @@ defmodule RowsDriftControls do
        "def keep_bytes(%{} = artefact, _raw_path), do: ExUnitRows.encode(artefact)",
        "def keep_bytes(%{} = _artefact, raw_path), do: File.read!(raw_path)", ~w(K1 K2)},
       {"M-GLp", "RT3 dropped from the advertised provenance list",
-       "@provenance_guards ~w(RT1 RT2 RT3)", "@provenance_guards ~w(RT1 RT2)", ~w(GL)}
+       "@provenance_guards ~w(RT1 RT2 RT3)", "@provenance_guards ~w(RT1 RT2)", ~w(GL)},
+      {"MA", "RT1-RT3 all checked after a fresh RD1 refusal",
+       "    if rd1_schema(fresh) == nil do", "    if true do", ~w(RD1n)},
+      {"MA2", "RT2 alone checked after a fresh RD1 refusal (only RT1 and RT3 skipped)",
+       ~s{|> Enum.map(&tag(&1, "fresh"))\n    else\n      []\n},
+       ~s{|> Enum.map(&tag(&1, "fresh"))\n    else\n} <>
+         ~s{      for r <- [rt2_worktree()], r != nil, do: tag(r, "fresh")\n}, ~w(RD1n)}
+    ]
+
+    # MES-257: the capture's private directory, and the transcript shown in its place.
+    leftovers = [
+      {"MD1", "the capture's directory is never removed", "      File.rm_rf!(dir)", "      :ok",
+       ~w(DR DX)},
+      {"MD2", "the capture's directory is removed on a normal return only",
+       ~s{run_suite() |> fun.()\n    after\n      File.rm_rf!(dir)},
+       ~s{run_suite() |> fun.() |> tap(fn _ -> File.rm_rf!(dir) end)\n    after\n      :ok},
+       ~w(DX)},
+      {"MD3", "the transcript is never shown", "  def transcript(artefact, out) do",
+       "  def transcript(_, _), do: nil\n  def transcript(artefact, out) do", ~w(TR)},
+      {"MD4", "the transcript's invalid bytes are kept, which Mix.shell raises on",
+       "String.replace_invalid(out)", "out", ~w(TR)}
     ]
 
     Enum.map(stubs ++ guard_stubs, fn {id, what, head, stub, reds} ->
       {id, what, "  " <> head, "  " <> stub <> "\n  " <> head, reds}
-    end) ++ side_bypasses ++ regressions ++ provenance
+    end) ++ side_bypasses ++ regressions ++ provenance ++ leftovers
   end
 
   defp extra_reds("RD7"), do: ["RD7rc"]
@@ -836,7 +982,10 @@ defmodule RowsDriftControls do
         "WB3" => :unrelated_link,
         "RPa" => {:dotdot, :a},
         "RPb" => {:dotdot, :b},
-        "GL" => :guard_list
+        "GL" => :guard_list,
+        "DR" => {:leftover, :return},
+        "DX" => {:leftover, :raise},
+        "TR" => :transcript
       })
 
     source = File.read!(@source)
@@ -868,6 +1017,37 @@ defmodule RowsDriftControls do
   end
 
   defp satisfied_by?(module, {:keep, id}), do: keep_cases(module)[id]
+
+  # MES-257 in-process: capture!/1 with the leftover child, its function returning (DR) or
+  # raising (DX). Satisfied only if the directory was made in this case's TMPDIR and is gone.
+  defp satisfied_by?(module, {:leftover, how}) do
+    dir = scratch_dir("rows_drift_leftover")
+    {env, saw} = leftover_env(dir, stamped_file(), 0)
+    was = for {k, _} <- env, do: {k, System.get_env(k)}
+    System.put_env(env)
+
+    try do
+      module.capture!(fn _ -> if how == :raise, do: raise("planted"), else: :ok end)
+    rescue
+      RuntimeError -> :ok
+    after
+      for {k, v} <- was, do: if(v, do: System.put_env(k, v), else: System.delete_env(k))
+    end
+
+    gone = made_and_gone?(saw, dir)
+    File.rm_rf!(dir)
+    gone
+  end
+
+  defp satisfied_by?(module, :transcript) do
+    shown = fn a ->
+      text = module.transcript(a, "SUITE-OUTPUT " <> <<0xFF, 0xFE>>) || ""
+      String.valid?(text) and String.contains?(text, "SUITE-OUTPUT")
+    end
+
+    shown.(%{"run" => %{"suite_rc" => 2}}) and shown.(:missing) and
+      not shown.(%{"run" => %{"suite_rc" => 0}})
+  end
 
   # R1-2 in-process: (a) the dotdot path IS b/committed.json (absent); (b) it is NOT
   # a/committed.json, though a lexical collapse says it is.
@@ -1033,10 +1213,10 @@ defmodule RowsDriftControls do
     j1 = Path.join(dir, "live.json")
     head = git!(["rev-parse", "HEAD"])
 
-    {out1, st1} = task(["--keep", kept, "--json", j1])
+    {env1, raw, saw1} = recording_env(dir, "1")
+    {out1, st1} = task(["--keep", kept, "--json", j1], env1)
     r1 = decode_file(j1)
     k = decode_file(kept)
-    raw = captured_path(out1)
 
     l1 =
       check(
@@ -1048,12 +1228,13 @@ defmodule RowsDriftControls do
           get_in(k, ["run", "tip"]) == head and get_in(k, ["run", "suite_rc"]) == 0
       )
 
-    raw_art = if raw, do: decode_file(raw), else: %{}
+    raw_art = decode_file(raw)
 
     l2 =
       check(
         "L2",
-        "the kept file is the formatter's own file (#{raw}) plus suite_rc, nothing else",
+        "the kept file is the formatter's own file (copied out by the child) plus suite_rc, " <>
+          "nothing else",
         raw_art != %{} and not Map.has_key?(raw_art["run"], "suite_rc") and
           File.read!(kept) == ExUnitRows.encode(put_run(raw_art, "suite_rc", 0))
       )
@@ -1112,10 +1293,10 @@ defmodule RowsDriftControls do
     l7 = live_refused("L7", "the kept file with suite_rc 7", ["--fresh", seven], "RD7")
 
     j8 = Path.join(dir, "dirty-live.json")
-    {out8, st8} = with_dirty(:untracked, fn -> task(["--json", j8]) end)
+    {env8, _raw8, saw8} = recording_env(dir, "8")
+    {out8, st8} = with_dirty(:untracked, fn -> task(["--json", j8], env8) end)
     r8 = decode_file(j8)
     fired8 = if r8 == %{}, do: [], else: fired(r8)
-    raw8 = captured_path(out8)
 
     l8 =
       check(
@@ -1125,9 +1306,17 @@ defmodule RowsDriftControls do
         st8 == 2 and Enum.sort(fired8) == [{"RD6", "fresh"}, {"RT2", "fresh"}]
       )
 
-    for r <- [raw, raw8], r != nil, do: File.rm_rf!(Path.dirname(r))
+    gone = for s <- [saw1, saw8], do: made_and_gone?(s, dir)
+
+    l9 =
+      check(
+        "L9",
+        "both captures' directories were made in this run's TMPDIR and are gone: #{inspect(gone)}",
+        gone == [true, true]
+      )
+
     File.rm_rf!(dir)
-    [l1, l2, l3, l3b, l4, l5, l6, l7, l8]
+    [l1, l2, l3, l3b, l4, l5, l6, l7, l8, l9]
   end
 
   defp live_refused(id, what, args, guard) do
@@ -1146,15 +1335,33 @@ defmodule RowsDriftControls do
     )
   end
 
-  defp task(args),
-    do: System.cmd("mix", ["conformance.rows_drift" | args], stderr_to_stdout: true)
+  defp task(args, env \\ []),
+    do: System.cmd("mix", ["conformance.rows_drift" | args], stderr_to_stdout: true, env: env)
 
-  # The capture's own file, as the task's note names it.
-  defp captured_path(out) do
-    case Regex.run(~r/fresh: captured at HEAD into (\S+) \(transcript/, out) do
-      [_, path] -> path
-      _ -> nil
-    end
+  # A `mix` for the capture's child that runs the real one with the real PATH, then copies the
+  # formatter's file out before the task removes it. Returns {env, the copy, the saw file}.
+  defp recording_env(dir, n) do
+    bin = Path.join(dir, "bin#{n}")
+    tmp = Path.join(dir, "tmp")
+    raw = Path.join(dir, "raw#{n}.json")
+    saw = Path.join(dir, "saw#{n}")
+    Enum.each([bin, tmp], &File.mkdir_p!/1)
+    fake = Path.join(bin, "mix")
+    real = System.find_executable("mix") || raise "mix is not on PATH"
+
+    File.write!(fake, """
+    #!/bin/sh
+    PATH="$RD_REAL_PATH"
+    dirname "$MCP_ETCC_ROWS" > "#{saw}"
+    "#{real}" "$@"
+    rc=$?
+    cp "$MCP_ETCC_ROWS" "#{raw}"
+    exit "$rc"
+    """)
+
+    File.chmod!(fake, 0o755)
+    path = System.get_env("PATH", "")
+    {[{"PATH", bin <> ":" <> path}, {"RD_REAL_PATH", path}, {"TMPDIR", tmp}], raw, saw}
   end
 
   defp decode_file(path),

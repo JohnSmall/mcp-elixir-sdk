@@ -161,6 +161,10 @@ moment an advisory can be acted on without disrupting anything.
    output path (`--keep`, `--json`) may name the committed file by any route (a symlinked
    parent, a `..` after a symlink, a hard link): such a run exits 64 before anything is
    captured or written, and each output is checked again at its own write.
+   The temporary directory is removed when the task ends (MES-257); a signal that ends the
+   task's VM first leaves it behind. When the suite did not exit 0, or left no artefact that
+   records its exit, its whole output is printed above the report. The verdict is still the
+   last line, so piping the task through `tail` loses that output.
    A clean run ends with this line:
 
    ```
@@ -189,10 +193,11 @@ moment an advisory can be acted on without disrupting anything.
    - **Cost:** about 2 min 20 s, nearly all of it the capture (measured on MES-240 at
      2151 rows). The compare itself takes under a second.
    - **Controls:** `mix run conformance/controls/rows_drift_controls.exs all` plants
-     every drift class and every refusal (on each side) in a committed fixture, plants
-     the never-write cases on decoys, and shows each one going red by name. It works in
-     a clone of the committed HEAD, so commit first; its `live` mode takes two real
-     captures and replays the kept one (MES-249).
+     every drift class and every refusal (RD1-RD9 on each side, RT1-RT3 on the fresh
+     side) in a committed fixture, plants the never-write cases on decoys, and shows each
+     one going red by name. Its `leftover` mode shows the capture's temporary directory
+     gone. It works in a clone of the committed HEAD, so commit first; its `live` mode
+     takes two real captures and replays the kept one (MES-249).
    - **Comparing at a ref** (`--committed-at REF`):
      the earliest committed rows file that passes every guard is `b439347` (MES-230,
      2026-11-14). The two before it, `18df3a6` and `1a0fe5c`, predate `run.row_errors`
@@ -238,6 +243,8 @@ moment an advisory can be acted on without disrupting anything.
 
    No gate runs these scripts, with one exception: gate 5 runs the mutation and guard cases
    of `etcc_attribution_controls.exs` (MES-256), and this step still runs all its modes.
+   Gate 5 also runs the planted controls that `string_citations_controls.exs` drives, from the
+   module the two share (`MCP.Conformance.StringCitationControls`), but not that script.
    A control that nothing runs goes red and nobody sees it: six
    were red at `103a0e7`, the first of them since MES-161. The task refuses to start with an
    `EMFA_*` name set, on a dirty tree, or without `node`, `python3` and the pinned harness
@@ -294,7 +301,8 @@ moment an advisory can be acted on without disrupting anything.
      `port` in the list, and reports a run `NOT RUN` when something else holds its port at
      the start. It does not see a gate 7 that starts later.
    - **Between boundaries no gate runs these scripts**, except the mutation and guard
-     cases of `etcc_attribution_controls.exs`, in gate 5. A break can show up to a sprint late.
+     cases of `etcc_attribution_controls.exs`, in gate 5, which also runs the planted controls
+     that `string_citations_controls.exs` shares with it. A break can show up to a sprint late.
      Gate 5 compares the list with the files in the directory and with the modes it reads from
      each script's code (`test/conformance/controls_sweep_test.exs`), so a new script that is
      not on the list is red there. For modes it follows the usual ways to write them, and is

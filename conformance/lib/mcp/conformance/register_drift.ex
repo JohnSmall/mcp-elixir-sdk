@@ -42,7 +42,7 @@ defmodule MCP.Conformance.RegisterDrift do
     * RT2 `worktree`: the CURRENT tree is not clean (`git status --porcelain` is not empty,
       or git cannot answer). RD6 reads the clean state the capture recorded; RT2 reads the
       tree being judged now.
-    * RT3 `suite_rc`: the capture carries no integer `run.suite_rc`. Only `capture!/0`
+    * RT3 `suite_rc`: the capture carries no integer `run.suite_rc`. Only `capture!/1`
       writes it, and RD7 reads it; a replayed capture without it could hide a suite that
       exited non-zero with every row green.
 

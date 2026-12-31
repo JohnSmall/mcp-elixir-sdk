@@ -38,7 +38,7 @@ defmodule MCP.Conformance.RowsDrift do
   fresh one, and every refusal found is reported, not just the first. That is how the
   controls show that each plant fails only its own guard, on each side, and a mutant that
   skips a guard on one side only is killed (MES-240 F2). One limb is one-sided by data, not
-  by code: `run.suite_rc` (RD7) is written only by `capture!/0` (and kept by `--keep`), so a
+  by code: `run.suite_rc` (RD7) is written only by `capture!/1` (and kept by `--keep`), so a
   committed file never carries it.
 
     * RD1 `schema`: `schema` is not `etcc-exunit-rows/1`, or `rows` is not a list.
@@ -54,7 +54,8 @@ defmodule MCP.Conformance.RowsDrift do
       variation. RD4 does not read `exclude`, so the two guards stay separable.
     * RD6 `dirty`: `run.tree_clean` is not true, or `run.tree_dirty` is not empty.
     * RD7 `red`: a row is `failed` or `invalid`, or the capture's own `mix test` exited
-      non-zero (`suite_rc`, live captures only).
+      non-zero (`suite_rc`: a live capture carries it, and so does a kept one replayed with
+      `--fresh`; a committed file does not).
     * RD8 `collisions`: `run.key_collisions` is not empty, or two rows share a key.
     * RD9 `consistency`: a row's `key` is not `module <> "/" <> name`, or
       `run.module_cross_check.disagreements` is not empty. `ExUnitRows` derives all three
@@ -76,7 +77,7 @@ defmodule MCP.Conformance.RowsDrift do
     * RT2 `worktree`: the CURRENT tree is not clean (`git status --porcelain` is not empty,
       or git cannot answer). RD6 reads the clean state the capture recorded; RT2 reads the
       tree being judged now.
-    * RT3 `suite_rc`: the capture carries no integer `run.suite_rc`. Only `capture!/0`
+    * RT3 `suite_rc`: the capture carries no integer `run.suite_rc`. Only `capture!/1`
       writes it, and RD7 reads it; a replayed capture without it could hide a suite that
       exited non-zero with every row green.
 
@@ -484,12 +485,19 @@ defmodule MCP.Conformance.RowsDrift do
   naming `rows.json` inside a directory this call creates. `File.mkdir!/1` refuses a
   directory that already exists, so the path is private and freshly made, and no
   caller-supplied path is ever written, removed or captured into. Keeping the capture
-  elsewhere is the caller's copy, guarded by `same_file?/2` (MES-240 F1). Returns
-  `{artefact | :missing, rows_path, output}`. The suite's exit status is recorded in the
-  artefact's `run.suite_rc`, which RD7 reads. The transcript is kept as `<rows>.log`.
+  elsewhere is the caller's copy, guarded by `same_file?/2` (MES-240 F1).
+
+  `fun` is called with `{artefact | :missing, rows_path, output}` and its result is
+  returned. The suite's exit status is recorded in the artefact's `run.suite_rc`, which RD7
+  reads. `output` is the suite's transcript, for `transcript/2`.
+
+  The directory is removed when `fun` returns, raises, throws or exits (MES-257), so
+  `rows_path` can be read inside `fun` and not after it. A signal that ends the VM during the
+  call leaves the directory behind.
   """
-  @spec capture!() :: {artefact() | :missing, String.t(), String.t()}
-  def capture! do
+  @spec capture!(({artefact() | :missing, Path.t(), String.t()} -> result)) :: result
+        when result: term()
+  def capture!(fun) do
     dir =
       Path.join(
         System.tmp_dir!(),
@@ -497,15 +505,20 @@ defmodule MCP.Conformance.RowsDrift do
       )
 
     File.mkdir!(dir)
-    path = Path.join(dir, "rows.json")
 
+    try do
+      dir |> Path.join("rows.json") |> run_suite() |> fun.()
+    after
+      File.rm_rf!(dir)
+    end
+  end
+
+  defp run_suite(path) do
     {out, rc} =
       System.cmd("mix", ["test", "--seed", "0"],
         stderr_to_stdout: true,
         env: [{"MIX_ENV", "test"}, {ExUnitRows.env_path_var(), path}]
       )
-
-    File.write!(path <> ".log", out)
 
     artefact =
       with {:ok, bytes} <- File.read(path),
@@ -516,6 +529,23 @@ defmodule MCP.Conformance.RowsDrift do
       end
 
     {artefact, path, out}
+  end
+
+  @doc """
+  The suite's transcript, headed, when the suite did not exit 0 or left no artefact that
+  records its exit; otherwise nil. Both drift tasks print it above their report, because the
+  capture's directory is gone when they end (MES-257). The report's verdict stays the last
+  line, so a reader who pipes the task through `tail` loses the transcript.
+
+  Bytes that are not UTF-8 are replaced: the suite prints some, and `Mix.shell/0` raises on
+  them.
+  """
+  @spec transcript(artefact() | :missing, String.t()) :: String.t() | nil
+  def transcript(artefact, out) do
+    if get_in_run(artefact, "suite_rc") != 0 do
+      "the capture's mix test output:\n\n" <>
+        String.replace_invalid(out) <> "\nend of the capture's mix test output"
+    end
   end
 
   # ---------------------------------------------------------------------------

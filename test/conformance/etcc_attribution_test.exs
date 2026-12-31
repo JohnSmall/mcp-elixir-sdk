@@ -24,9 +24,9 @@ defmodule MCP.Conformance.ETCCAttributionTest do
   This file guarded the artefact and nothing guarded the prose ABOUT it, so
   `etcc_attribution_controls.exs figures` — the only instrument over
   `etcc-attribution.md` — was red on `main` from 2026-08-24 to 2026-09-24 and
-  no gate or sweep saw it. It is a `mix run` script: gate 5 does not reach it
-  and the end-of-sprint sweep set is dependency / boundary-liveness /
-  publication. A control nothing runs is a control whose red nobody sees.
+  no gate or sweep saw it. Gate 5 does not run that mode of the script, and
+  the end-of-sprint sweeps did not either until MES-259 added the control
+  sweep, which does. A control nothing runs is a control whose red nobody sees.
 
   So the enumeration predicate is driven from HERE as well, over the committed
   artefacts. The cost is two file reads, a JSON parse and a set compare —

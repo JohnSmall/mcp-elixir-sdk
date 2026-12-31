@@ -127,6 +127,11 @@ mix conformance.register_drift
 the tree); `--fresh FILE` adjudicates an existing capture instead of capturing; `--json OUT`
 writes the `etcc-register-drift/1` report.
 
+The capture's temporary directory is removed when the task ends (MES-257); a signal that ends
+the task's VM first leaves it behind. When the suite did not exit 0, or left no artefact that
+records its exit, its whole output is printed above the report. The verdict is still the last
+line, so piping the task through `tail` loses that output.
+
 **A capture is judged only at its own commit** (correction round 1, CR findings R1 and R2).
 Before anything is compared, the capture must pass every rows-drift guard (RD1-RD9) and three
 of this gate's own: **RT1**, its `run.tip` is the current `HEAD`; **RT2**, the tree being
@@ -235,7 +240,7 @@ CODE_REVIEWER at review.
 
 ## Controls
 
-- `mix run conformance/controls/register_drift_controls.exs all` — six modes, each in its
+- `mix run conformance/controls/register_drift_controls.exs all` — seven modes, each in its
   own VM, in a clone of the committed HEAD. **plants** (P0-P11, each step adjudicated on its
   reason class: the four ticket cases, the end-append, a doctest example, the doctest
   directive moved, a `test/conformance/`-only change that must stay 0, register hand-edits,
@@ -246,8 +251,10 @@ CODE_REVIEWER at review.
   `:emfile`, an uncited `:enoent`, an `:enoent` on a `test/conformance/` file and one on a path
   a planted `out_of_scope` row names; and advertised-equals-exercised);
   **neverwrite** (both protected files, every route, and the at-write re-check);
+  **leftover** (MES-257: the capture's temporary directory is gone after a clean run, a red
+  suite, a suite that wrote no rows file, a refused `--keep` write and an exception);
   **mutation** (M1, M2, M4, M6a, M6b, M7, MP, MT1-MT3, MK, MR4, MR4f, MR4s, MT5, MT5n (the
-  name-only fallback) and MR4n killed; M3 and M5 stated
+  name-only fallback), MR4n and MA killed; M3 and M5 stated
   equivalent, M3's equivalence measured on every case); **live** (two real captures: one at
   HEAD, exit 0, replayed clean at HEAD and refused RT1 after a commit and RT2 over a dirty
   tree; one of a suite that exits 7 with every row green, refused RD7 live and on replay, and
@@ -255,7 +262,8 @@ CODE_REVIEWER at review.
   doctests three modules outside `lib/` by a qualified call, a reassigned attribute and an
   attribute, and a `lib/` module through `require ..., as:`: refused RT5 naming the three, not
   the `lib/` one; and a second capture of CR's shadow, refused RT5 alone with the recorded source
-  `conformance/cr_header_mirror.ex`). `all` takes about twelve minutes; a seat whose foreground calls stop at 600 s
+  `conformance/cr_header_mirror.ex`). `all` takes about seventeen minutes (its modes' own
+  times added up, at six schedulers each, measured on MES-257); a seat whose foreground calls stop at 600 s
   runs the modes one by one, which is what `all` does in separate VMs.
 - `mix test test/conformance/gate_9_trigger_test.exs` (in gate 5) — the trigger command,
   extracted from this page, against a git fixture: every alternation fires, near-misses and

@@ -8,7 +8,7 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
       mix conformance.register_drift --keep /tmp/fresh.json
       mix conformance.register_drift --fresh /tmp/fresh.json --json /tmp/report.json
 
-  By default it captures the suite at HEAD (`MCP.Conformance.RowsDrift.capture!/0`:
+  By default it captures the suite at HEAD (`MCP.Conformance.RowsDrift.capture!/1`:
   `mix test --seed 0` into a private, freshly made temporary directory, never the
   committed rows file). It refuses a capture that fails any RowsDrift guard (RD1-RD9) or
   any of the gate's provenance guards (RT1: the capture's tip is not HEAD; RT2: the tree
@@ -18,13 +18,19 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
   `fresh`. Run it with the branch checked out and the tree clean. An unexpected exception
   inside a build is refused RT4, never reported as drift.
 
+  The capture's temporary directory is removed when the task ends (MES-257). A signal that
+  ends the VM first leaves it behind. When the suite did not exit 0, or left no artefact that
+  records its exit, its whole output is printed above the report. The report's verdict is
+  still the last line, so a reader who pipes the task through `tail` loses that output.
+
   ## Options
 
     * `--fresh FILE` adjudicates an existing capture instead of capturing. It must be a
       capture of HEAD that records `suite_rc` (RT1, RT3), such as one kept with `--keep`,
       and the tree must still be clean (RT2).
     * `--keep FILE` writes the adjudicated capture to FILE once it is taken, `suite_rc`
-      included. Keep FILE outside the tree: an untracked file in it is refused RT2.
+      included. When the suite wrote no rows file, nothing is kept. Keep FILE outside the
+      tree: an untracked file in it is refused RT2.
     * `--json OUT` also writes the `etcc-register-drift/1` report to OUT.
 
   `--fresh` and `--keep` are mutually exclusive.
@@ -81,18 +87,29 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
     if path = opts[:fresh] do
       {read(path), "fresh: #{path} (given, not captured)"}
     else
-      {artefact, path, _out} = RowsDrift.capture!()
-      note = "fresh: captured at HEAD into #{path} (transcript #{path}.log)"
+      RowsDrift.capture!(&captured(&1, opts[:keep], protected))
+    end
+  end
 
-      if keep = opts[:keep] do
+  # Runs while the capture's temporary directory exists; `capture!/1` removes it after this.
+  defp captured({artefact, path, out}, keep, protected) do
+    if transcript = RowsDrift.transcript(artefact, out), do: Mix.shell().info(transcript)
+    note = "fresh: captured at HEAD (its temporary directory is removed)"
+
+    cond do
+      keep == nil ->
+        {artefact, note}
+
+      # MES-257: reading the absent file raised, and exit 1 means drift.
+      not File.exists?(path) ->
+        {artefact, note <> "; the suite wrote no rows file, so nothing was kept"}
+
+      true ->
         # Checked again at the write itself: the capture took minutes (MES-240 R1-1).
         # The adjudicated artefact, suite_rc included, not the formatter's raw bytes: a
         # replay must be judged on the same facts as this run (MES-241 R2).
         write!(:keep, keep, RegisterDrift.keep_bytes(artefact, path), protected)
-        {artefact, note <> "; copied to #{keep}"}
-      else
-        {artefact, note}
-      end
+        {artefact, note <> "; kept as #{keep}"}
     end
   end
 

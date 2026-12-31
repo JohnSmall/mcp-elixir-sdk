@@ -4,9 +4,10 @@ defmodule MCP.Conformance.ControlsSweep do
 
   No gate runs the control scripts in `conformance/controls/`, and six of them went red
   without anybody seeing it. (Since MES-256 gate 5 runs one part of one: the mutation and
-  guard cases of `etcc_attribution_controls.exs`.) The sweep runs the modes the list names at sprint end
-  (`docs/procedure/end-of-sprint.md` step 7); the list says why it leaves a mode out. This
-  module answers three questions for it:
+  guard cases of `etcc_attribution_controls.exs`. It also runs the planted controls that
+  `string_citations_controls.exs` drives, from the module the two share.) The sweep runs the
+  modes the list names at sprint end (`docs/procedure/end-of-sprint.md` step 7); the list says
+  why it leaves a mode out. This module answers three questions for it:
 
     * **Is the list complete?** `inventory_defects/3` compares the list
       (`conformance/controls/controls_sweep.json`) with the directory, and each script's

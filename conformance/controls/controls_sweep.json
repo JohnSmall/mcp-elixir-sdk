@@ -893,6 +893,11 @@
      "seconds": 16
     },
     {
+     "args": "leftover",
+     "closing": "^  (\\d+)/\\1 as expected\\.$",
+     "seconds": 23
+    },
+    {
      "args": "mutation",
      "closing": "^  (\\d+)/\\1 as expected\\.$",
      "seconds": 300
@@ -932,6 +937,11 @@
      "args": "neverwrite",
      "closing": "^  (\\d+)/\\1 as expected\\.$",
      "seconds": 14
+    },
+    {
+     "args": "leftover",
+     "closing": "^  (\\d+)/\\1 as expected\\.$",
+     "seconds": 16
     },
     {
      "args": "mutation",
