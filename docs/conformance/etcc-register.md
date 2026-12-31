@@ -106,8 +106,8 @@ committed:
 
 **Guard 29 does not check that a citation is APT** — that the unit named is the unit the
 sentence is about. No guard here checks judgement. And limb A validates the prose against
-`etcc-register.json`, not against the live suite: the chain is *prose → register → suite*,
-and the second hop is **gate 9's** (`mix conformance.register_drift`, MES-241), not this one.
+`etcc-register.json`, not against the live suite: the chain is *prose → register → suite*, and the second hop is not this guard's:
+it is **gate 9's** for in-scope keys (`mix conformance.register_drift`, MES-241) and the end-of-sprint rows-drift sweep's for out-of-scope ones.
 
 ### The line-shaped strings that remain — 38, in two classes, both marked in place
 
@@ -1748,7 +1748,7 @@ ticket that needed it.
   register, and that is precisely the part this ticket cannot supply. It is MES-85.
 * **It is a reading of one tree at one tip.** `provenance` records the content
   hashes that make that reading checkable; detecting drift between the register and
-  a later suite is **gate 9's**, `mix conformance.register_drift` (MES-241).
+  a later suite is **gate 9's** for in-scope keys (`mix conformance.register_drift`, MES-241) and the end-of-sprint rows-drift sweep's for out-of-scope ones.
 * **It does not establish that a live boundary is REACHED, only that `lib/` CAN put
   its bytes on the wire.** L2 answers ruling A's antecedent as ruled; whether any
   real caller path arrives there is a different question, ruled out of scope at

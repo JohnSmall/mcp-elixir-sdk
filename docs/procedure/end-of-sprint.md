@@ -161,8 +161,9 @@ moment an advisory can be acted on without disrupting anything.
    output path (`--keep`, `--json`) may name the committed file by any route (a symlinked
    parent, a `..` after a symlink, a hard link): such a run exits 64 before anything is
    captured or written, and each output is checked again at its own write.
-   The temporary directory is removed when the task ends (MES-257); a signal that ends the
-   task's VM first leaves it behind. When the suite did not exit 0, or left no artefact that
+   The temporary directory is removed when the task ends (MES-257). If it cannot be removed, the
+   task names it on stderr, and the verdict and exit status stand (MES-260). A signal that ends
+   the task's VM first leaves it behind. When the suite did not exit 0, or left no artefact that
    records its exit, its whole output is printed above the report. The verdict is still the
    last line, so piping the task through `tail` loses that output.
    A clean run ends with this line:
@@ -179,6 +180,10 @@ moment an advisory can be acted on without disrupting anything.
    tip is not HEAD, a tree that is dirty now, a capture with no `suite_rc`), and compares
    nothing. RD1-RD9 apply to both sides; RT1-RT3 apply to the fresh side only. A refusal
    is never a clean result. Fix the cause and run it again.
+   **Exit 3 is a stop** (MES-260): SIGTERM, SIGHUP or SIGQUIT, with a `rows-drift: STOPPED`
+   line. The `mix test` it started is not stopped: it runs on to its end and can disturb the
+   next run, so let it end first. Exit 0 with no `rows-drift: CLEAN` line is not a clean result
+   either: Ctrl-C can end the VM that way.
 
    - **Never skipped, and it has no applicability rule.** The committed file goes stale
      whenever any test file changes, and no ticket re-captures it as a matter of course.

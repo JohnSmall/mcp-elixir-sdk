@@ -18,10 +18,12 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
   `fresh`. Run it with the branch checked out and the tree clean. An unexpected exception
   inside a build is refused RT4, never reported as drift.
 
-  The capture's temporary directory is removed when the task ends (MES-257). A signal that
-  ends the VM first leaves it behind. When the suite did not exit 0, or left no artefact that
-  records its exit, its whole output is printed above the report. The report's verdict is
-  still the last line, so a reader who pipes the task through `tail` loses that output.
+  The capture's temporary directory is removed when the task ends (MES-257). If it cannot be
+  removed, the task names it on stderr, and the verdict and exit status stand (MES-260). A
+  signal that ends the VM first leaves it behind. When the suite did not exit 0, or left no
+  artefact that records its exit, its whole output is printed above the report. The report's
+  verdict is still the last line, so a reader who pipes the task through `tail` loses that
+  output.
 
   ## Options
 
@@ -46,7 +48,14 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
 
   `0` clean. `1` drift: each red step is listed. `2` refused: the guard is named, and
   nothing was compared (RD1-RD9, RT1-RT3, RT5), or the instrument failed (RT4, with the
-  exception). `64` usage error.
+  exception). `3` stopped by SIGTERM, SIGHUP or SIGQUIT, with a STOPPED line (MES-260). `64`
+  usage error.
+
+  A signal that ends the VM during the capture does not stop the `mix test` it started. That
+  suite runs on to its end and can disturb the next run, so let it end first.
+
+  Exit 0 alone is not a clean result: a SIGTERM or SIGQUIT before this task has started, and a
+  SIGINT (Ctrl-C), can end the VM with 0 and no verdict line. Read the last line too.
   """
 
   use Mix.Task
@@ -58,6 +67,7 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
 
   @impl Mix.Task
   def run(argv) do
+    RowsDrift.trap_signals("register-drift")
     {opts, _} = Argv.parse!("conformance.register_drift", argv, strict: @switches, usage: @usage)
 
     if Keyword.has_key?(opts, :fresh) and Keyword.has_key?(opts, :keep) do
@@ -94,7 +104,7 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
   # Runs while the capture's temporary directory exists; `capture!/1` removes it after this.
   defp captured({artefact, path, out}, keep, protected) do
     if transcript = RowsDrift.transcript(artefact, out), do: Mix.shell().info(transcript)
-    note = "fresh: captured at HEAD (its temporary directory is removed)"
+    note = "fresh: captured at HEAD"
 
     cond do
       keep == nil ->
@@ -102,7 +112,7 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
 
       # MES-257: reading the absent file raised, and exit 1 means drift.
       not File.exists?(path) ->
-        {artefact, note <> "; the suite wrote no rows file, so nothing was kept"}
+        {artefact, note <> "; the suite wrote no rows file, so nothing was kept" <> older(keep)}
 
       true ->
         # Checked again at the write itself: the capture took minutes (MES-240 R1-1).
@@ -111,6 +121,11 @@ defmodule Mix.Tasks.Conformance.RegisterDrift do
         write!(:keep, keep, RegisterDrift.keep_bytes(artefact, path), protected)
         {artefact, note <> "; kept as #{keep}"}
     end
+  end
+
+  # An older FILE at the --keep path is left as it was, and a reader could take it for this run's.
+  defp older(keep) do
+    if File.exists?(keep), do: ". #{keep} exists, and this task did not write it", else: ""
   end
 
   # Every output is checked before anything runs, and again at the write itself.

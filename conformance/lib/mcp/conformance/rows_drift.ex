@@ -492,8 +492,9 @@ defmodule MCP.Conformance.RowsDrift do
   reads. `output` is the suite's transcript, for `transcript/2`.
 
   The directory is removed when `fun` returns, raises, throws or exits (MES-257), so
-  `rows_path` can be read inside `fun` and not after it. A signal that ends the VM during the
-  call leaves the directory behind.
+  `rows_path` can be read inside `fun` and not after it. When it cannot be removed, that is
+  printed to stderr with its path, and `fun`'s result still stands (MES-260). A signal that
+  ends the VM during the call leaves the directory behind.
   """
   @spec capture!(({artefact() | :missing, Path.t(), String.t()} -> result)) :: result
         when result: term()
@@ -509,8 +510,43 @@ defmodule MCP.Conformance.RowsDrift do
     try do
       dir |> Path.join("rows.json") |> run_suite() |> fun.()
     after
-      File.rm_rf!(dir)
+      remove(dir)
     end
+  end
+
+  # Not `File.rm_rf!/1`: its exception replaced the verdict, and exit 1 means drift (MES-260).
+  defp remove(dir) do
+    with {:error, _, _} <- File.rm_rf(dir) do
+      Mix.shell().error(
+        "the capture's temporary directory #{dir} could not be removed; remove it by hand"
+      )
+    end
+  end
+
+  @stopping [:sigterm, :sighup, :sigquit]
+
+  @doc """
+  Makes SIGTERM, SIGHUP and SIGQUIT end a drift task with exit 3 and a STOPPED line (MES-260).
+  By default Erlang exits 0 on SIGTERM and SIGQUIT, the clean status, with no verdict line.
+  `task` is the name the task's verdict line starts with. The capture's directory stays. The
+  `mix test` it started is not stopped: it runs on to its end and can disturb the next run.
+  """
+  # `stopped/2` ends the VM, so the handler never returns, which is all this turns off.
+  @dialyzer {:no_return, trap_signals: 1}
+  @spec trap_signals(String.t()) :: :ok
+  def trap_signals(task) do
+    for signal <- @stopping do
+      {:ok, _} = System.trap_signal(signal, fn -> stopped(task, signal) end)
+    end
+
+    :ok
+  end
+
+  @spec stopped(String.t(), atom()) :: no_return()
+  defp stopped(task, signal) do
+    name = signal |> to_string() |> String.upcase()
+    Mix.shell().info("#{task}: STOPPED by #{name} before its end, so this is not a result")
+    System.halt(3)
   end
 
   defp run_suite(path) do

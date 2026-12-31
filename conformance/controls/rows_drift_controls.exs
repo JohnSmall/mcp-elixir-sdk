@@ -12,9 +12,11 @@
 # the fresh side: the capture's tip is HEAD, the tree is clean, `suite_rc` is recorded). So
 # every mode works in a full-history clone of this tree's COMMITTED HEAD under the system tmp
 # dir (deps and _build copied in), never in the tree that runs it: commit before running, as
-# with register_drift_controls.exs. Every fresh-side fixture is STAMPED with the clone's HEAD
-# as its tip and a suite_rc of 0, unless a case plants otherwise; the committed side is the
-# fixture as committed (an old tip, no suite_rc), which RP0 shows is accepted.
+# with register_drift_controls.exs. The clone's parent directory is also the run's TMPDIR root and
+# is removed when the mode ends or raises (MES-260). A signal that ends the script's VM leaves it.
+# Every fresh-side fixture is STAMPED with the clone's HEAD as its tip and a suite_rc of 0,
+# unless a case plants otherwise; the committed side is the fixture as committed (an old tip,
+# no suite_rc), which RP0 shows is accepted.
 #
 # THE FIXTURE. Every case plants a change in a copy of `conformance/controls/rows_drift_fixture.json`,
 # never in live `main`. That file holds 7 rows lifted verbatim from
@@ -54,16 +56,22 @@
 #              a symlink, both directions. NW9/NW10/WB3 (R2-1, no race): an output that is a
 #              symlink to an UNRELATED file must succeed with the link REPLACED by a regular file
 #              holding the output, its target and the protected file byte-unchanged. That case
-#              is what tells the rename apart from a direct write, deterministically.
+#              is what tells the rename apart from a direct write, deterministically. SD1/SD2
+#              (MES-260): the scripts' own directories (`MCP.Conformance.Scratch`) refuse a
+#              planted stale directory, and their names hold the VM's pid.
 # leftover   — the capture's private directory (MES-257). The real task, each case with its own
 #              TMPDIR and a `mix` for the capture's child that writes down the directory it was
 #              given. That directory must have been made under the case's TMPDIR and must no
-#              longer exist, so another run on the host cannot turn a case red or green. LO1
-#              clean, LO2 drift, LO3 a suite that exited 2, LO4 --keep with no rows file, LO5
-#              --keep of a rows file that cannot be decoded, LO6 a refused --keep write, LO7 an
-#              exception. Each also checks the exit status, whether the transcript is shown and
-#              what was kept. The child's transcript holds the bytes FF FE, as the suite's does.
-#              Not covered: a signal to the task's VM, which leaves the directory.
+#              longer exist, except in LO8 and LO9. LO1 clean, LO2 drift, LO3 a suite that
+#              exited 2, LO4 --keep with no rows file, LO5 --keep of a rows file that cannot be
+#              decoded, LO6 a refused --keep write, LO7 an exception. MES-260: LO4b is LO4 over
+#              an older FILE, which stays and which the note names. LO8, a directory that cannot
+#              be removed: the verdict and exit 0 stand, and the task names it. It needs a
+#              non-root user: as root it fails as NOT TESTED, and the mutant MD5 fails too. LO9:
+#              SIGTERM, SIGHUP and SIGQUIT to the task's VM each exit 3 with a STOPPED line, and
+#              the case's own child has ended. LO1-LO8 each also check the exit status, whether
+#              the transcript is shown and what was kept. The child's transcript holds the bytes
+#              FF FE, as the suite's does. Not covered: SIGKILL and SIGINT.
 # mutation   — compiled copies of `MCP.Conformance.RowsDrift`, each with ONE change. Whole-function
 #              stubs (M1 diff empty, M3 all refusals off, each class, each guard), one-SIDE
 #              bypasses (each guard skipped on the committed side only, then on the fresh side
@@ -76,12 +84,13 @@
 #              RT3 dropped from the advertised list (M-GLp); and the MES-257 mutants: RT1-RT3
 #              all checked after a fresh RD1 refusal (MA), RT2 alone checked after it (MA2, which
 #              only RD1n's untracked file shows), the directory never removed (MD1) or removed on
-#              a normal return only (MD2), the transcript never shown (MD3) or shown with its
-#              invalid bytes (MD4). Cases are judged through
-#              `adjudicate/2`, the task's own entry point. Each mutant must turn red the cases it
-#              names, and the unmutated module must satisfy those cases first (the control on the
-#              control). A mutant whose target text is gone raises CANNOT MUTATE rather than
-#              passing. Scope: each mutant is checked against its NAMED cases only.
+#              a normal return only (MD2), one that cannot be removed raising (MD5, MES-260),
+#              the transcript never shown (MD3) or shown with its invalid bytes (MD4). Cases are
+#              judged through `adjudicate/2`, the task's own entry point. Each mutant must turn
+#              red the cases it names, and the unmutated module must satisfy those cases first
+#              (the control on the control). A mutant whose target text is gone raises CANNOT
+#              MUTATE rather than passing. Scope: each mutant is checked against its NAMED cases
+#              only.
 # live       — two real captures of the clone (MES-249). L1 a capture with --keep: not refused,
 #              and the kept file has tip HEAD and suite_rc 0. L2 the kept file is the formatter's
 #              own file plus suite_rc and nothing else (the capture's child runs the real `mix`
@@ -98,7 +107,7 @@
 # `etcc_register_controls.exs`.
 
 defmodule RowsDriftControls do
-  alias MCP.Conformance.{ExUnitRows, RegisterDrift, RowsDrift}
+  alias MCP.Conformance.{ExUnitRows, RegisterDrift, RowsDrift, Scratch}
 
   @fixture "conformance/controls/rows_drift_fixture.json"
   @source "conformance/lib/mcp/conformance/rows_drift.ex"
@@ -328,7 +337,7 @@ defmodule RowsDriftControls do
 
   # The formatter's file (no suite_rc) and the adjudicated capture of it (suite_rc 7).
   defp keep_inputs do
-    dir = scratch_dir("rows_drift_keep")
+    dir = Scratch.dir!("rows_drift_keep")
     raw = Path.join(dir, "rows.json")
     fx = fixture()
     File.write!(raw, ExUnitRows.encode(fx))
@@ -391,7 +400,7 @@ defmodule RowsDriftControls do
     do: through_task({id, what, committed, fresh, want, nil})
 
   defp through_task({id, what, committed, fresh, want, dirty}) do
-    dir = scratch_dir("rows_drift_controls")
+    dir = Scratch.dir!("rows_drift_controls")
     c = Path.join(dir, "committed.json")
     f = Path.join(dir, "fresh.json")
     j = Path.join(dir, "report.json")
@@ -485,7 +494,39 @@ defmodule RowsDriftControls do
       end
 
     File.rm_rf!(dir)
-    results ++ post_capture_links() ++ dotdot() ++ unrelated_links()
+    results ++ post_capture_links() ++ dotdot() ++ unrelated_links() ++ scratch_dirs()
+  end
+
+  # MES-260: a control's own directory. SD1 is the crash of 2026-11-17, a directory left by an
+  # earlier run at the path a run is about to use. SD2 is what keeps two running VMs apart.
+  defp scratch_dirs do
+    stale = Path.join(System.tmp_dir!(), "stale")
+    File.mkdir!(stale)
+    File.write!(Path.join(stale, "committed.json"), "STALE")
+
+    refused =
+      try do
+        {:accepted, Scratch.create!(stale)}
+      rescue
+        e in File.Error -> e.reason
+      end
+
+    left = {File.ls!(stale), File.read!(Path.join(stale, "committed.json"))}
+    names = for _ <- 1..2, do: Scratch.name("sd")
+    pid = Enum.all?(names, &String.starts_with?(&1, "sd_#{System.pid()}_"))
+
+    [
+      check(
+        "SD1",
+        "a directory that exists already -> #{inspect(refused)}; it holds #{inspect(left)}",
+        refused == :eexist and left == {["committed.json"], "STALE"}
+      ),
+      check(
+        "SD2",
+        "a name holds this VM's pid: #{pid}; two names differ: #{names == Enum.uniq(names)}",
+        pid and names == Enum.uniq(names)
+      )
+    ]
   end
 
   # NW5/NW6 (R1-1): the output path does not exist when the task starts, so the first check
@@ -691,7 +732,7 @@ defmodule RowsDriftControls do
   end
 
   defp with_dotdot(fun) do
-    dir = scratch_dir("rows_drift_dotdot")
+    dir = Scratch.dir!("rows_drift_dotdot")
     a = Path.join(dir, "a")
     b = Path.join(dir, "b")
     File.mkdir_p!(a)
@@ -724,7 +765,7 @@ defmodule RowsDriftControls do
   # decoy/committed.json (the protected file: the fixture's bytes), decoy/alias -> decoy,
   # decoy/hard.json hard-linked to the protected file.
   defp decoy do
-    dir = scratch_dir("rows_drift_decoy")
+    dir = Scratch.dir!("rows_drift_decoy")
     protected = Path.join(dir, "committed.json")
     File.cp!(@fixture, protected)
     alias_dir = Path.join(dir, "alias")
@@ -755,14 +796,78 @@ defmodule RowsDriftControls do
        "REFUSED - RD1 (", true, "garbage"},
       {"LO6", "--keep became the protected file during the capture", rows, 0, :link, 64,
        "Nothing was written.", false, File.read!(@fixture)},
+      {"LO4b", "LO4 over an older FILE, which stays and which the note names", nil, 1, :older, 2,
+       "REFUSED - RD1 (", true, "OLDER"},
       {"LO7", "an exception: --keep under a path that is a regular file", rows, 0, :under_file, 1,
-       "", false, nil}
+       "", false, nil},
+      {"LO8", "the directory cannot be removed, which the task says", rows, 0, :stuck, 0,
+       "rows-drift: CLEAN", false, nil}
     ]
     |> Enum.map(&leftover_case/1)
+    |> Kernel.++([stopped_case(rows)])
   end
 
-  defp leftover_case({id, what, rows, rc, keep, want, ends, shown, holds}) do
-    dir = scratch_dir("rows_drift_leftover")
+  # LO9 (MES-260): the capture's child signals the task's VM. The shell writes down its pid and
+  # then becomes the task, so that pid is the VM's.
+  defp stopped_case(rows) do
+    mix = System.find_executable("mix") || raise "mix is not on PATH"
+
+    got =
+      for signal <- ~w(TERM HUP QUIT) do
+        dir = Scratch.dir!("rows_drift_leftover")
+        src = Path.join(dir, "child-rows.json")
+        File.write!(src, rows)
+        {env, _saw} = leftover_env(dir, src, 0)
+        pid = Path.join(dir, "pid")
+
+        {text, status} =
+          System.cmd("sh", ["-c", ~s(echo $$ > "$1"; exec "$0" conformance.rows_drift), mix, pid],
+            stderr_to_stdout: true,
+            env: env ++ [{"RD_LEFT_SIGNAL", signal}, {"RD_LEFT_PID", pid}]
+          )
+
+        ended = child_ended?(pid <> ".child")
+        File.rm_rf!(dir)
+        {signal, status, last(text), ended}
+      end
+
+    check(
+      "LO9",
+      "a signal to the task's VM during the capture -> {signal, exit, last line, the case's " <>
+        "child has ended}: #{inspect(got)}",
+      Enum.all?(got, fn {signal, status, line, ended} ->
+        status == 3 and ended and
+          String.starts_with?(line, "rows-drift: STOPPED by SIG#{signal} ")
+      end)
+    )
+  end
+
+  # LO9's child ends by itself: it signals the VM, waits until that is gone (five seconds at
+  # most), and exits. True once it is gone too, which this waits for, five seconds at most. A
+  # process nobody has reaped yet still has a pid, and ps marks it defunct.
+  defp child_ended?(file, tries \\ 50) do
+    {comm, _} = System.cmd("ps", ["-o", "comm=", "-p", file |> File.read!() |> String.trim()])
+
+    cond do
+      String.trim(comm) == "" or String.contains?(comm, "<defunct>") -> true
+      tries == 0 -> false
+      true -> Process.sleep(100) && child_ended?(file, tries - 1)
+    end
+  end
+
+  # Root can remove the directory LO8 makes unremovable, so LO8 would test nothing.
+  defp root?, do: System.cmd("id", ["-u"]) == {"0\n", 0}
+
+  defp leftover_case({"LO8" = id, _, _, _, _, _, _, _, _} = c) do
+    if root?(),
+      do: check(id, "NOT TESTED: run as root, which can remove any directory", false),
+      else: run_leftover_case(c)
+  end
+
+  defp leftover_case(c), do: run_leftover_case(c)
+
+  defp run_leftover_case({id, what, rows, rc, keep, want, ends, shown, holds}) do
+    dir = Scratch.dir!("rows_drift_leftover")
     protected = Path.join(dir, "committed.json")
     File.cp!(@fixture, protected)
     src = Path.join(dir, "child-rows.json")
@@ -775,9 +880,12 @@ defmodule RowsDriftControls do
         do: env ++ [{"RD_LEFT_LINK", out}, {"RD_LEFT_TARGET", protected}],
         else: env
 
-    args = if keep, do: ["--keep", out], else: []
+    if keep == :older, do: File.write!(out, "OLDER")
+    env = if keep == :stuck, do: env ++ [{"RD_LEFT_STUCK", "1"}], else: env
+    args = if keep in [nil, :stuck], do: [], else: ["--keep", out]
     {text, status} = task(["--committed", protected | args], env)
-    gone = made_and_gone?(saw, dir)
+    gone = if keep == :stuck, do: left_and_named?(saw, text), else: made_and_gone?(saw, dir)
+    noted = String.contains?(text, "#{out} exists, and this task did not write it")
     said = String.contains?(text, "LEFTOVER-TRANSCRIPT")
 
     kept =
@@ -790,9 +898,9 @@ defmodule RowsDriftControls do
 
     check(
       id,
-      "#{what} -> exit #{status}; directory made and gone: #{gone}; transcript shown: #{said}; " <>
-        "kept as expected: #{kept == holds}\n        #{last(text)}",
-      status == want and gone and said == shown and kept == holds and
+      "#{what} -> exit #{status}; directory as expected: #{gone}; transcript shown: #{said}; " <>
+        "kept as expected: #{kept == holds}; older FILE noted: #{noted}\n        #{last(text)}",
+      status == want and gone and said == shown and kept == holds and noted == (keep == :older) and
         String.contains?(last(text), ends)
     )
   end
@@ -812,6 +920,14 @@ defmodule RowsDriftControls do
     printf 'LEFTOVER-TRANSCRIPT \\377\\376\\n'
     if [ -n "$RD_LEFT_ROWS" ]; then cp "$RD_LEFT_ROWS" "$MCP_ETCC_ROWS"; fi
     if [ -n "$RD_LEFT_LINK" ]; then ln -s "$RD_LEFT_TARGET" "$RD_LEFT_LINK"; fi
+    if [ -n "$RD_LEFT_STUCK" ]; then
+      d=$(dirname "$MCP_ETCC_ROWS")/stuck; mkdir "$d"; : > "$d/file"; chmod 500 "$d"
+    fi
+    if [ -n "$RD_LEFT_SIGNAL" ]; then
+      echo $$ > "$RD_LEFT_PID.child"; vm=$(cat "$RD_LEFT_PID"); n=0
+      kill -s "$RD_LEFT_SIGNAL" "$vm"
+      while [ $n -lt 50 ] && kill -0 "$vm" 2>/dev/null; do sleep 0.1; n=$((n + 1)); done
+    fi
     exit "$RD_LEFT_RC"
     """)
 
@@ -824,6 +940,14 @@ defmodule RowsDriftControls do
        {"RD_LEFT_ROWS", rows || ""},
        {"RD_LEFT_RC", to_string(rc)}
      ], saw}
+  end
+
+  # LO8: the directory is still there and the output names it. It is made removable again here.
+  defp left_and_named?(saw, text) do
+    made = saw |> File.read!() |> String.trim()
+    left = File.exists?(Path.join(made, "stuck/file"))
+    if left, do: File.chmod!(Path.join(made, "stuck"), 0o700)
+    left and String.contains?(text, "temporary directory #{made} could not be removed")
   end
 
   # The directory the child wrote down was made under this case's TMPDIR, and is gone.
@@ -936,12 +1060,13 @@ defmodule RowsDriftControls do
 
     # MES-257: the capture's private directory, and the transcript shown in its place.
     leftovers = [
-      {"MD1", "the capture's directory is never removed", "      File.rm_rf!(dir)", "      :ok",
+      {"MD1", "the capture's directory is never removed", "      remove(dir)", "      :ok",
        ~w(DR DX)},
       {"MD2", "the capture's directory is removed on a normal return only",
-       ~s{run_suite() |> fun.()\n    after\n      File.rm_rf!(dir)},
-       ~s{run_suite() |> fun.() |> tap(fn _ -> File.rm_rf!(dir) end)\n    after\n      :ok},
-       ~w(DX)},
+       ~s{run_suite() |> fun.()\n    after\n      remove(dir)},
+       ~s{run_suite() |> fun.() |> tap(fn _ -> remove(dir) end)\n    after\n      :ok}, ~w(DX)},
+      {"MD5", "a directory that cannot be removed raises again (MES-260)", "      remove(dir)",
+       "      File.rm_rf!(dir)", ~w(DU)},
       {"MD3", "the transcript is never shown", "  def transcript(artefact, out) do",
        "  def transcript(_, _), do: nil\n  def transcript(artefact, out) do", ~w(TR)},
       {"MD4", "the transcript's invalid bytes are kept, which Mix.shell raises on",
@@ -985,6 +1110,7 @@ defmodule RowsDriftControls do
         "GL" => :guard_list,
         "DR" => {:leftover, :return},
         "DX" => {:leftover, :raise},
+        "DU" => :stuck,
         "TR" => :transcript
       })
 
@@ -1021,7 +1147,7 @@ defmodule RowsDriftControls do
   # MES-257 in-process: capture!/1 with the leftover child, its function returning (DR) or
   # raising (DX). Satisfied only if the directory was made in this case's TMPDIR and is gone.
   defp satisfied_by?(module, {:leftover, how}) do
-    dir = scratch_dir("rows_drift_leftover")
+    dir = Scratch.dir!("rows_drift_leftover")
     {env, saw} = leftover_env(dir, stamped_file(), 0)
     was = for {k, _} <- env, do: {k, System.get_env(k)}
     System.put_env(env)
@@ -1037,6 +1163,38 @@ defmodule RowsDriftControls do
     gone = made_and_gone?(saw, dir)
     File.rm_rf!(dir)
     gone
+  end
+
+  # MES-260 in-process: the function's result stands when the directory cannot be removed.
+  defp satisfied_by?(module, :stuck) do
+    dir = Scratch.dir!("rows_drift_leftover")
+    {env, saw} = leftover_env(dir, stamped_file(), 0)
+    env = env ++ [{"RD_LEFT_STUCK", "1"}]
+    was = for {k, _} <- env, do: {k, System.get_env(k)}
+    System.put_env(env)
+    shell = Mix.shell()
+    Mix.shell(Mix.Shell.Process)
+
+    result =
+      try do
+        module.capture!(fn _ -> :stands end)
+      rescue
+        e in File.Error -> e.reason
+      after
+        Mix.shell(shell)
+        for {k, v} <- was, do: if(v, do: System.put_env(k, v), else: System.delete_env(k))
+      end
+
+    said =
+      receive do
+        {:mix_shell, :error, [text]} -> text
+      after
+        0 -> ""
+      end
+
+    named = left_and_named?(saw, said)
+    File.rm_rf!(dir)
+    result == :stands and named
   end
 
   defp satisfied_by?(module, :transcript) do
@@ -1134,12 +1292,6 @@ defmodule RowsDriftControls do
 
   defp fixture, do: @fixture |> File.read!() |> Jason.decode!()
 
-  defp scratch_dir(prefix) do
-    dir = Path.join(System.tmp_dir!(), "#{prefix}_#{System.unique_integer([:positive])}")
-    File.mkdir_p!(dir)
-    dir
-  end
-
   defp reseal(art) do
     rows = ExUnitRows.sort_rows(art["rows"])
     %{art | "rows" => rows} |> put_run("rows_md5", ExUnitRows.rows_md5(rows))
@@ -1176,8 +1328,10 @@ defmodule RowsDriftControls do
   # Run `fun` with the clone as the current directory, then remove it. The halt comes after the
   # clean-up, because System.halt/1 skips `after`.
   defp in_clone(fun) do
-    root = scratch_dir("rows_drift_controls_clone")
+    root = Scratch.dir!("rows_drift_controls_clone")
     repo = Path.join(root, "repo")
+    # Every other directory this run makes is under `root`, so the `after` below removes it too.
+    System.put_env("TMPDIR", Scratch.create!(Path.join(root, "tmp")))
 
     status =
       try do
@@ -1208,7 +1362,7 @@ defmodule RowsDriftControls do
 
   defp live do
     header("LIVE — real captures of the clone: --keep, replay provenance, and the live path")
-    dir = scratch_dir("rows_drift_live")
+    dir = Scratch.dir!("rows_drift_live")
     kept = Path.join(dir, "kept.json")
     j1 = Path.join(dir, "live.json")
     head = git!(["rev-parse", "HEAD"])
@@ -1320,7 +1474,7 @@ defmodule RowsDriftControls do
   end
 
   defp live_refused(id, what, args, guard) do
-    dir = scratch_dir("rows_drift_live_case")
+    dir = Scratch.dir!("rows_drift_live_case")
     j = Path.join(dir, "report.json")
     {out, st} = task(args ++ ["--json", j])
     r = decode_file(j)

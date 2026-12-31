@@ -10,8 +10,10 @@
 #     mix run conformance/controls/register_drift_controls.exs all
 #
 # THE FIXTURE. Every mode works in a full-history clone of this tree's COMMITTED HEAD under
-# the system tmp dir (deps and _build copied in), never in the tree that runs it. So commit
-# before running, as with oc_gate_controls. Each plant edits the clone's sources and builds
+# the system tmp dir (deps and _build copied in), never in the tree that runs it. The clone's
+# parent directory is also the run's TMPDIR root and is removed when the mode ends or raises
+# (MES-260). A signal that ends the script's VM leaves it. So commit before running, as with
+# oc_gate_controls. Each plant edits the clone's sources and builds
 # its FRESH capture from the clone's committed rows file plus exactly the change a real
 # capture would show (keys, and lines shifted by arithmetic, not by the locator under test).
 # The plant is then COMMITTED, and the capture given that commit as its tip and a suite_rc of
@@ -40,11 +42,13 @@
 # leftover   — the capture's private directory (MES-257). The real task, each case with its own
 #              TMPDIR and a `mix` for the capture's child that writes down the directory it was
 #              given: made under that TMPDIR, and gone. LO1 clean, LO3 a suite that exited 2, LO4
-#              --keep with no rows file, LO6 a refused --keep write, LO7 an exception. The ids
-#              are rows_drift_controls.exs's, which also has LO2 and LO5 and the mutants of
+#              --keep with no rows file, LO6 a refused --keep write, LO7 an exception. MES-260:
+#              LO4b an older FILE; LO8 a directory that cannot be removed, which stays (as root it
+#              fails as NOT TESTED); LO9 SIGTERM, SIGHUP and SIGQUIT, each exit 3, which leave the
+#              directory, and the case's own child has ended. The ids are
+#              rows_drift_controls.exs's, which also has LO2, LO5 and the mutants of
 #              `RowsDrift.capture!/1`: the removal is shared, and --keep and the transcript are
-#              called from each task's own code. Not covered: a signal to the task's VM, which
-#              leaves the directory.
+#              called from each task's own code. Not covered: SIGKILL and SIGINT.
 # mutation   — compiled copies of `MCP.Conformance.RegisterDrift`, each with one change. Each
 #              must turn red the cases it names, and the unmutated module must satisfy those
 #              cases first. ML: the mutants run must equal the advertised list, and every
@@ -67,7 +71,7 @@
 # and would move the register it checks just by existing (`etcc_register_controls.exs`).
 
 defmodule RegisterDriftControls do
-  alias MCP.Conformance.{ETCCRegister, ExUnitRows, RegisterDrift, RowsDrift}
+  alias MCP.Conformance.{ETCCRegister, ExUnitRows, RegisterDrift, RowsDrift, Scratch}
 
   @project File.cwd!()
   @source "conformance/lib/mcp/conformance/register_drift.ex"
@@ -280,7 +284,7 @@ defmodule RegisterDriftControls do
   end
 
   defp through_task(fx, fresh, extra \\ []) do
-    dir = scratch("register_drift_run")
+    dir = Scratch.dir!("register_drift_run")
     f = Path.join(dir, "fresh.json")
     j = Path.join(dir, "report.json")
     File.write!(f, if(is_map(fresh), do: ExUnitRows.encode(fresh), else: fresh))
@@ -809,7 +813,7 @@ defmodule RegisterDriftControls do
   end
 
   defp through_missing(fx) do
-    dir = scratch("register_drift_run")
+    dir = Scratch.dir!("register_drift_run")
     j = Path.join(dir, "report.json")
 
     {out, status} =
@@ -832,7 +836,7 @@ defmodule RegisterDriftControls do
 
     # Every route is planted OUTSIDE the clone, so the tree stays clean (RT2) and NW0 can
     # pass. The hard links share the clone's filesystem (both are under the tmp dir).
-    nw = scratch("register_drift_nw")
+    nw = Scratch.dir!("register_drift_nw")
     alias_dir = Path.join(nw, "alias")
     :ok = File.ln_s(Path.join(fx, "docs/conformance"), alias_dir)
     hard_rows = Path.join(nw, "hard-rows.json")
@@ -920,22 +924,59 @@ defmodule RegisterDriftControls do
       {"LO3", "refused, the suite exited 2", rows, 2, nil, 2, "REFUSED - RD7 (", true},
       {"LO4", "--keep, but the suite wrote no rows file", nil, 1, :plain, 2, "REFUSED - RD1 (",
        true},
+      {"LO4b", "LO4 over an older FILE, which stays and which the note names", nil, 1, :older, 2,
+       "REFUSED - RD1 (", true},
       {"LO6", "--keep became the rows file during the capture", rows, 0, :link, 64,
        "Nothing was written.", false},
       {"LO7", "an exception: --keep under a path that is a regular file", rows, 0, :under_file, 1,
-       "", false}
+       "", false},
+      {"LO8", "the directory cannot be removed, which the task says", rows, 0, :stuck, 0,
+       "register-drift: CLEAN", false}
     ]
+    |> Kernel.++(
+      for signal <- ~w(TERM HUP QUIT) do
+        {"LO9-#{signal}", "SIG#{signal} to the task's VM during the capture", rows, 0,
+         {:stop, signal}, 3, "register-drift: STOPPED by SIG#{signal} ", false}
+      end
+    )
     |> Enum.map(&leftover_case(fx, &1))
   end
 
-  defp leftover_case(fx, {id, what, rows, rc, keep, want, ends, shown}) do
-    dir = scratch("register_drift_leftover")
+  # LO9's child ends by itself: it signals the VM, waits until that is gone (five seconds at
+  # most), and exits. True once it is gone too, which this waits for, five seconds at most. A
+  # process nobody has reaped yet still has a pid, and ps marks it defunct.
+  defp child_ended?(file, tries \\ 50) do
+    {comm, _} = System.cmd("ps", ["-o", "comm=", "-p", file |> File.read!() |> String.trim()])
+
+    cond do
+      String.trim(comm) == "" or String.contains?(comm, "<defunct>") -> true
+      tries == 0 -> false
+      true -> Process.sleep(100) && child_ended?(file, tries - 1)
+    end
+  end
+
+  # Root can remove the directory LO8 makes unremovable, so LO8 would test nothing.
+  defp root?, do: System.cmd("id", ["-u"]) == {"0\n", 0}
+
+  defp leftover_case(fx, {"LO8" = id, _, _, _, _, _, _, _} = c) do
+    if root?(),
+      do: check(id, "NOT TESTED: run as root, which can remove any directory", false),
+      else: run_leftover_case(fx, c)
+  end
+
+  defp leftover_case(fx, c), do: run_leftover_case(fx, c)
+
+  defp run_leftover_case(fx, {id, what, rows, rc, keep, want, ends, shown}) do
+    signal = with {:stop, s} <- keep, do: s, else: (_ -> nil)
+    dir = Scratch.dir!("register_drift_leftover")
     [bin, tmp] = for d <- ~w(bin tmp), do: Path.join(dir, d)
     Enum.each([bin, tmp], &File.mkdir_p!/1)
     src = Path.join(dir, "child-rows.json")
     saw = Path.join(dir, "saw")
     File.write!(src, rows || "")
     out = if keep == :under_file, do: Path.join(src, "kept"), else: Path.join(dir, "kept")
+    if keep == :older, do: File.write!(out, "OLDER")
+    pid = Path.join(dir, "pid")
     before = protected_md5s(fx)
     fake = Path.join(bin, "mix")
 
@@ -946,21 +987,57 @@ defmodule RegisterDriftControls do
     printf 'LEFTOVER-TRANSCRIPT \\377\\376\\n'
     #{if rows, do: ~s(cp "#{src}" "$MCP_ETCC_ROWS")}
     #{if keep == :link, do: ~s(ln -s "#{Path.join(fx, @rows)}" "#{out}")}
+    d=$(dirname "$MCP_ETCC_ROWS")/stuck
+    #{if keep == :stuck, do: ~s(mkdir "$d"; : > "$d/file"; chmod 500 "$d")}
+    signal="#{signal}"
+    if [ -n "$signal" ]; then
+      echo $$ > "#{pid}.child"; vm=$(cat "#{pid}"); n=0
+      kill -s "$signal" "$vm"
+      while [ $n -lt 50 ] && kill -0 "$vm" 2>/dev/null; do sleep 0.1; n=$((n + 1)); done
+    fi
     exit #{rc}
     """)
 
     File.chmod!(fake, 0o755)
-    args = if keep, do: ["--keep", out], else: []
+    args = if keep in [nil, :stuck] or signal, do: [], else: ["--keep", out]
+    mix = System.find_executable("mix") || raise "mix is not on PATH"
 
+    # The shell writes down its pid and then becomes the task, so that pid is the VM's (LO9).
     {text, status} =
-      System.cmd("mix", ["conformance.register_drift" | args],
+      System.cmd(
+        "sh",
+        [
+          "-c",
+          ~s(echo $$ > "$1"; shift; exec "$0" "$@"),
+          mix,
+          pid,
+          "conformance.register_drift" | args
+        ],
         cd: fx,
         stderr_to_stdout: true,
         env: [{"PATH", bin <> ":" <> System.get_env("PATH", "")}, {"TMPDIR", tmp}]
       )
 
+    ended = signal == nil or child_ended?(pid <> ".child")
     made = if File.exists?(saw), do: saw |> File.read!() |> String.trim(), else: ""
-    gone = String.starts_with?(made, tmp <> "/") and not File.exists?(made)
+    left = File.exists?(made)
+    named = String.contains?(text, "temporary directory #{made} could not be removed")
+    stuck = Path.join(made, "stuck")
+    if File.exists?(stuck), do: File.chmod!(stuck, 0o700)
+    # LO8: left, and named. LO9: a signal leaves it, as documented. Otherwise: gone.
+    as_expected = {left, named} == {keep == :stuck or signal != nil, keep == :stuck}
+    gone = String.starts_with?(made, tmp <> "/") and as_expected
+
+    # FILE is there only if it was there before (LO4b) or the child linked it (LO6).
+    noted = String.contains?(text, "#{out} exists, and this task did not write it")
+
+    kept_ok =
+      case keep do
+        :link -> true
+        :older -> File.read(out) == {:ok, "OLDER"} and noted
+        _ -> not File.exists?(out) and not noted
+      end
+
     said = String.contains?(text, "LEFTOVER-TRANSCRIPT")
     unchanged = protected_md5s(fx) == before
     File.rm_rf!(dir)
@@ -968,9 +1045,11 @@ defmodule RegisterDriftControls do
 
     check(
       id,
-      "#{what} -> exit #{status}; directory made and gone: #{gone}; transcript shown: #{said}; " <>
-        "protected bytes unchanged: #{unchanged}\n        #{last}",
-      status == want and gone and said == shown and unchanged and String.contains?(last, ends)
+      "#{what} -> exit #{status}; directory as expected: #{gone}; transcript shown: #{said}; " <>
+        "protected bytes unchanged: #{unchanged}; FILE as expected: #{kept_ok}" <>
+        "#{if signal, do: "; the case's child has ended: #{ended}"}\n        #{last}",
+      status == want and gone and said == shown and unchanged and kept_ok and ended and
+        String.contains?(last, ends)
     )
   end
 
@@ -1184,7 +1263,7 @@ defmodule RegisterDriftControls do
   # R2, in-process: the bytes --keep writes for a capture whose suite exited 7 must still
   # say so, though the formatter's own file (the raw path) carries no suite_rc.
   defp satisfied_by?({module, _}, fx, :keep_bytes) do
-    dir = scratch("register_drift_keep")
+    dir = Scratch.dir!("register_drift_keep")
     raw = Path.join(dir, "rows.json")
     c = committed_rows(fx)
     File.write!(raw, ExUnitRows.encode(%{c | "run" => Map.delete(c["run"], "suite_rc")}))
@@ -1227,7 +1306,7 @@ defmodule RegisterDriftControls do
 
   defp live(fx) do
     header("LIVE — real captures of the clone: replay provenance (R1) and the suite's exit (R2)")
-    dir = scratch("register_drift_live")
+    dir = Scratch.dir!("register_drift_live")
     k0 = Path.join(dir, "kept-head.json")
     head = git!(fx, ["rev-parse", "HEAD"])
 
@@ -1403,7 +1482,7 @@ defmodule RegisterDriftControls do
       "shadow plant"
     ])
 
-    dir = scratch("register_drift_shadow")
+    dir = Scratch.dir!("register_drift_shadow")
     keep = Path.join(dir, "kept.json")
     {report, status, last} = task(fx, ["--keep", keep], dir)
     kept = decode_file(keep)
@@ -1485,7 +1564,7 @@ defmodule RegisterDriftControls do
       "doctest plants"
     ])
 
-    dir = scratch("register_drift_livedoc")
+    dir = Scratch.dir!("register_drift_livedoc")
     keep = Path.join(dir, "kept.json")
     {report, status, last} = task(fx, ["--keep", keep], dir)
     kept = decode_file(keep)
@@ -1555,8 +1634,10 @@ defmodule RegisterDriftControls do
   # --- the clone ----------------------------------------------------------------------------
 
   defp in_clone(fun) do
-    root = scratch("register_drift_controls")
+    root = Scratch.dir!("register_drift_controls")
     fx = Path.join(root, "repo")
+    # Every other directory this run makes is under `root`, so the `after` below removes it too.
+    System.put_env("TMPDIR", Scratch.create!(Path.join(root, "tmp")))
 
     status =
       try do
@@ -1620,12 +1701,6 @@ defmodule RegisterDriftControls do
   defp git!(dir, args) do
     {out, 0} = System.cmd("git", args, cd: dir, stderr_to_stdout: true)
     String.trim(out)
-  end
-
-  defp scratch(prefix) do
-    dir = Path.join(System.tmp_dir!(), "#{prefix}_#{System.unique_integer([:positive])}")
-    File.mkdir_p!(dir)
-    dir
   end
 
   defp md5(bin), do: :crypto.hash(:md5, bin) |> Base.encode16(case: :lower)

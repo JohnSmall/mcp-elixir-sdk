@@ -66,9 +66,9 @@ defmodule MCP.Conformance.Citations do
 
   It validates prose against `etcc-register.json`, **not against the live suite**.
   That is deliberate — the register is the artefact the prose is about — but it
-  means the chain is *prose → register → suite*, and the second hop is **gate 9's**
-  (`mix conformance.register_drift`, MES-241), not this one. A rename that is made
-  and regenerated in one commit is caught here; a rename made without regenerating is caught there.
+  means the chain is *prose → register → suite*, and the second hop is not this guard's: it is **gate 9's**
+  for in-scope keys (`mix conformance.register_drift`, MES-241) and the end-of-sprint rows-drift sweep's for
+  out-of-scope ones. A rename regenerated in the same commit is caught here; one made without regenerating, there.
 
   ## What it does NOT do — the residual, by enumeration
 

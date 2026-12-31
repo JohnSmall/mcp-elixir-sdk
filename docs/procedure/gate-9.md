@@ -127,9 +127,10 @@ mix conformance.register_drift
 the tree); `--fresh FILE` adjudicates an existing capture instead of capturing; `--json OUT`
 writes the `etcc-register-drift/1` report.
 
-The capture's temporary directory is removed when the task ends (MES-257); a signal that ends
-the task's VM first leaves it behind. When the suite did not exit 0, or left no artefact that
-records its exit, its whole output is printed above the report. The verdict is still the last
+The capture's temporary directory is removed when the task ends (MES-257). If it cannot be
+removed, the task names it on stderr, and the verdict and exit status stand (MES-260). A signal
+that ends the task's VM first leaves it behind. When the suite did not exit 0, or left no artefact
+that records its exit, its whole output is printed above the report. The verdict is still the last
 line, so piping the task through `tail` loses that output.
 
 **A capture is judged only at its own commit** (correction round 1, CR findings R1 and R2).
@@ -158,6 +159,11 @@ write itself.
   its type and is no verdict on the register. So `:eacces`, `:emfile`, or `:enoent` on any
   other path, including one only an `out_of_scope` row names, is RT4, not drift (CR finding R4,
   narrowed in correction rounds 2 and 3).
+- `register-drift: STOPPED by SIGTERM before its end, so this is not a result` (or SIGHUP, or
+  SIGQUIT), exit **3** (MES-260). The capture's directory stays. The `mix test` it started is not
+  stopped: it runs on to its end (about two minutes, measured on MES-260) and can disturb the next
+  run, so let it end first. Exit 0 alone is not a pass: a SIGTERM or SIGQUIT before the task has
+  started, and a SIGINT (Ctrl-C), can end the VM with exit 0 and no `register-drift:` line.
 - exit **64**: a usage error or a protected output path. Nothing was run.
 
 **RT5, the doctest check, read from the capture** (correction round 3, PM ruling on CR finding
@@ -252,7 +258,9 @@ CODE_REVIEWER at review.
   a planted `out_of_scope` row names; and advertised-equals-exercised);
   **neverwrite** (both protected files, every route, and the at-write re-check);
   **leftover** (MES-257: the capture's temporary directory is gone after a clean run, a red
-  suite, a suite that wrote no rows file, a refused `--keep` write and an exception);
+  suite, a suite that wrote no rows file, a refused `--keep` write and an exception; MES-260: one
+  that cannot be removed is named and the verdict stands, and SIGTERM, SIGHUP and SIGQUIT each
+  exit 3);
   **mutation** (M1, M2, M4, M6a, M6b, M7, MP, MT1-MT3, MK, MR4, MR4f, MR4s, MT5, MT5n (the
   name-only fallback), MR4n and MA killed; M3 and M5 stated
   equivalent, M3's equivalence measured on every case); **live** (two real captures: one at
