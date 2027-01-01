@@ -1843,7 +1843,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a NOTIFICATION carries it too — the spec says all requests, not all responses-bearing ones",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": []
     },
     {
@@ -1852,7 +1852,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a message with no method carries no routing headers",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": []
     },
     {
@@ -1861,7 +1861,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a request carries the body method",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": []
     },
     {
@@ -1870,7 +1870,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test T-CG1b — Mcp-Name for the three name-bearing methods a method with no name target carries Mcp-Method but NO Mcp-Name",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": []
     },
     {
@@ -1879,7 +1879,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test T-CG1b — Mcp-Name for the three name-bearing methods a tools/call whose params carry no name emits no Mcp-Name rather than an empty one",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": []
     },
     {
@@ -1951,7 +1951,7 @@
       "contradicts_oc": null,
       "key": "MCP.Transport.RoutingHeadersTest/test the version header rides the message (D-4), on the wire it matches the body _meta, not the transport's configured default",
       "leg": "client",
-      "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+      "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
       "tokens": [
         "oc:client/request-metadata/sep-2575-http-client-sends-version-header/ClientSendsVersionHeader",
         "oc:client/request-metadata/sep-2575-http-version-header-matches-meta/ClientVersionHeaderMatchesMeta"

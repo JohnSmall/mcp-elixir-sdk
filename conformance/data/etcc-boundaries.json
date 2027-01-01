@@ -670,7 +670,9 @@
       ],
       "mutation": [
         "lib/mcp/protocol/header_mirror.ex:     if header_safe?(value), do: value, else: sentinel(value)  ->      if header_safe?(value), do: \"ZZ\" <> value, else: \"ZZ\" <> sentinel(value)",
-        "lib/mcp/protocol/header_mirror.ex: defp header_name(name), do: \"mcp-param-\" <> String.downcase(name)  ->  defp header_name(name), do: \"ZZmcp-param-\" <> String.downcase(name)"
+        "lib/mcp/protocol/header_mirror.ex: defp header_name(name), do: \"mcp-param-\" <> String.downcase(name)  ->  defp header_name(name), do: \"ZZmcp-param-\" <> String.downcase(name)",
+        "lib/mcp/protocol/header_mirror.ex:       :error -> []\n      {:ok, nil} -> []  ->        :error -> [{header_name(name), \"\"}]\n      {:ok, nil} -> []",
+        "lib/mcp/protocol/header_mirror.ex:     Enum.flat_map(annotations, &header_for(&1, args))  ->      Enum.flat_map(annotations, &header_for(&1, args)) ++ for({k, v} <- args, is_binary(v), do: {\"mcp-param-\" <> k, encode_value(v)})"
       ],
       "mutation_spec": [
         {
@@ -686,14 +688,29 @@
           "occurrences": 1,
           "replace": "all",
           "to": "defp header_name(name), do: \"ZZmcp-param-\" <> String.downcase(name)"
+        },
+        {
+          "file": "lib/mcp/protocol/header_mirror.ex",
+          "from": "      :error -> []\n      {:ok, nil} -> []",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "      :error -> [{header_name(name), \"\"}]\n      {:ok, nil} -> []"
+        },
+        {
+          "file": "lib/mcp/protocol/header_mirror.ex",
+          "from": "    Enum.flat_map(annotations, &header_for(&1, args))",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "    Enum.flat_map(annotations, &header_for(&1, args)) ++ for({k, v} <- args, is_binary(v), do: {\"mcp-param-\" <> k, encode_value(v)})"
         }
       ],
+      "note": "MES-261 added the last lines of this mutation. The first ones are MES-81's, and they rewrite a value the encoder returns, so a row that asserts only that a header is ABSENT stayed green under them. The added lines emit a header for a path that holds no value, and mirror string arguments that carry no annotation. Without them the rows for unannotated parameters and for a non-map arguments value stayed green. This row was measured again on its own, as the MCP.Transport.StreamableHTTP.Client note describes.",
       "own_tests": [
         "test/mcp/protocol/header_mirror_test.exs"
       ],
       "reddened_by_module": {
         "MCP.ClientToolSchemasTest": 7,
-        "MCP.Protocol.HeaderMirrorTest": 17,
+        "MCP.Protocol.HeaderMirrorTest": 19,
         "MCP.Transport.RoutingHeadersTest": 7,
         "MCP.Transport.SelfCompatibilityTest": 2,
         "MCP.Transport.StreamableHTTP.ACTest": 13,
@@ -702,8 +719,8 @@
       },
       "reddened_outside_own": 39,
       "reddened_outside_own_and_dead": 39,
-      "reddened_total": 56,
-      "suite_summary": "24 doctests, 2089 tests, 56 failures",
+      "reddened_total": 58,
+      "suite_summary": "24 doctests, 2210 tests, 58 failures",
       "unlocated_failures": 0,
       "verdict": "live"
     },
@@ -4177,10 +4194,20 @@
       "l2": null,
       "live_units": [
         "test/mcp/client_conformance_test.exs:118 (MCP.ClientConformanceTest)",
+        "test/mcp/client_defects_test.exs:251 (MCP.ClientDefectsTest)",
+        "test/mcp/client_defects_test.exs:267 (MCP.ClientDefectsTest)",
+        "test/mcp/client_non_object_result_test.exs:33 (MCP.ClientNonObjectResultTest)",
+        "test/mcp/client_non_object_result_test.exs:40 (MCP.ClientNonObjectResultTest)",
+        "test/mcp/client_non_object_result_test.exs:47 (MCP.ClientNonObjectResultTest)",
+        "test/mcp/client_non_object_result_test.exs:54 (MCP.ClientNonObjectResultTest)",
+        "test/mcp/client_non_object_result_test.exs:68 (MCP.ClientNonObjectResultTest)",
         "test/mcp/client_null_id_error_test.exs:138 (MCP.ClientNullIdErrorTest)",
         "test/mcp/client_null_id_error_test.exs:157 (MCP.ClientNullIdErrorTest)",
         "test/mcp/transport/routing_headers_test.exs:117 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:134 (MCP.Transport.RoutingHeadersTest)",
         "test/mcp/transport/routing_headers_test.exs:182 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:205 (MCP.Transport.RoutingHeadersTest)",
+        "test/mcp/transport/routing_headers_test.exs:300 (MCP.Transport.RoutingHeadersTest)",
         "test/mcp/transport/routing_headers_test.exs:359 (MCP.Transport.RoutingHeadersTest)",
         "test/mcp/transport/routing_headers_test.exs:399 (MCP.Transport.RoutingHeadersTest)",
         "test/mcp/transport/routing_headers_test.exs:419 (MCP.Transport.RoutingHeadersTest)",
@@ -4213,14 +4240,18 @@
         "test/mcp/transport/streamable_http_non_object_body_test.exs:56 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
         "test/mcp/transport/streamable_http_non_object_body_test.exs:63 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
         "test/mcp/transport/streamable_http_non_object_body_test.exs:70 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
-        "test/mcp/transport/streamable_http_non_object_body_test.exs:77 (MCP.Transport.StreamableHTTPNonObjectBodyTest)"
+        "test/mcp/transport/streamable_http_non_object_body_test.exs:77 (MCP.Transport.StreamableHTTPNonObjectBodyTest)",
+        "test/mcp/transport/streamable_http_stateless_test.exs:100 (MCP.Transport.StreamableHTTPStatelessTest)"
       ],
       "mutation": [
         "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, decoded}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(decoded)}",
         "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, body}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(body)}",
         "lib/mcp/transport/streamable_http/client.ex: {:mcp_message, reply}  ->  {:mcp_message, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(reply)}",
         "lib/mcp/transport/streamable_http/client.ex: {:http_error, status, resp_body}  ->  {:http_error, status, (fn m -> if is_map(m), do: Map.new(m, fn {\"result\", v} -> {\"resultX\", v}; {\"error\", v} -> {\"errorX\", v}; kv -> kv end), else: m end).(resp_body)}",
-        "lib/mcp/transport/streamable_http/client.ex: build_headers(state, message) ++  ->  Enum.map(build_headers(state, message), fn {\"mcp-method\", v} -> {\"mcp-methodx\", v}; kv -> kv end) ++"
+        "lib/mcp/transport/streamable_http/client.ex: build_headers(state, message) ++  ->  Enum.map(build_headers(state, message), fn {\"mcp-method\", v} -> {\"mcp-methodx\", v}; kv -> kv end) ++",
+        "lib/mcp/transport/streamable_http/client.ex: {\"mcp-protocol-version\", message_protocol_version(message) || state.protocol_version}  ->  {\"mcp-protocol-version\", if(message_protocol_version(message), do: state.protocol_version, else: \"ZZ\")}",
+        "lib/mcp/transport/streamable_http/client.ex:       _ ->\n        []\n    end\n  end\n\n  defp routing_headers(_message), do: []  ->        _ ->\n        [{\"mcp-name\", \"\"}]\n    end\n  end\n\n  defp routing_headers(_message), do: []",
+        "lib/mcp/transport/streamable_http/client.ex:       _ -> []\n    end\n  end\n\n  defp name_header(_method, _params), do: []  ->        _ -> [{\"mcp-name\", \"\"}]\n    end\n  end\n\n  defp name_header(_method, _params), do: []"
       ],
       "mutation_spec": [
         {
@@ -4257,26 +4288,50 @@
           "occurrences": 1,
           "replace": "all",
           "to": "Enum.map(build_headers(state, message), fn {\"mcp-method\", v} -> {\"mcp-methodx\", v}; kv -> kv end) ++"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "{\"mcp-protocol-version\", message_protocol_version(message) || state.protocol_version}",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "{\"mcp-protocol-version\", if(message_protocol_version(message), do: state.protocol_version, else: \"ZZ\")}"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "      _ ->\n        []\n    end\n  end\n\n  defp routing_headers(_message), do: []",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "      _ ->\n        [{\"mcp-name\", \"\"}]\n    end\n  end\n\n  defp routing_headers(_message), do: []"
+        },
+        {
+          "file": "lib/mcp/transport/streamable_http/client.ex",
+          "from": "      _ -> []\n    end\n  end\n\n  defp name_header(_method, _params), do: []",
+          "occurrences": 1,
+          "replace": "all",
+          "to": "      _ -> [{\"mcp-name\", \"\"}]\n    end\n  end\n\n  defp name_header(_method, _params), do: []"
         }
       ],
-      "note": "MES-242 (PO decision YES, 2026-12-20; PM rulings in MES-242 comment 37500). The Streamable HTTP client transport, carried single-direction as a PATH, as MCP.Transport.Stdio and MCP.Transport.StreamableHTTP.Plug are. The first four lines mutate the inbound hand-back: every server message the transport delivers to its owner, or returns inside :http_error, has its result or error member renamed. The fifth mutates the outbound routing header the transport assembles itself, inside request_headers/3 rather than build_headers/2, because test/support/required_headers.ex also calls build_headers/2 to build requests for server-side Plug tests. This row was measured alone, by `mix conformance.sweep --check --only MCP.Transport.StreamableHTTP.Client` (PM ruling Q4). That run also regenerated the control block, so the control block and this row are taken at the current unit population while every other row keeps the population it was measured at, until the next end-of-sprint sweep re-bases the whole table. To pass GUARD 23 before its first measurement, the row was seeded by hand with reddened_outside_own_and_dead set to 1 (PM ruling Q5); the measurement overwrote that field and every other measurement field.",
+      "note": "MES-242 (PO decision YES, 2026-12-20; PM rulings in MES-242 comment 37500). The Streamable HTTP client transport, carried single-direction as a PATH, as MCP.Transport.Stdio and MCP.Transport.StreamableHTTP.Plug are. The first four lines mutate the inbound hand-back: every server message the transport delivers to its owner, or returns inside :http_error, has its result or error member renamed. The fifth mutates the outbound routing header the transport assembles itself, inside request_headers/3 rather than build_headers/2, because test/support/required_headers.ex also calls build_headers/2 to build requests for server-side Plug tests. This row was measured alone, by `mix conformance.sweep --check --only MCP.Transport.StreamableHTTP.Client` (PM ruling Q4). That run also regenerated the control block, so the control block and this row are taken at the current unit population while every other row keeps the population it was measured at, until the next end-of-sprint sweep re-bases the whole table. To pass GUARD 23 before its first measurement, the row was seeded by hand with reddened_outside_own_and_dead set to 1 (PM ruling Q5); the measurement overwrote that field and every other measurement field. MES-261 added the last three lines: the version header, a message with no method, and a method with no name target. The version line sits in build_headers/2, because the ClientDefectsTest rows call that function directly, so it also reddens the StreamableHTTPStatelessTest row for an unsupported version, whose request headers come from test/support/required_headers.ex. It was then measured again on its own, and so was the MCP.Protocol.HeaderMirror (encode) row, so both rows and the control block share a population.",
       "own_tests": [
         "test/mcp/transport/streamable_http_client_test.exs"
       ],
       "reddened_by_module": {
         "MCP.ClientConformanceTest": 1,
+        "MCP.ClientDefectsTest": 2,
+        "MCP.ClientNonObjectResultTest": 5,
         "MCP.ClientNullIdErrorTest": 2,
-        "MCP.Transport.RoutingHeadersTest": 6,
+        "MCP.Transport.RoutingHeadersTest": 9,
         "MCP.Transport.SSELineEndingsTest": 3,
         "MCP.Transport.SelfCompatibilityTest": 1,
         "MCP.Transport.StreamableHTTP.ClientTest": 2,
         "MCP.Transport.StreamableHTTPErrorReplyTest": 18,
-        "MCP.Transport.StreamableHTTPNonObjectBodyTest": 7
+        "MCP.Transport.StreamableHTTPNonObjectBodyTest": 7,
+        "MCP.Transport.StreamableHTTPStatelessTest": 1
       },
-      "reddened_outside_own": 38,
-      "reddened_outside_own_and_dead": 38,
-      "reddened_total": 40,
-      "suite_summary": "24 doctests, 2182 tests, 40 failures",
+      "reddened_outside_own": 49,
+      "reddened_outside_own_and_dead": 49,
+      "reddened_total": 51,
+      "suite_summary": "24 doctests, 2210 tests, 51 failures",
       "unlocated_failures": 0,
       "verdict": "live"
     },
@@ -4434,7 +4489,7 @@
       "node": "v24.13.0"
     },
     "node": "v24.13.0",
-    "note": "GENERATED by `mix conformance.sweep` — do not hand-edit. Unmutated control run before the sweep: 24 doctests, 2182 tests, 0 failures, node v24.13.0. Every mutation was applied, measured and REVERTED, and lib/ verified clean against the committed bytes afterwards. The suite total is a fact about THIS run, not a constant of the procedure (§2.3(e) as extended: L1's measurements expire when the unit population moves), and the population is a function of the host as well as the tree — which is what `host` records: node=v24.13.0 harness=available. A skip of the end-of-sprint sweep requires that fingerprint to match the host it is being skipped on (docs/procedure/end-of-sprint.md, step 4, condition (c)); `mix conformance.sweep --host` compares the two and exits nonzero when they differ, when no host is recorded, or when the current one cannot be read.",
+    "note": "GENERATED by `mix conformance.sweep` — do not hand-edit. Unmutated control run before the sweep: 24 doctests, 2210 tests, 0 failures, node v24.13.0. Every mutation was applied, measured and REVERTED, and lib/ verified clean against the committed bytes afterwards. The suite total is a fact about THIS run, not a constant of the procedure (§2.3(e) as extended: L1's measurements expire when the unit population moves), and the population is a function of the host as well as the tree — which is what `host` records: node=v24.13.0 harness=available. A skip of the end-of-sprint sweep requires that fingerprint to match the host it is being skipped on (docs/procedure/end-of-sprint.md, step 4, condition (c)); `mix conformance.sweep --host` compares the two and exits nonzero when they differ, when no host is recorded, or when the current one cannot be read.",
     "probe": {
       "distinct": 18,
       "scenario_names": [
@@ -4462,7 +4517,7 @@
       "sha256": "4f9549ffb7066059c1f7a8487d8c15d7421f69ac39e1fdd80f8c67c6ce3650c5"
     },
     "seed": 0,
-    "suite_total": 2182
+    "suite_total": 2210
   },
   "live_column_excluded_files": [
     "test/mcp/protocol/messages/initialize_test.exs",

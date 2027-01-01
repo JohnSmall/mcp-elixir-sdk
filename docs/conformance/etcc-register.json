@@ -8381,7 +8381,7 @@
     "artefact": "docs/conformance/etcc-exunit-rows.json",
     "artefact_rows_md5": "a5baffbfaa1f3bc339296f1117379405",
     "decisions": "conformance/data/etcc-decisions.json",
-    "decisions_md5": "7f790883447a685377a619c643420bff",
+    "decisions_md5": "f8cf7cedf394c191d47390d4b6e093e8",
     "note": "CONTENT HASHES, not a tip: the branch commit a measurement was taken at is left unreferenced by the squash-merge (etcc-row-key.md §5.2), so rows_md5 and the decisions md5 are what a later reader can actually verify against.",
     "spec_files": {
       "docs/specification/2026-07-28/basic/index.mdx": "1b680a56e96533ff28f6eac07bd51bdc",
@@ -8818,13 +8818,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "D-4 — the version header and _meta move in lockstep (POSITIVE CONTROL)",
       "escalated": false,
-      "evidence": "client_defects_test.exs:276 — with NO _meta version in the message, the header carries the transport's configured default. The fallback half: without it, \"derives from _meta\" could be satisfied by emitting no header at all.",
+      "evidence": "client_defects_test.exs:276 — with NO _meta version in the message, the header carries the transport's configured default. The fallback half: without it, \"derives from _meta\" could be satisfied by emitting no header at all. Boundary re-decided in MES-261: MCP.Transport.StreamableHTTP.Client replaces MCP.Protocol.HeaderMirror (encode). Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed version value in build_headers/2 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/client_defects_test.exs",
@@ -8842,13 +8842,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "D-4 — the version header and _meta move in lockstep (POSITIVE CONTROL)",
       "escalated": false,
-      "evidence": "client_defects_test.exs:263 — `{\"mcp-protocol-version\", \"1999-01-01\"} in headers` where 1999-01-01 is the version in the MESSAGE's own _meta and the transport's configured default is 2026-07-28. The asserted artefact is a transport HEADER pair built by HTTPClient.build_headers/2 and handed straight to Req — §2 names a transport header as a wire artefact in its own right. The deliberately absurd version is what makes it discriminating: the two sources cannot be confused.",
+      "evidence": "client_defects_test.exs:263 — `{\"mcp-protocol-version\", \"1999-01-01\"} in headers` where 1999-01-01 is the version in the MESSAGE's own _meta and the transport's configured default is 2026-07-28. The asserted artefact is a transport HEADER pair built by HTTPClient.build_headers/2 and handed straight to Req — §2 names a transport header as a wire artefact in its own right. The deliberately absurd version is what makes it discriminating: the two sources cannot be confused. Boundary re-decided in MES-261: MCP.Transport.StreamableHTTP.Client replaces MCP.Protocol.HeaderMirror (encode). Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed version value in build_headers/2 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/client_defects_test.exs",
@@ -21271,14 +21271,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "T-CG1a — Mcp-Method on every POST",
       "escalated": false,
-      "evidence": ":119 — a NOTIFICATION carries `mcp-method` too. The table says \"All requests\", not \"all requests that expect a response\", and a notification is a request in that sense. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": ":119 — a NOTIFICATION carries `mcp-method` too. The table says \"All requests\", not \"all requests that expect a response\", and a notification is a request in that sense. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed and MCP.Transport.StreamableHTTP.Client stays. Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed Mcp-Method value in routing_headers/1 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -21296,13 +21295,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "T-CG1a — Mcp-Method on every POST",
       "escalated": false,
-      "evidence": ":127-128 — a message with no `method` member (a bare result) carries NEITHER routing header. The table sources Mcp-Method from `method`; with no source there is nothing to send. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": ":127-128 — a message with no `method` member (a bare result) carries NEITHER routing header. The table sources Mcp-Method from `method`; with no source there is nothing to send. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Transport.StreamableHTTP.Client replaces MCP.Protocol.HeaderMirror (encode). Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: an Mcp-Name header added when the message has no method turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -21320,14 +21319,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "T-CG1a — Mcp-Method on every POST",
       "escalated": false,
-      "evidence": "routing_headers_test.exs:108-111 — five methods sent, five `mcp-method` values observed, IN ORDER. §11 EXAMPLE 7, independently reproduced — and its `for` is INSIDE the test body, so this is ONE unit, which is the whole S6-6 contrast with a for-wrapped `test`. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": "routing_headers_test.exs:108-111 — five methods sent, five `mcp-method` values observed, IN ORDER. §11 EXAMPLE 7, independently reproduced — and its `for` is INSIDE the test body, so this is ONE unit, which is the whole S6-6 contrast with a for-wrapped `test`. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed and MCP.Transport.StreamableHTTP.Client stays. Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed Mcp-Method value in routing_headers/1 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -21345,14 +21343,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "T-CG1b — Mcp-Name for the three name-bearing methods",
       "escalated": false,
-      "evidence": ":176-177 — tools/list carries `mcp-method` but NO `mcp-name`: it is not one of the three name-bearing methods. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": ":176-177 — tools/list carries `mcp-method` but NO `mcp-name`: it is not one of the three name-bearing methods. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed and MCP.Transport.StreamableHTTP.Client stays. Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed Mcp-Method value in routing_headers/1 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -21370,13 +21367,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "T-CG1b — Mcp-Name for the three name-bearing methods",
       "escalated": false,
-      "evidence": ":194 — a tools/call whose params carry no `name` emits no `mcp-name` at all rather than an empty one. Absence, not \"\". The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": ":194 — a tools/call whose params carry no `name` emits no `mcp-name` at all rather than an empty one. Absence, not \"\". The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Transport.StreamableHTTP.Client replaces MCP.Protocol.HeaderMirror (encode). Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: an empty Mcp-Name header added when the params carry no name turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -21766,13 +21763,13 @@
     {
       "adjudication": null,
       "boundary": [
-        "MCP.Protocol.HeaderMirror (encode)"
+        "MCP.Transport.StreamableHTTP.Client"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": "the version header rides the message (D-4), on the wire",
       "escalated": false,
-      "evidence": ":275 — the observed `mcp-protocol-version` is \"2030-01-01\", the value in the MESSAGE's _meta, not the transport's configured \"2026-07-28\". D-4 on the wire rather than at the function boundary. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection.",
+      "evidence": ":275 — the observed `mcp-protocol-version` is \"2030-01-01\", the value in the MESSAGE's _meta, not the transport's configured \"2026-07-28\". D-4 on the wire rather than at the function boundary. The artefact is the HTTP request headers OBSERVED BY A REAL SERVER: a Bandit CapturePlug records `conn.req_headers` for every POST the client actually made (routing_headers_test.exs:24-44). §2 names \"a transport header\" as a wire artefact in its own right, and there is no SDK step between the recorded header and the socket — the server read it off the connection. Boundary re-decided in MES-261: MCP.Transport.StreamableHTTP.Client replaces MCP.Protocol.HeaderMirror (encode). Measured for the encoder: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green. Measured for the transport: a changed version value in build_headers/2 turns it red, and so does the recorded mutation of its boundary row. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/routing_headers_test.exs",
@@ -23795,14 +23792,13 @@
       "adjudication": null,
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": null,
       "escalated": false,
-      "evidence": "self_compatibility_test.exs:145-146 — a PLAIN mismatched header still yields 400 and -32020. The unencoded half of the same guard. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly).",
+      "evidence": "self_compatibility_test.exs:145-146 — a PLAIN mismatched header still yields 400 and -32020. The unencoded half of the same guard. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly). Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed; HeaderMirror (decode) and the Plug stay. Measured: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green, because the test writes its header out itself. Inverting the name comparison in the Plug turns it red, and so does a raise in decode_value/1. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/self_compatibility_test.exs",
@@ -23821,14 +23817,13 @@
       "adjudication": null,
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": null,
       "escalated": false,
-      "evidence": "self_compatibility_test.exs:131-132 — an ENCODED header naming a different tool still yields 400 and -32020. Decoding is what makes the mismatch visible, so this is what stops W2 degenerating into \"stop comparing\". Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly).",
+      "evidence": "self_compatibility_test.exs:131-132 — an ENCODED header naming a different tool still yields 400 and -32020. Decoding is what makes the mismatch visible, so this is what stops W2 degenerating into \"stop comparing\". Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly). Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed; HeaderMirror (decode) and the Plug stay. Measured: a raise in encode_value/1 turns this unit red, because the test builds its header with that function. An encoder that returns the raw value, one that returns an empty value, and the recorded mutation of the encoder's boundary row, which puts \"ZZ\" in front of the encoded value, all leave it green. Inverting the name comparison in the Plug turns it red, and so does a raise in decode_value/1. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070). The PO ruled YES on this row: code that only builds a test's input does not count as a producer, even if a raise in it reddens the test (38816).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/self_compatibility_test.exs",
@@ -23873,14 +23868,13 @@
       "adjudication": null,
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": null,
       "escalated": false,
-      "evidence": "self_compatibility_test.exs:162-163 — a plain header matching a plain body name yields 200 and NOT -32020: decoding leaves a non-sentinel value alone. The handler's own \"unknown tool\" answer is what comes back, which is the point — the header stopped being the thing that failed. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly).",
+      "evidence": "self_compatibility_test.exs:162-163 — a plain header matching a plain body name yields 200 and NOT -32020: decoding leaves a non-sentinel value alone. The handler's own \"unknown tool\" answer is what comes back, which is the point — the header stopped being the thing that failed. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly). Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed; HeaderMirror (decode) and the Plug stay. Measured: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green, because the test writes its header out itself. Inverting the name comparison in the Plug turns it red, and so does a raise in decode_value/1. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/self_compatibility_test.exs",
@@ -23899,14 +23893,13 @@
       "adjudication": null,
       "boundary": [
         "MCP.Protocol.HeaderMirror (decode)",
-        "MCP.Protocol.HeaderMirror (encode)",
         "MCP.Transport.StreamableHTTP.Plug"
       ],
       "consumed_at": null,
       "controls": null,
       "describe": null,
       "escalated": false,
-      "evidence": "self_compatibility_test.exs:176-177 — a sentinel-SHAPED header whose payload is not valid Base64 is compared as-is and yields 400/-32020 rather than crashing the server. It fails the comparison it was going to fail anyway. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly).",
+      "evidence": "self_compatibility_test.exs:176-177 — a sentinel-SHAPED header whose payload is not valid Base64 is compared as-is and yields 400/-32020 rather than crashing the server. It fails the comparison it was going to fail anyway. Driven through the real MCP.Transport.StreamableHTTP.Plug with Plug.Test, so the HTTP status and the decoded response body ARE the wire artefacts (§2 names \"a transport header or status\" explicitly). Boundary re-decided in MES-261: MCP.Protocol.HeaderMirror (encode) is removed; HeaderMirror (decode) and the Plug stay. Measured: a raise in both of its encode functions, encode_value/1 and headers_for/2, leaves this unit green, because the test writes its header out itself. Inverting the name comparison in the Plug turns it red, and so does a raise in decode_value/1. The ruling is F2, \"an ET-CC row names exactly the producers whose mutant reddens it\" (35238), read with \"A row names every producer whose correctness is LOAD-BEARING for what it asserts\" (26070).",
       "excluding_gate": null,
       "falsifiable": "yes",
       "file": "test/mcp/transport/self_compatibility_test.exs",
@@ -28528,7 +28521,7 @@
       "MCP.Protocol.Capabilities.ClientCapabilities (decode)": 1,
       "MCP.Client": 99,
       "MCP.Transport.StreamableHTTP.Plug": 122,
-      "MCP.Protocol.HeaderMirror (encode)": 40,
+      "MCP.Protocol.HeaderMirror (encode)": 28,
       "MCP.Server.Connection": 15,
       "MCP.Server.Subscription": 23,
       "MCP.Protocol.Messages.Subscriptions (encode)": 9,
@@ -28539,7 +28532,7 @@
       "MCP.Protocol.Types.Resource (encode)": 1,
       "MCP.Protocol.HeaderMirror (decode)": 12,
       "MCP.Protocol.Capabilities.ServerCapabilities (encode)": 5,
-      "MCP.Transport.StreamableHTTP.Client": 41,
+      "MCP.Transport.StreamableHTTP.Client": 46,
       "MCP.Protocol.Types.Content.ResourceLink (encode)": 1,
       "MCP.Protocol.Error (decode)": 3,
       "MCP.Protocol.Messages.Notification": 2,

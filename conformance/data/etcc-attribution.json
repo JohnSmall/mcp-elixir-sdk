@@ -1827,7 +1827,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a NOTIFICATION carries it too — the spec says all requests, not all responses-bearing ones",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": "CG1",
   "cg_basis": "SEP-2243 routing headers our CLIENT emits on a POST — CG1's own discharge sites (cg-reconciliation.md §3).",
   "tokens": [],
@@ -1836,7 +1836,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a message with no method carries no routing headers",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": "CG1",
   "cg_basis": "SEP-2243 routing headers our CLIENT emits on a POST — CG1's own discharge sites (cg-reconciliation.md §3).",
   "tokens": [],
@@ -1845,7 +1845,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test T-CG1a — Mcp-Method on every POST a request carries the body method",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": "CG1",
   "cg_basis": "SEP-2243 routing headers our CLIENT emits on a POST — CG1's own discharge sites (cg-reconciliation.md §3).",
   "tokens": [],
@@ -1854,7 +1854,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test T-CG1b — Mcp-Name for the three name-bearing methods a method with no name target carries Mcp-Method but NO Mcp-Name",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": "CG1",
   "cg_basis": "SEP-2243 routing headers our CLIENT emits on a POST — CG1's own discharge sites (cg-reconciliation.md §3).",
   "tokens": [],
@@ -1863,7 +1863,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test T-CG1b — Mcp-Name for the three name-bearing methods a tools/call whose params carry no name emits no Mcp-Name rather than an empty one",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": "CG1",
   "cg_basis": "SEP-2243 routing headers our CLIENT emits on a POST — CG1's own discharge sites (cg-reconciliation.md §3).",
   "tokens": [],
@@ -1935,7 +1935,7 @@
  {
   "key": "MCP.Transport.RoutingHeadersTest/test the version header rides the message (D-4), on the wire it matches the body _meta, not the transport's configured default",
   "leg": "client",
-  "leg_reason": "Asserts MCP.Protocol.HeaderMirror's ENCODE side (headers_for/encode_value), whose only lib/ call sites are client.ex:780 and streamable_http/client.ex:379 (measured) — our client alone runs it.",
+  "leg_reason": "Asserts a request header MCP.Transport.StreamableHTTP.Client builds itself in build_headers/2, without running HeaderMirror's encode side; our client alone runs it.",
   "cg": null,
   "cg_basis": "No CG — CG1-CG7 are the CG client series and none of the seven states this requirement. But this member DOES match an unclaimed OC check with no CG (cg-reconciliation.md §4's 15); the counterpart is recorded in `tokens`, because \"cg: none\" alone would lose a C1 row.",
   "tokens": [
