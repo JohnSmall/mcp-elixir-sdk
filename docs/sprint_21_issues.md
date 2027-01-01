@@ -43,6 +43,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 | `2.0.0-dev.135` | MES-256 | `cc85905` | Approved at `c9355a3`, no correction round. Gate 5 runs the 5 mutation and 16 guard cases. NB-1 and NB-2 (wording) go to MES-257. MES-266 filed |
 | `2.0.0-dev.136` | MES-257 | `cc10045` | Approved at `f35d8a3`, no correction round. Also fixes a `--keep` crash that was not in the ticket (S21-15). NB-1 to NB-4 go to MES-260 |
 | `2.0.0-dev.137` | MES-260 | `d00ac8d` | Approved at `ce0b38f`, no correction round. Takes in the four MES-257 review notes and the signal fix (S21-17). MES-267 filed; F1 to F3 go to it |
+| `2.0.0-dev.138` | MES-261 | `bee4a16` | Approved at `f475edc`, no correction round. 12 rows re-decided, two recorded mutations widened, ET-CC stays 483. NB-1, NB-2 and NB-4 go to MES-262, NB-3 to MES-243 |
 
 ## Findings
 
@@ -148,3 +149,18 @@ the ones at risk.
 **S21-19. A control can test the parts and miss the function that callers use.** The new controls for
 the shared module call its two helpers and not `dir!/1`. The reviewer put the old defect back in
 `dir!/1` and all 14 cases passed. MES-267 closes this before other scripts move to the module.
+
+**S21-20. A test can name a producer it does not depend on, and a raise does not settle it.** Of the 14
+rows in MES-261, 11 do not run the encoder in a way that matters: a raise in it leaves them green.
+For two the attribution was right and the recorded mutation too narrow. The last one goes red on a raise
+but not on an ordinary wrong value, because the test calls the encoder only to build its input.
+
+**S21-21. Two rulings on attribution disagree at the edge.** 35238 keeps a producer whose mutant reddens
+the row. 26070 asks whether its correctness is load-bearing for the assertion. On 2027-01-01 the PO ruled
+YES for that last row: code that only builds a test's input is not a producer (MES-261, comment
+38816). The review notes that 26070 keeps such code when the asserted value passed through it, so
+MES-262 needs a PO answer on the general form before it applies the rule to about 100 pairs.
+
+**S21-22. The `live_units` join cannot see a boundary's own tests.** It found 12 of the 14 rows. The other two are
+in `header_mirror_test.exs`, which the join leaves out by design. MES-262 carries the suggestion
+that the sweep record every reddened unit by test name.
