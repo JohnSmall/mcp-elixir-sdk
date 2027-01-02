@@ -147,7 +147,7 @@
       "owner": "MES-153",
       "to": "A2",
       "rows": 2,
-      "condition": "The PM posted the MES-153 routing comment for MES-141 after hop B: MES-153 comment 29888, item 1, the not_a_conformance_claim row. MES-250 posted MES-153 comment 37441, item 1, the row it re-adjudicated [PO 2026-12-20 Q1 | PM 37422]. Each routed row's owner_record names its comment and item."
+      "condition": "The PM posted the MES-153 routing comment for MES-141 after hop B: MES-153 comment 29888, item 1, the not_a_conformance_claim row. MES-250 posted MES-153 comment 37441, item MES-141/1, the row it re-adjudicated [PO 2026-12-20 Q1 | PM 37422]. Each routed row's owner_record names its comment and item."
     }
   ],
   "unused_routes": [],
@@ -511,7 +511,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 1"
+            "owner_record": "MES-153 comment 37441, item MES-141/1"
           },
           "rationale": "Every assert read (each listed in asserts_read). The one assert, `offered == plain` (extensions_negotiation_test.exs:352), compares the response to a call whose `_meta` offers extensions this server does not support (:350, the helper at :91-102) with the response to the same call whose `_meta` carries protocolVersion and an empty clientCapabilities (:341-348). Re-adjudicated at main [PO 2026-12-20 Q1 | PM 37422], re-opening the wrong_against_spec verdict MES-141 gave this row: at bd99a39 the plain call carried protocolVersion only, which basic/index.mdx:380-382 makes malformed, so a conforming server answered it -32602 and the unit could pass only on a server serving a malformed request (N5, 29708). MES-161 (bb68d9f) gave the plain call its clientCapabilities, so both calls are well-formed and that ground is gone: probed at 7c9ecd8, the old plain call is answered -32602 on Dispatch, the Plug (HTTP 400) and the Connection, and the unit as it now stands passes. It entails no axis of any in-scope check: equality of two responses says nothing about either one's shape, and the success of `offered` is not itself asserted, so no edge follows and A3 missed nothing. But nothing requires a server that supports none of the offered extensions to answer exactly as it would without the offer: the graceful-degradation MUST binds the supporting party (basic/versioning.mdx:121-124), and a result may carry implementation metadata under a vendor prefix (basic/index.mdx:324-325, :337-339). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: an identical answer is permitted too. Firing line measured by scratch mutation ME1 (Dispatch adds `com.example/ignoredExtensions` to a result's `_meta` when the request offers extensions), at 7c9ecd8, restored lib/-clean: the member fails at :352, the (test) frame, and no other test outside the record guards goes red.",
           "reread_at_main": {
@@ -522,7 +522,7 @@
             "ruling": "[PO 2026-12-20 Q1 | PM 37422]",
             "was": "wrong_against_spec",
             "et_test_was_at": "bd99a3945f2885a943ac736b8b2d33422c97ccc0",
-            "routing": "routed to MES-153 by comment 37441, item 1 (posted by MES-250 under PM 37422)"
+            "routing": "routed to MES-153 by comment 37441, item MES-141/1 (posted by MES-250 under PM 37422)"
           }
         },
         {

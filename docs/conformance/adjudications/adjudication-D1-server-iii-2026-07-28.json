@@ -55,7 +55,7 @@
       "owner": "MES-153",
       "to": "A2",
       "rows": 8,
-      "condition": "The PM posted the MES-153 routing comments for MES-143: comment 30011, items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in record order; and comment 30027, items 1 to 2, the rows re-verdicted by correction round 1 [CR 30023 B2 | PM 30028]. MES-250 posted comment 37441, superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item 1, the decoder row that stays. Each routed row's owner_record names its comment and item."
+      "condition": "The PM posted the MES-153 routing comments for MES-143: comment 30011, items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in record order; and comment 30027, items 1 to 2, the rows re-verdicted by correction round 1 [CR 30023 B2 | PM 30028]. MES-250 posted comment 37441, superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item MES-143/1, the decoder row that stays. Each routed row's owner_record names its comment and item."
     }
   ],
   "unused_routes": [],
@@ -1581,7 +1581,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 1"
+            "owner_record": "MES-153 comment 37441, item MES-143/1"
           },
           "rationale": "Every assert read. :99 requires Protocol.decode/1 to classify the message as a Request and :100 its id to be the string \"abc-123\". The unit dispatches nothing and sends nothing over the wire, so no server-leg check's predicate (each reads a response) is asserted, directly or by entailment, and A3 missed nothing; the construction rule (counterfactual.construction) does not reach it, and M9, M9h, M9f and M10 each leave it green (measured). The MES-142 B1 check: the message (:98) carries no `_meta`, so the ping request it is lacks both required fields and is malformed under basic/index.mdx:380-382 (MUST reject, -32602). A conforming server may enforce that MUST in the decoder itself and keep the id: under M30' decode_message/1 refuses the message as {:malformed_request, id, -32602}, and both transports answer it by that id. Measured with the conformance fixture as handler, over the real Plug (HTTP 400, -32602, id \"abc-123\") and the real Connection on a mock transport (the same error, id \"abc-123\"); unmutated, this SDK answers the same request -32601 (Method not found), id \"abc-123\", on both (HTTP 200); a well-formed tools/call is answered 200 with its result either way. Two wire states for one request, so this is not a host-value difference the grain ruling (29717) collapses: the #5/M19 standard, with the decoder for the validator [CR 30023 B2 | PM 30028, superseding QA2 of 30000]. By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: nothing forbids a decoder from classifying the message as a request and leaving the MUST to a later stage, which is this SDK's arrangement. Hop B recorded this row genuine on QA2 (30000), whose ground was M30, a decoder refusal that lost the id; the loss came from how M30 was built (the Plug's send_json_error/5 writes no id on any error, MES-157), not from refusing at decode, and M30 is dropped. Firing line measured by scratch mutation M30', restored lib/-clean: the member fails at :99, the (test) frame.",
           "reread_at_main": {

@@ -135,7 +135,7 @@
       "owner": "MES-153",
       "to": "A2",
       "rows": 14,
-      "condition": "The PM posted the MES-153 routing comment for MES-142 after correction round 1: MES-153 comment 29973, superseding comment 29955 in full. MES-250 posted MES-153 comment 37441, superseding 29973 in full [PO 2026-12-20 Q2 | PM 37422]: items 1 to 14, the not_a_conformance_claim rows in record order, the listen-request-parses member no longer among them. Each routed row's owner_record names that comment and its item."
+      "condition": "The PM posted the MES-153 routing comment for MES-142 after correction round 1: MES-153 comment 29973, superseding comment 29955 in full. MES-250 posted MES-153 comment 37441, superseding 29973 in full [PO 2026-12-20 Q2 | PM 37422]: items MES-142/1 to MES-142/14, the not_a_conformance_claim rows in record order, the listen-request-parses member no longer among them. Each routed row's owner_record names that comment and its item."
     }
   ],
   "unused_routes": [],
@@ -625,7 +625,7 @@
           "entry_index": 4,
           "date": "2026-12-20",
           "by": "MES-250",
-          "note": "MES-161 re-lined every other entry of the list and left this one, line 835, as it stood at bd99a39. From bb68d9f on, its unit (a listen answered ABOVE the handler is owed no teardown callback) is at lines 873-907 and fails at line 901 under M11, while line 835 falls inside the test at line 831 (a :stream_start that RAISES ...). The entry is kept unedited as history; this object is the qualification."
+          "note": "MES-161 re-lined every other entry of the list and left this one, line 835, as it stood at bd99a39. From bb68d9f on, its unit (a listen answered ABOVE the handler is owed no teardown callback) is at lines 873-907, and at bb68d9f it fails at line 901 under M11, while line 835 falls inside the test at line 831 (a :stream_start that RAISES ...). The entry is kept unedited as history; this object is the qualification."
         }
       },
       "note": "The second list is this SDK's own SSE PARSER (lib/mcp/transport/sse.ex, which splits events on LF LF only) failing to read the mutated stream in the stream members' helper; those members are redundant on M9, the list is recorded and moves no verdict, and the parser's CRLF handling is reported to the PM, not changed here (ruling 3).",
@@ -1093,7 +1093,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 1"
+            "owner_record": "MES-153 comment 37441, item MES-142/1"
           },
           "rationale": "Every assert read. :166 requires `{}` to parse to an empty filter, :167 an absent `notifications` to be refused, :169-170 an array to be refused. The unit calls Subscriptions.parse_filter/1 on bare params: no request is dispatched and no response is asserted, so the construction rule (counterfactual.construction) does not reach it, and M9 leaves it green (measured). No in-scope check reads the parse of a filter (the view row's search, re-run over the unscored population: oc_relation), so A3 missed nothing. :166 fires too, on another ground: its params carry no `_meta` at all, so a parser enforcing basic/index.mdx:380-382 (M18) refuses them and the member fails at :166 (measured; recorded in second_readings) [CR 29960 B1]. Whether basic/index.mdx:380-382 reaches a missing params.notifications, and so pins :167, is not settled here: the reading fires on :169 either way. Nothing requires refusing a present filter of the wrong type, so refusing it is one conforming choice among several; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: refusing is permitted too. Firing line measured by scratch mutation M14 (parse_filter/1 reads a non-object `notifications` as an empty filter), restored lib/-clean: the member fails at :169, the (test) frame.",
           "second_readings": [
@@ -1151,7 +1151,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 2"
+            "owner_record": "MES-153 comment 37441, item MES-142/2"
           },
           "rationale": "Every assert read. The one assert, :122-129, requires Subscriptions.close_response/1 to EQUAL a map of exactly jsonrpc, id and a result holding resultType and the subscriptionId `_meta`. No check reads the close response (oc_relation), and the builder dispatches no request, so no RequestMetaInvalid ground arises and A3 missed nothing. The counterfactual fires at wire-meaning grain: a result `_meta` that also carries serverInfo, which basic/index.mdx:396-398 says a server SHOULD include in every result's `_meta`, is the same close response with an extra, recommended key, and the unit's equality refuses it; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: omitting serverInfo is permitted (\"SHOULD\"). Firing line measured by scratch mutation M13 (close_response/1 adds serverInfo to the result `_meta`), restored lib/-clean: the member fails at :122, the (test) frame."
         },
@@ -1914,7 +1914,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 3"
+            "owner_record": "MES-153 comment 37441, item MES-142/3"
           },
           "rationale": "Every assert read. :12-15 require `event: message\\n`, `id: 42\\n`, `retry: 3000\\n` and a `data:` line, each LF-terminated, and :16 the event to end in `\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :12, the (test) frame."
         },
@@ -1954,7 +1954,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 4"
+            "owner_record": "MES-153 comment 37441, item MES-142/4"
           },
           "rationale": "Every assert read. :34 requires `id: 1\\n` and :35 an empty `data: \\n` line. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :34, the (test) frame."
         },
@@ -1993,7 +1993,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 5"
+            "owner_record": "MES-153 comment 37441, item MES-142/5"
           },
           "rationale": "Every assert read. :28 requires the exact bytes `event: message\\ndata: hello\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and an event without `event:` has the default type `message`, a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :28, the (test) frame."
         },
@@ -2032,7 +2032,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 6"
+            "owner_record": "MES-153 comment 37441, item MES-142/6"
           },
           "rationale": "Every assert read. :22 requires the exact bytes `data: hello\\n\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and `data:hello` without the optional space is a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :22, the (test) frame."
         },
@@ -2071,7 +2071,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 7"
+            "owner_record": "MES-153 comment 37441, item MES-142/7"
           },
           "rationale": "Every assert read. :41 requires three LF-terminated `data:` lines for three lines of data. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :41, the (test) frame."
         },
@@ -2114,7 +2114,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 8"
+            "owner_record": "MES-153 comment 37441, item MES-142/8"
           },
           "rationale": "Every assert read. :51 requires `event: message\\n`, :52 a `data: ` line, and :61-63 that line to decode to the message's jsonrpc and id. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799], and an event without `event:` has the default type `message`, a second equivalent form; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :51, the (test) frame."
         },
@@ -2153,7 +2153,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 9"
+            "owner_record": "MES-153 comment 37441, item MES-142/9"
           },
           "rationale": "Every assert read. :71 requires `id: evt-42\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :71, the (test) frame."
         },
@@ -2192,7 +2192,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 10"
+            "owner_record": "MES-153 comment 37441, item MES-142/10"
           },
           "rationale": "Every assert read. :79 requires `event: response\\n`. The unit calls this SDK's encoder directly: no request is dispatched, so no RequestMetaInvalid ground arises, and no server-leg check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain an SSE event is its fields, and a line terminator of CRLF, LF or CR carries the same fields, so a unit insisting on LF bytes fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: LF is permitted too. Firing line measured by scratch mutation M11 (encode_event/1 joins lines with CRLF), restored lib/-clean: the member fails at :79, the (test) frame."
         },
@@ -2238,7 +2238,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 11"
+            "owner_record": "MES-153 comment 37441, item MES-142/11"
           },
           "rationale": "Every assert read. For each of GET and DELETE, :278 requires status 405 and :279 an `allow` header naming only POST. No in-scope or unscored server check sends either verb (oc_relation), no JSON-RPC request is sent, so no RequestMetaInvalid ground arises and A3 missed nothing. The counterfactual fires: 405 is a SHOULD (:680-684), and a server that also speaks an earlier revision answers GET otherwise (:689-693); by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: 405 is what the specification recommends. Firing line measured by scratch mutation M15 (the Plug answers GET and DELETE 404), restored lib/-clean: the member fails at :278, the innermost test-body frame (the anonymous fn of the test body's `for`; ExUnit's (test) frame is :271)."
         },
@@ -2646,7 +2646,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 12"
+            "owner_record": "MES-153 comment 37441, item MES-142/12"
           },
           "rationale": "Every assert read. :292 requires status 400 and :293 code -32700 for a POST whose body is not JSON. No in-scope or unscored server check sends an unparseable body (oc_relation); nothing was parsed, so no `_meta` exists and no RequestMetaInvalid ground arises, and A3 missed nothing. The code is fixed: MCP uses the standard JSON-RPC codes (basic/index.mdx:111-112), and -32700 is JSON-RPC's parse error. The status is not, and the ground is an absence: an unparseable body is neither a request nor a notification; the request rule (streamable-http.mdx:88-91) names content types and no status; the error-status rule at :85-86 is scoped to a notification (:82 opens that item \"If the body is a JSON-RPC _notification_\"); and every `400` in the file was read and none governs a parse error (status_rule_search). So another error status is conforming; by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: 400 is permitted. The plan (29943) had this row genuine; the status limb was found at execution. Firing line measured by scratch mutation M16 (the Plug answers a parse error 422), restored lib/-clean: the member fails at :292, the (test) frame.",
           "status_rule_search": {
@@ -3695,7 +3695,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 13"
+            "owner_record": "MES-153 comment 37441, item MES-142/13"
           },
           "rationale": "Every assert read. :477 requires Subscription.close_frame/2 to send nothing after a peer close, :479-480 to send a close response with resultType complete on lifetime expiry, :482 to send one on shutdown. The unit calls this SDK's decision function: no request is dispatched, so no RequestMetaInvalid ground arises, and no check reads a close (oc_relation), so A3 missed nothing. :477 cannot fire: nothing can be written to a peer that has gone. :479 and :482 fire: both are server-initiated ends, and the response that marks one is a SHOULD (subscriptions.mdx:122-124, :130-132); by the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: sending it is what the specification recommends. The plan (29943) had this row genuine; the SHOULD was found at execution. Firing line measured by scratch mutation M17 (close_frame/2 answers :none on lifetime expiry), restored lib/-clean: the member fails at :479, the (test) frame."
         },
@@ -3859,7 +3859,7 @@
           "routed_to": {
             "to": "A2",
             "owner": "MES-153",
-            "owner_record": "MES-153 comment 37441, item 14"
+            "owner_record": "MES-153 comment 37441, item MES-142/14"
           },
           "rationale": "Every assert read. :366 requires SSE.comment/0 to equal `:\\r\\n`; :369 encode_event/1 of an empty event not to; :370 it to contain `data:`. The unit calls this SDK's encoder: no request is dispatched and no check reads SSE bytes (oc_relation), so A3 missed nothing. At wire-meaning grain a comment is any line beginning with a colon (:151-153), so `:\\n`, `:\\r` and `: keep-alive\\n` are the same keep-alive, and a unit insisting on one fires on an equivalent wire form [authored 29796 B1 | ratified 29799]; keep-alives are themselves only encouraged (:146-149). By the N5 ruling [authored 29707 N5 | ratified 29708] the unit makes no conformance claim, an A2 gate-3 failure routed to A2 (MES-153). Not wrong_against_spec: `:\\r\\n` is the specification's own example. Firing line measured by scratch mutation M12 (comment/0 returns `:\\n`), restored lib/-clean: the member fails at :366, the (test) frame."
         },

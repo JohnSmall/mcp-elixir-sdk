@@ -2131,7 +2131,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # 9 locator_site, 36 condition_at).
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts the counts of repository and harness citations in the records, not SDK wire behaviour, so no OC check corresponds"
     test "G32 walks the citations outside the rows: 26 repository and 36 harness at this tip",
          %{inputs: inputs, result: %{report: r}} do
       outside =
@@ -2519,7 +2519,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # the self-check found the test's own closing line.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that an et_test window running past its test's end is refused, not SDK wire behaviour, so no OC check corresponds"
     test "the et_test self-check refuses a window past the owning test's end",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d4b]
@@ -5230,10 +5230,10 @@ defmodule MCP.Conformance.AdjudicationsTest do
       # redundant rows as items 1-35, and MES-153 comment 29888 the one
       # not-a-claim row as item 1, each in record order. MES-250 (PO 2026-12-20
       # Q1, PM 37422) re-adjudicated the wrong row at main: MES-153 comment
-      # 37441 routes it, item 1.
+      # 37441 routes it, item MES-141/1.
       a3 = &"MES-152 comment 29887, item #{&1}"
       a2 = &"MES-153 comment 29888, item #{&1}"
-      b2 = &"MES-153 comment 37441, item #{&1}"
+      b2 = &"MES-153 comment 37441, item MES-141/#{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
                {"oc:none/no-oc-scenario/extensions-offer-result-identical", b2.(1)},
@@ -5280,7 +5280,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that each row's asserts_read are the asserts in its et_test window, not SDK wire behaviour, so no OC check corresponds"
     test "every assert a row says it read is an assert at that line, and each window lists them all",
          %{inputs: inputs} do
       for r <- d1si_rows(inputs) do
@@ -5313,7 +5313,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # test's window (the shared-anchor residual the swap audit records).
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that the generated W-1 rows carry the literal list's labels and name one firing line, not SDK wire behaviour, so no OC check corresponds"
     test "the eleven generated W-1 rows are the literal list's labels, one window, each firing at :234",
          %{inputs: inputs} do
       prefix =
@@ -5501,7 +5501,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that the record's counts equal its rows' enumeration, and which readings do not fire, not SDK wire behaviour, so no OC check corresponds"
     test "every row is one of the D1 family; the counts are the rows' enumeration, negatives included",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1sii]
@@ -5575,7 +5575,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
       a3 = &"MES-152 comment 29954, item #{&1}"
       # MES-250 (PO 2026-12-20 Q2, PM 37422): MES-153 comment 37441 supersedes
       # 29973 in full, items 1-14, the listen-request-parses member gone.
-      a2 = &"MES-153 comment 37441, item #{&1}"
+      a2 = &"MES-153 comment 37441, item MES-142/#{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
                {"oc:none/no-oc-scenario/absent-notifications--32602", a3.(1)},
@@ -5622,7 +5622,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that each row's asserts_read are the asserts in its et_test window, not SDK wire behaviour, so no OC check corresponds"
     test "every assert a row says it read is an assert at that line, and each window lists them all",
          %{inputs: inputs} do
       for r <- d1sii_rows(inputs) do
@@ -5660,7 +5660,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # of rows carrying it EQUALS the set whose named line is so enclosed.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that each firing line is an assert some mutation reddened, and that the enclosed-frame rows say so, not SDK wire behaviour, so no OC check corresponds"
     test "each firing line is an assert its mutation reddened; the enclosed-frame rows are exactly the rows that say so",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1sii]
@@ -5716,7 +5716,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a unit over two test files: it asserts that the enclosed-frame detector sees a capture_log and a for, and nothing after either closes, not SDK wire behaviour, so no OC check corresponds"
     test "the enclosed-frame detector sees a capture_log and a for, and not a line after either closes",
          %{inputs: inputs} do
       {:ok, src} = inputs.source_fun.("test/mcp/transport/subscriptions_stream_test.exs")
@@ -5735,7 +5735,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # #27 cites each mutation's line under its own name, never one merged line.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that the M9 family's figures equal the rows each mutation reddened, and that M10 is marked retired, not SDK wire behaviour, so no OC check corresponds"
     test "the M9 family's measured figures equal the rows whose firing line each reddened",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1sii]
@@ -5839,7 +5839,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # only redundant rows' own M9 lines.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that M18's figures equal its recorded lines, and that each line is in one row's window, not SDK wire behaviour, so no OC check corresponds"
     test "M18's figures equal its lines; beyond its two readings it reddens only redundant rows' M9 lines",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1sii]
@@ -6201,14 +6201,14 @@ defmodule MCP.Conformance.AdjudicationsTest do
                   "items 1 to 7, the not_a_conformance_claim rows adjudicated at hop B, in " <>
                   "record order; and comment 30027, items 1 to 2, the rows re-verdicted by " <>
                   "correction round 1 [CR 30023 B2 | PM 30028]. MES-250 posted comment 37441, " <>
-                  "superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item 1, the decoder " <>
-                  "row that stays. Each routed row's owner_record names its comment and item."}
+                  "superseding 30027 in full [PO 2026-12-20 Q4 | PM 37422]: item MES-143/1, the " <>
+                  "decoder row that stays. Each routed row's owner_record names its comment and item."}
              ]
 
       a3 = &"MES-152 comment 30010, item #{&1}"
       a2 = &"MES-153 comment 30011, item #{&1}"
       # MES-250: comment 37441 supersedes 30027 in full (PO 2026-12-20 Q4, PM 37422).
-      b2 = &"MES-153 comment 37441, item #{&1}"
+      b2 = &"MES-153 comment 37441, item MES-143/#{&1}"
 
       assert Enum.map(routed, &{&1["tag"], &1["routed_to"]["owner_record"]}) == [
                {"oc:none/no-oc-scenario/extensions-vs-experimental-encoding", a2.(1)},
@@ -6270,7 +6270,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # capture_log call (measured under M9h): the row says so in exunit_frame.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that each firing line is one a mutation reddened, and that the enclosed-frame row says so, not SDK wire behaviour, so no OC check corresponds"
     test "each firing line is an assert its mutation reddened; the one enclosed-frame row says so",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6344,7 +6344,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
     # name, and its figures equal the rows whose firing line it reddened.
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-188 retired M10 by marking), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that the M9 family's figures equal the rows each mutation reddened, and that M10 is marked retired, not SDK wire behaviour, so no OC check corresponds"
     test "the M9 family's measured figures equal the rows whose firing line each reddened",
          %{inputs: inputs} do
       {:ok, record} = inputs.records[@d1siii]
@@ -6942,6 +6942,18 @@ defmodule MCP.Conformance.AdjudicationsTest do
         end
       end
 
+      # MES-258: one entry of M11's list keeps the line MES-161 left un-relined.
+      # The marking names it by index; that entry and the note's line are pinned.
+      assert for(
+               {path, id} <- marked,
+               u = mut.(path, id)["also_reddens_retired"]["unrelined_entry"],
+               do: {path, id, u["entry_index"], u["by"]}
+             ) == [{@d1sii, "M11", 4, "MES-250"}]
+
+      m11 = mut.(@d1sii, "M11")
+      assert Enum.at(m11["also_reddens_in_slice"], 4) == "subscriptions_stream_test.exs:835"
+      assert m11["also_reddens_retired"]["unrelined_entry"]["note"] =~ "left this one, line 835,"
+
       assert mut.(@d1sii, "M18")["reading_collapsed"]["ruling"] == "[PO 2026-12-20 Q2 | PM 37422]"
       assert mut.(@d1siii, "M30'")["used_by_at_main"]["note"] =~ "decode-request-string-id) only"
 
@@ -7184,6 +7196,11 @@ defmodule MCP.Conformance.AdjudicationsTest do
       assert Enum.frequencies(routed) == %{"A3" => 86, "A2" => 58}
     end
 
+    # How an owner_record cites an item (MES-258, PM 39291): a comment that
+    # routes rows of more than one record numbers its items per record, so cite
+    # it as RECORD/n ("comment 37441, item MES-142/3"); cite any other as n
+    # ("comment 30011, item 3"). `shared` below derives which is which from the
+    # catalogue, so a new shared comment needs the qualified form at once.
     @tag oc: :none
     @tag oc_reason:
            "a G32 unit over the D-record files: it asserts the D1 verdicts and routes MES-250 re-read at main (PM 37422), not SDK wire behaviour, so no OC check corresponds"
@@ -7200,11 +7217,22 @@ defmodule MCP.Conformance.AdjudicationsTest do
           {"MES-143", "MES-153"} => ["30011", "37441"]
         })
 
+      shared =
+        for {c, n} <- catalogue |> Map.values() |> List.flatten() |> Enum.frequencies(),
+            n > 1,
+            do: c
+
+      assert shared == ["37441"]
+
       cited =
         for {t, _, %{"routed_to" => rt} = r} <- rows do
-          [_, owner, comment, item] =
-            Regex.run(~r/\A(MES-\d+) comment (\d+), item (\d+)\z/, rt["owner_record"]) ||
-              flunk("#{t} #{r["tag"]}: #{inspect(rt["owner_record"])}")
+          [_, owner, comment, record, item] =
+            Regex.run(
+              ~r/\A(MES-\d+) comment (\d+), item (?:(MES-\d+)\/)?(\d+)\z/,
+              rt["owner_record"]
+            ) || flunk("#{t} #{r["tag"]}: #{inspect(rt["owner_record"])}")
+
+          assert record == if(comment in shared, do: t, else: ""), "#{t} #{r["tag"]}"
 
           assert owner == rt["owner"], "#{t} #{r["tag"]}"
           assert comment in Map.get(catalogue, {t, owner}, []), "#{t} #{r["tag"]}"
@@ -7219,6 +7247,10 @@ defmodule MCP.Conformance.AdjudicationsTest do
       used = by_comment |> Map.keys() |> Enum.group_by(&{elem(&1, 0), elem(&1, 1)}, &elem(&1, 2))
       assert Map.new(used, fn {k, cs} -> {k, Enum.sort(cs)} end) == catalogue
       assert length(cited) == 144
+
+      # So no two rows share an owner_record.
+      strings = for {_, _, %{"routed_to" => rt}} <- rows, do: rt["owner_record"]
+      assert Enum.uniq(strings) == strings
     end
 
     @tag oc: :none
@@ -8301,7 +8333,7 @@ defmodule MCP.Conformance.AdjudicationsTest do
 
     @tag oc: :none
     @tag oc_reason:
-           "a G32 unit over the D-record files: it asserts a record-guard property (MES-161 re-resolved its line pins), not SDK wire behaviour, so no OC check corresponds"
+           "a G32 unit over the D-record files: it asserts that the committed occurrence citations are the pinned ones, not SDK wire behaviour, so no OC check corresponds"
     test "the three committed occurrence citations are the pinned ones", %{inputs: inputs} do
       got =
         for {f, {:ok, doc}} <- inputs.records,
