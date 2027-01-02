@@ -44,6 +44,7 @@ Run in scratch copies under `env -i … --norc --noprofile` (EMFA_names=0).
 | `2.0.0-dev.136` | MES-257 | `cc10045` | Approved at `f35d8a3`, no correction round. Also fixes a `--keep` crash that was not in the ticket (S21-15). NB-1 to NB-4 go to MES-260 |
 | `2.0.0-dev.137` | MES-260 | `d00ac8d` | Approved at `ce0b38f`, no correction round. Takes in the four MES-257 review notes and the signal fix (S21-17). MES-267 filed; F1 to F3 go to it |
 | `2.0.0-dev.138` | MES-261 | `bee4a16` | Approved at `f475edc`, no correction round. 12 rows re-decided, two recorded mutations widened, ET-CC stays 483. NB-1, NB-2 and NB-4 go to MES-262, NB-3 to MES-243 |
+| `2.0.0-dev.139` | MES-255 | `10d95e7` | Approved at `47c010c` after one correction round (text only). PO ruling 2027-01-01. 17 tests, all ET-OUT; ET-CC stays 483. MES-268, MES-269 and MES-270 filed |
 
 ## Findings
 
@@ -164,3 +165,16 @@ MES-262 needs a PO answer on the general form before it applies the rule to abou
 **S21-22. The `live_units` join cannot see a boundary's own tests.** It found 12 of the 14 rows. The other two are
 in `header_mirror_test.exs`, which the join leaves out by design. MES-262 carries the suggestion
 that the sweep record every reddened unit by test name.
+
+**S21-23. The plan's own table contradicted its CHANGELOG text, and the PM accepted both.** In MES-255, plan
+comment 39017 lists the global options that had no effect, and comment 39020 says the client applied every
+option. The PM accepted the text as written. The reviewer found the contradiction by running the options on
+main's code. User-facing text needs the same check against the measurements as a figure does.
+
+**S21-24. A test passed every gate and seed, and depended on the length of `TMPDIR`.** The `:unix_socket` test of
+MES-255 put its socket under `TMPDIR`, and a socket path has room for about 100 bytes. Only the control
+sweep, which runs with longer temporary paths, turned it red. The gates all run with one short `TMPDIR`.
+
+**S21-25. The client follows redirects to another origin with custom headers.** Measured in the MES-255 plan with no
+global option set: on a 307 or 308 the second server receives the message and `x-api-key`, but not
+`authorization`. It is filed as MES-268, and the choice of behaviour is the PO's.
