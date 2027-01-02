@@ -106,6 +106,33 @@ hangs, **that request** fails with
 either option — the SDK derives those from each message, and `:headers` entries
 are appended rather than merged.
 
+### Proxy, private CA and connection pool
+
+The HTTP client is built on [Req](https://hexdocs.pm/req). It reads only the
+connection settings from your application's global Req options (`config :req,
+default_options: [...]` or `Req.default_options/1`): `:connect_options`,
+`:finch`, `:inet6`, `:pool_max_idle_time`, `:pool_timeout` and `:unix_socket`.
+They apply to every MCP client in the application:
+
+```elixir
+# config/runtime.exs
+config :req,
+  default_options: [
+    connect_options: [
+      proxy: {:http, "proxy.internal", 3128, []},
+      transport_opts: [cacertfile: "/etc/ssl/private-ca.pem"]
+    ]
+  ]
+```
+
+Every other global Req option is ignored, for example `:auth`, `:retry`,
+`:plug` and `:json`. To send a credential, use `:headers` or
+`:header_provider`.
+
+Do not set `:finch` together with `:connect_options`: Req refuses the pair, and
+the transport stops. Before Req 0.7, `:pool_max_idle_time` has no effect unless
+`:connect_options` or `:inet6` is set too.
+
 ### Client Feature Callbacks
 
 To support server-initiated requests, pass callback options to `start_link/1`:
@@ -254,7 +281,7 @@ end
 
 1. **`connect/1` is discovery, not a gate — and this changed at 2026-07-28.** There is no `initialize` handshake to complete, and the client is `:ready` from `start_link/1`. Measured: `list_tools/1` returns `{:ok, …}` with no prior `connect/1`. Call it anyway when your code branches on `server_capabilities/1` or `server_info/1`, which are populated by it.
 
-2. **Sampling over HTTP times out.** When using `ToolContext.request_sampling/2` over Streamable HTTP, the client's `Req.post` blocks until the SSE stream completes, so the client cannot respond to the sampling request. The server's `request_timeout` (default 30s) returns `{:error, :timeout}`. **Always handle the error case.** Sampling works correctly over stdio.
+2. **Sampling over HTTP times out.** When using `ToolContext.request_sampling/2` over Streamable HTTP, the client's POST blocks until the SSE stream completes, so the client cannot respond to the sampling request. The server's `request_timeout` (default 30s) returns `{:error, :timeout}`. **Always handle the error case.** Sampling works correctly over stdio.
 
 3. **Content is always a list of maps.** Tool results, resource contents, and prompt messages use `[%{"type" => "text", "text" => "..."}]` format. Never return a bare string.
 

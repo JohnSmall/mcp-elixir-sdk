@@ -64,6 +64,20 @@ release — a consumer scans a CHANGELOG for exactly that.
 - `MCP.Transport.SSE.comment/0` — the bare SSE comment line used as a keep-alive.
 
 ### Changed
+- **The Streamable HTTP client ignores most global Req options (can break an existing
+  setup).** `MCP.Transport.StreamableHTTP.Client` used to apply every option in `config :req,
+  default_options: [...]` that it did not set itself. It sets the URL, method, headers, body
+  and receive timeout, so a global `:headers`, for example, had no effect. But a global `:auth`
+  replaced the `authorization` header given in `:headers` or `:header_provider`, a global
+  `retry: :transient` sent one `tools/call` up to four times, a global `:json` or `:form`
+  replaced the JSON-RPC body, and `http_errors: :raise` stopped the client. It now reads only
+  the connection settings: `:connect_options`, `:finch`, `:inet6`, `:pool_max_idle_time`,
+  `:pool_timeout` and `:unix_socket`. A proxy, a private CA or a shared Finch pool set there
+  works as before. **What to change:** if you set a credential for MCP servers with a global
+  `:auth`, pass it in `:headers` or `:header_provider`; if your tests stub MCP servers with a
+  global `:plug` or `:adapter`, start a local server instead. Two smaller effects: with Req
+  below 0.6.1 a compressed reply is now refused, as documented, where Req used to decompress
+  it first; and a request that a 301, 302 or 303 turned into a GET is no longer retried.
 - **Driver contract (breaking for custom transport drivers).** `MCP.Server.Dispatch.dispatch/3`
   gained **two** new return shapes: `{:stream, %MCP.Server.Subscription{}, state}` and
   `{:listen_refused, response, state}`. Both are returned **only** when the dispatch config

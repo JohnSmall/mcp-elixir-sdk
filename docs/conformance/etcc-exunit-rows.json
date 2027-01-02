@@ -8,11 +8,11 @@
     ],
     "complete": true,
     "doctest_sources": {
-      "MCP.Conformance.Citations": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/citations.ex",
-      "MCP.Conformance.Locator": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/locator.ex",
-      "MCP.Conformance.OriginSync": "/workspace/elixir_code/mcp_ex-MES-221/conformance/lib/mcp/conformance/origin_sync.ex",
-      "MCP.Protocol.Extensions": "/workspace/elixir_code/mcp_ex-MES-221/lib/mcp/protocol/extensions.ex",
-      "MCP.Protocol.HeaderMirror": "/workspace/elixir_code/mcp_ex-MES-221/lib/mcp/protocol/header_mirror.ex"
+      "MCP.Conformance.Citations": "/workspace/elixir_code/mcp_ex-MES-255/conformance/lib/mcp/conformance/citations.ex",
+      "MCP.Conformance.Locator": "/workspace/elixir_code/mcp_ex-MES-255/conformance/lib/mcp/conformance/locator.ex",
+      "MCP.Conformance.OriginSync": "/workspace/elixir_code/mcp_ex-MES-255/conformance/lib/mcp/conformance/origin_sync.ex",
+      "MCP.Protocol.Extensions": "/workspace/elixir_code/mcp_ex-MES-255/lib/mcp/protocol/extensions.ex",
+      "MCP.Protocol.HeaderMirror": "/workspace/elixir_code/mcp_ex-MES-255/lib/mcp/protocol/header_mirror.ex"
     },
     "elixir": "1.19.5",
     "exclude": [],
@@ -20,18 +20,18 @@
     "key_collisions": [],
     "max_failures": ":infinity",
     "module_cross_check": {
-      "compared": 2211,
+      "compared": 2251,
       "disagreements": [],
-      "modules": 95
+      "modules": 99
     },
-    "modules_finished": 95,
-    "modules_started": 95,
+    "modules_finished": 99,
+    "modules_started": 99,
     "only_test_ids": null,
     "otp": "28",
     "row_errors": [],
-    "rows_md5": "a5baffbfaa1f3bc339296f1117379405",
+    "rows_md5": "5b8ae8e6cdf49ee636cec4a417dced71",
     "seed": 0,
-    "tip": "91bcc7304a4e5a16dd88861d10fdd096ef9dd2a3",
+    "tip": "e88de2a6507386eb4f5969ab5e9059cdc67f8860",
     "tree_clean": true,
     "tree_dirty": []
   },
@@ -40,18 +40,18 @@
       "excluded": 0,
       "failed": 0,
       "invalid": 0,
-      "passed": 2211,
+      "passed": 2251,
       "skipped": 0
     },
     "by_test_type": {
       "doctest": 24,
-      "test": 2187
+      "test": 2227
     },
     "by_test_type_not_excluded": {
       "doctest": 24,
-      "test": 2187
+      "test": 2227
     },
-    "total": 2211
+    "total": 2251
   },
   "rows": [
     {
@@ -9574,6 +9574,326 @@
       "test_type": "test"
     },
     {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a catch-all clause that hands the arguments to a helper of two arguments is an error",
+      "line": 255,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a catch-all clause that hands the arguments to a helper of two arguments is an error",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a catch-all clause that tests the arguments for a word is an error",
+      "line": 241,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a catch-all clause that tests the arguments for a word is an error",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a clause that tests a value it bound is an error, and gate 5 is red for the script",
+      "line": 271,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a clause that tests a value it bound is an error, and gate 5 is red for the script",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a guard, a pattern, a missing function and a read this does not follow are errors",
+      "line": 190,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a guard, a pattern, a missing function and a read this does not follow are errors",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a known red is known only while it fails exactly as recorded",
+      "line": 372,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a known red is known only while it fails exactly as recorded",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's classes); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a masked known red runs every mode of its script a second time, with nothing excused",
+      "line": 436,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a masked known red runs every mode of its script a second time, with nothing excused",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a pass needs exit 0 and the closing line; a wrong exit, a missing line or a printed FAIL fails",
+      "line": 338,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a pass needs exit 0 and the closing line; a wrong exit, a missing line or a printed FAIL fails",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's classes); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a run that was killed, stopped or timed out is not run, whatever it exited with",
+      "line": 360,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a run that was killed, stopped or timed out is not run, whatever it exited with",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's classes); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a script or a mode missing from the list is a defect, and so is a listed one that does not exist",
+      "line": 79,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a script or a mode missing from the list is a defect, and so is a listed one that does not exist",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a second read of the arguments at the top level is an error, on either side of the first",
+      "line": 229,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a second read of the arguments at the top level is an error, on either side of the first",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test a value that is printed, made a number, returned or handed on unread is a mode's value",
+      "line": 308,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test a value that is printed, made a number, returned or handed on unread is a mode's value",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test an entry with no closing line, no reason to be left out, or no owner is a defect",
+      "line": 100,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test an entry with no closing line, no reason to be left out, or no owner is a defect",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test arguments read inside a function are an error, in four spellings",
+      "line": 210,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test arguments read inside a function are an error, in four spellings",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test arguments that go to a module the script does not define are an error",
+      "line": 322,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test arguments that go to a module the script does not define are an error",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test exit 0 needs no failure and nothing unrun; an empty sweep is not a clean one",
+      "line": 411,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test exit 0 needs no failure and nothing unrun; an empty sweep is not a clean one",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's exit status); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test modes are read through a word-list guard, a dispatcher, a case, a value and no argument at all",
+      "line": 162,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test modes are read through a word-list guard, a dispatcher, a case, a value and no argument at all",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test the committed list names the files in the controls directory and the modes read from each script",
+      "line": 72,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test the committed list names the files in the controls directory and the modes read from each script",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test the parts of a split check fail together when they carry different values",
+      "line": 395,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test the parts of a split check fail together when they carry different values",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's classes); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test two runs on one port never overlap, and neither holds up the runs beside it",
+      "line": 150,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test two runs on one port never overlap, and neither holds up the runs beside it",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/controls_sweep_test.exs",
+      "key": "MCP.Conformance.ControlsSweepTest/test with no audited commit recorded the swap-audit is blocked, never run as if it had one",
+      "line": 422,
+      "module": "MCP.Conformance.ControlsSweepTest",
+      "name": "test with no audited commit recorded the swap-audit is blocked, never run as if it had one",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "repository tooling (the control sweep's list); no OC check covers it"
+      },
+      "test_type": "test"
+    },
+    {
       "describe": "citation_windows/2 — a dated record is read at its commit and never at the tip",
       "failure": null,
       "file": "test/conformance/crosswalk_dated_evidence_test.exs",
@@ -11799,16 +12119,67 @@
       "test_type": "test"
     },
     {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/etcc_attribution_controls_test.exs",
+      "key": "MCP.Conformance.ETCCAttributionControlsTest/test a case whose anchor has left the prose is reported by name, and the others still run",
+      "line": 47,
+      "module": "MCP.Conformance.ETCCAttributionControlsTest",
+      "name": "test a case whose anchor has left the prose is reported by name, and the others still run",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution control cases, MES-256); no OC counterpart"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/etcc_attribution_controls_test.exs",
+      "key": "MCP.Conformance.ETCCAttributionControlsTest/test the five mutation cases ran, and each behaved as recorded",
+      "line": 37,
+      "module": "MCP.Conformance.ETCCAttributionControlsTest",
+      "name": "test the five mutation cases ran, and each behaved as recorded",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution control cases, MES-256); no OC counterpart"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/conformance/etcc_attribution_controls_test.exs",
+      "key": "MCP.Conformance.ETCCAttributionControlsTest/test the sixteen guard cases ran, and each was refused in its own words",
+      "line": 64,
+      "module": "MCP.Conformance.ETCCAttributionControlsTest",
+      "name": "test the sixteen guard cases ran, and each was refused in its own words",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution control cases, MES-256); no OC counterpart"
+      },
+      "test_type": "test"
+    },
+    {
       "describe": "AC1/AC2 — completeness, with the zeros reported",
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC1/AC2 — completeness, with the zeros reported by_leg and by_cg carry EVERY key, including the zeros",
-      "line": 138,
+      "line": 156,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC1/AC2 — completeness, with the zeros reported by_leg and by_cg carry EVERY key, including the zeros",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11816,12 +12187,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC1/AC2 — completeness, with the zeros reported every member carries a CG correspondence or an explicit none, with a basis",
-      "line": 131,
+      "line": 146,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC1/AC2 — completeness, with the zeros reported every member carries a CG correspondence or an explicit none, with a basis",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11829,12 +12203,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC1/AC2 — completeness, with the zeros reported every member carries a leg from the vocabulary, and a reason",
-      "line": 122,
+      "line": 134,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC1/AC2 — completeness, with the zeros reported every member carries a leg from the vocabulary, and a reason",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11842,12 +12219,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC5 — the enriched register JOINS B2a's and does not duplicate it the enriched rows carry NO field the register already carries",
-      "line": 88,
+      "line": 94,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC5 — the enriched register JOINS B2a's and does not duplicate it the enriched rows carry NO field the register already carries",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11855,12 +12235,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC5 — the enriched register JOINS B2a's and does not duplicate it the join key is the row key VERBATIM — nothing normalised",
-      "line": 101,
+      "line": 110,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC5 — the enriched register JOINS B2a's and does not duplicate it the join key is the row key VERBATIM — nothing normalised",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11868,7 +12251,7 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test AC5 — the enriched register JOINS B2a's and does not duplicate it the member sets are equal, and a disagreement fails HERE",
-      "line": 71,
+      "line": 74,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test AC5 — the enriched register JOINS B2a's and does not duplicate it the member sets are equal, and a disagreement fails HERE",
       "reason": null,
@@ -11884,12 +12267,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 a `:NN` after a non-`.exs` filename is that file's, and binds nothing",
-      "line": 287,
+      "line": 344,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 a `:NN` after a non-`.exs` filename is that file's, and binds nothing",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11897,12 +12283,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 a bare run reaches no further than its own paragraph",
-      "line": 313,
+      "line": 376,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 a bare run reaches no further than its own paragraph",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11910,12 +12299,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 a comma-run continuation still belongs to its paragraph's file",
-      "line": 300,
+      "line": 360,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 a comma-run continuation still belongs to its paragraph's file",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11923,12 +12315,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 an allowed address is allowed in ITS section only — the key is the occurrence",
-      "line": 328,
+      "line": 397,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 an allowed address is allowed in ITS section only — the key is the occurrence",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11936,12 +12331,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 an enumerating section cites NOTHING but its own members",
-      "line": 260,
+      "line": 311,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 an enumerating section cites NOTHING but its own members",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11949,12 +12347,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 every counted member is cited at its own address in its own section",
-      "line": 247,
+      "line": 295,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 every counted member is cited at its own address in its own section",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11962,12 +12363,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 every non-member citation carries a section and a reason",
-      "line": 319,
+      "line": 385,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 every non-member citation carries a section and a reason",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11975,12 +12379,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test MES-113 — per-item enumeration of the prose, in gate 5 the unresolvable bare `:NN` residual has not grown",
-      "line": 275,
+      "line": 329,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test MES-113 — per-item enumeration of the prose, in gate 5 the unresolvable bare `:NN` residual has not grown",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -11988,12 +12395,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test a contradiction names what it contradicts HAZARD 3's worked case survives the join intact",
-      "line": 226,
+      "line": 271,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test a contradiction names what it contradicts HAZARD 3's worked case survives the join intact",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12001,12 +12411,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test a contradiction names what it contradicts every contradicts_oc addresses a check in A1's manifest",
-      "line": 215,
+      "line": 257,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test a contradiction names what it contradicts every contradicts_oc addresses a check in A1's manifest",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12014,12 +12427,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test the artefact is what the authored source builds rebuilding reproduces the committed bytes",
-      "line": 175,
+      "line": 202,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test the artefact is what the authored source builds rebuilding reproduces the committed bytes",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12027,12 +12443,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test the artefact is what the authored source builds the authored source carries only the six attributes B2b establishes",
-      "line": 179,
+      "line": 209,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test the artefact is what the authored source builds the authored source carries only the six attributes B2b establishes",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12040,12 +12459,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test tokens are addresses under match-relation.md every oc:none/ token is state 3 — three parts, and no `/` in the native id",
-      "line": 190,
+      "line": 223,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test tokens are addresses under match-relation.md every oc:none/ token is state 3 — three parts, and no `/` in the native id",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12053,12 +12475,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test tokens are addresses under match-relation.md every state-1 token addresses a check in A1's frozen manifest",
-      "line": 196,
+      "line": 232,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test tokens are addresses under match-relation.md every state-1 token addresses a check in A1's frozen manifest",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12066,12 +12491,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test tokens are addresses under match-relation.md no oc:none/ token resolves as an OC key — the state-3 assertion",
-      "line": 205,
+      "line": 244,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test tokens are addresses under match-relation.md no oc:none/ token resolves as an OC key — the state-3 assertion",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12079,12 +12507,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test totals are DERIVED from rows the committed totals re-derive from the committed rows",
-      "line": 159,
+      "line": 180,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test totals are DERIVED from rows the committed totals re-derive from the committed rows",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -12092,12 +12523,15 @@
       "failure": null,
       "file": "test/conformance/etcc_attribution_test.exs",
       "key": "MCP.Conformance.ETCCAttributionTest/test totals are DERIVED from rows the leg populations partition the member set",
-      "line": 163,
+      "line": 187,
       "module": "MCP.Conformance.ETCCAttributionTest",
       "name": "test totals are DERIVED from rows the leg populations partition the member set",
       "reason": null,
       "status": "passed",
-      "tags": {},
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "instrument unit (ET-CC attribution artefact and prose check, MES-256); no OC counterpart"
+      },
       "test_type": "test"
     },
     {
@@ -30306,6 +30740,278 @@
       "tags": {
         "oc": ":none",
         "oc_reason": "not an ET-CC member: etcc-register ET-OUT, excluded at gate 2 (asserts an SDK-internal value, not a wire message); no OC check corresponds"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test a global :auth does not replace the caller's authorization header",
+      "line": 35,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test a global :auth does not replace the caller's authorization header",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test a global :redirect_trusted does not send the caller's token to another origin",
+      "line": 63,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test a global :redirect_trusted does not send the caller's token to another origin",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test a global :retry does not send a request twice",
+      "line": 46,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test a global :retry does not send a request twice",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test a global http_errors: :raise does not kill the transport",
+      "line": 55,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test a global http_errors: :raise does not kill the transport",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test a repeated :headers name keeps both field lines",
+      "line": 190,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test a repeated :headers name keeps both field lines",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test no other global option changes the request or the reply",
+      "line": 75,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test no other global option changes the request or the reply",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :connect_options is used: a proxy",
+      "line": 106,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :connect_options is used: a proxy",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :finch is used: a shared pool",
+      "line": 116,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :finch is used: a shared pool",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :inet6 is used: a server that listens on ::1 only",
+      "line": 127,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :inet6 is used: a server that listens on ::1 only",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :pool_max_idle_time is used: an idle pool is stopped",
+      "line": 139,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :pool_max_idle_time is used: an idle pool is stopped",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :pool_timeout is used: a full pool is given up on",
+      "line": 151,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :pool_timeout is used: a full pool is given up on",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_req_defaults_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientReqDefaultsTest/test the global :unix_socket is used: a server with no TCP port",
+      "line": 177,
+      "module": "MCP.Transport.StreamableHTTPClientReqDefaultsTest",
+      "name": "test the global :unix_socket is used: a server with no TCP port",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check sets an application-wide HTTP client option: the pinned harness (0.2.0-alpha.11) starts the client as a program and observes only the HTTP requests it receives"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_tls_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientTLSTest/test a certificate for another hostname is refused",
+      "line": 50,
+      "module": "MCP.Transport.StreamableHTTPClientTLSTest",
+      "name": "test a certificate for another hostname is refused",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check uses TLS: the pinned harness (0.2.0-alpha.11) imports no https, tls or http2 module, and every server URL it gives a client is http://localhost"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_tls_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientTLSTest/test a certificate from a CA the client was not given is refused",
+      "line": 60,
+      "module": "MCP.Transport.StreamableHTTPClientTLSTest",
+      "name": "test a certificate from a CA the client was not given is refused",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check uses TLS: the pinned harness (0.2.0-alpha.11) imports no https, tls or http2 module, and every server URL it gives a client is http://localhost"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_tls_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientTLSTest/test a global protocols: [:http2] carries the request over HTTP/2",
+      "line": 41,
+      "module": "MCP.Transport.StreamableHTTPClientTLSTest",
+      "name": "test a global protocols: [:http2] carries the request over HTTP/2",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check uses TLS: the pinned harness (0.2.0-alpha.11) imports no https, tls or http2 module, and every server URL it gives a client is http://localhost"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_tls_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientTLSTest/test a server whose certificate the given CA signed is accepted, over HTTP/1.1",
+      "line": 32,
+      "module": "MCP.Transport.StreamableHTTPClientTLSTest",
+      "name": "test a server whose certificate the given CA signed is accepted, over HTTP/1.1",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check uses TLS: the pinned harness (0.2.0-alpha.11) imports no https, tls or http2 module, and every server URL it gives a client is http://localhost"
+      },
+      "test_type": "test"
+    },
+    {
+      "describe": null,
+      "failure": null,
+      "file": "test/mcp/transport/client_tls_test.exs",
+      "key": "MCP.Transport.StreamableHTTPClientTLSTest/test an expired certificate is refused",
+      "line": 68,
+      "module": "MCP.Transport.StreamableHTTPClientTLSTest",
+      "name": "test an expired certificate is refused",
+      "reason": null,
+      "status": "passed",
+      "tags": {
+        "oc": ":none",
+        "oc_reason": "no OC client check uses TLS: the pinned harness (0.2.0-alpha.11) imports no https, tls or http2 module, and every server URL it gives a client is http://localhost"
       },
       "test_type": "test"
     },

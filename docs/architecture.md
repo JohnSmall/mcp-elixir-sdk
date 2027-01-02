@@ -177,7 +177,7 @@ MCP.Client (GenServer)               StreamableHTTP.Plug (Plug endpoint)
 
 Architecture overview:
 - **Client**: `StreamableHTTP.Client` GenServer implements Transport behaviour.
-  Sends JSON-RPC via `Req.post/2`, parses `application/json` or SSE responses.
+  Sends JSON-RPC via `Req`, parses `application/json` or SSE responses.
   Extracts `MCP-Session-Id` from initialize response, includes in all subsequent requests.
   On close, sends HTTP DELETE to terminate session.
 

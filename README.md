@@ -133,6 +133,33 @@ IO.inspect(result["messages"])
 MCP.Client.close(client)
 ```
 
+### Proxy, private CA and connection pool
+
+The HTTP client is built on [Req](https://hexdocs.pm/req). It reads only the
+connection settings from your application's global Req options (`config :req,
+default_options: [...]` or `Req.default_options/1`): `:connect_options`,
+`:finch`, `:inet6`, `:pool_max_idle_time`, `:pool_timeout` and `:unix_socket`.
+They apply to every MCP client in the application:
+
+```elixir
+# config/runtime.exs
+config :req,
+  default_options: [
+    connect_options: [
+      proxy: {:http, "proxy.internal", 3128, []},
+      transport_opts: [cacertfile: "/etc/ssl/private-ca.pem"]
+    ]
+  ]
+```
+
+Every other global Req option is ignored, for example `:auth`, `:retry`,
+`:plug` and `:json`. To send a credential, use `:headers` or
+`:header_provider`.
+
+Do not set `:finch` together with `:connect_options`: Req refuses the pair, and
+the transport stops. Before Req 0.7, `:pool_max_idle_time` has no effect unless
+`:connect_options` or `:inet6` is set too.
+
 ## Server Examples
 
 ### Example 1: Stdio server with tools and resources
@@ -373,7 +400,7 @@ IO.puts("MCP server running at http://localhost:8080/mcp")
 ### Sampling over HTTP
 
 When using `ToolContext.request_sampling/2` over the Streamable HTTP transport,
-be aware that the client's `Req.post` is synchronous — it blocks until the
+be aware that the client's POST is synchronous — it blocks until the
 entire SSE response stream completes. This means the client cannot process or
 respond to the server's sampling request while the `tools/call` POST is still
 in flight, so the sampling request will always time out.

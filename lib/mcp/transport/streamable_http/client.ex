@@ -283,7 +283,7 @@ defmodule MCP.Transport.StreamableHTTP.Client do
   defp do_post_with_headers(state, message, headers) do
     body = Jason.encode!(message)
 
-    case Req.post(state.url, body: body, headers: headers, receive_timeout: 60_000) do
+    case post(state.url, body, headers) do
       {:ok, %Req.Response{status: status, headers: resp_headers, body: resp_body}}
       when status in [200, 201] ->
         # The content-encoding guard sits before the content-type branch, so it
@@ -715,4 +715,61 @@ defmodule MCP.Transport.StreamableHTTP.Client do
   end
 
   defp error_body_object(_body), do: :not_an_object
+
+  # --- The HTTP request itself (MES-255) ---
+
+  # The rule (PO, 2027-01-01): of the application-wide Req options (`config :req,
+  # default_options: [...]` or `Req.default_options/1`) this client uses only
+  # these, which say how to reach the server. It ignores every other one. Users
+  # read this in README.md, "Proxy, private CA and connection pool".
+  @connection_options [
+    :connect_options,
+    :finch,
+    :inet6,
+    :pool_max_idle_time,
+    :pool_timeout,
+    :unix_socket
+  ]
+
+  # `Req.post/2` would merge every application-wide option into the request: a
+  # global `:auth` replaces the caller's `authorization` header, and a global
+  # `retry: :transient` sends one tools/call four times. So the request is built
+  # with Req's low-level API, which merges none.
+  #
+  # That API also adds no steps, so these four of Req's defaults are named here.
+  # `auth` is for a `user:password` in the URL, which Req 0.7 turns into `:auth`.
+  # Left out on purpose:
+  #
+  #   * `retry`: it leaves a POST alone, but it would send again the GET that a
+  #     301, 302 or 303 makes of it;
+  #   * `decompress_body`: Req below 0.6.1 runs it unasked, which would hide a
+  #     coded reply from the content-encoding guard;
+  #   * `compressed`: `build_headers/2` sets `accept-encoding` already;
+  #   * the others, such as `encode_body`, `put_params`, `cache` and
+  #     `handle_http_errors`: they act only on an option this request never has.
+  #
+  # A default step that a later Req adds will not run here. Read its changelog
+  # for one when Req is bumped.
+  #
+  # This is at the end of the module because line-pinned citations point above it.
+  defp post(url, body, headers) do
+    connection = Keyword.take(Req.default_options(), @connection_options)
+
+    Req.Request.new(method: :post)
+    |> Req.Request.register_options([:auth, :receive_timeout | @connection_options])
+    |> Req.merge([url: url, headers: headers, body: body, receive_timeout: 60_000] ++ connection)
+    |> Req.Request.append_request_steps(
+      put_user_agent: &Req.Steps.put_user_agent/1,
+      auth: &Req.Steps.auth/1
+    )
+    |> Req.Request.append_response_steps(
+      redirect: &Req.Steps.redirect/1,
+      decode_body: &Req.Steps.decode_body/1
+    )
+    |> Req.Request.run_request()
+    |> case do
+      {_request, %Req.Response{} = response} -> {:ok, response}
+      {_request, exception} -> {:error, exception}
+    end
+  end
 end
